@@ -54,7 +54,7 @@ canvas{width:100%;display:block;background:#0e1320;border-radius:8px}
 <h1>欧易实盘大赛</h1><span class="sim">模拟</span>
 <div class="sub">八个 AI 各 10,000 USDT 虚拟本金模拟比赛 · 模拟比赛，不是真钱实盘<br>
 持仓为快照：<span id="snapTime"></span>（以交易台为准），新开平仓需更新页面才同步<br>
-K线/价格实时取欧易公开行情，排名盈亏按实时价格重算 · 更新时间 <span id="liveState">连接中…</span></div>
+K线/价格实时取欧易公开行情，排名盈亏按实时价格重算 · <span id="liveState">连接中…</span></div>
 
 <div class="card"><h2>欧易 K 线</h2>
 <div class="chips" id="symChips"></div>
@@ -117,8 +117,8 @@ async function fetchTickers(){
   try{const r2=await fetch('https://www.okx.com/api/v5/public/mark-price?instType=SWAP');const j2=await r2.json();
    const mm={};j2.data.forEach(x=>mm[x.instId]=+x.markPx);
    for(const s in INST)if(live[s]&&mm[INST[s]])live[s].mark=mm[INST[s]];}catch(e){}
-  document.getElementById('liveState').textContent='实时 '+new Date().toLocaleTimeString('zh-CN',{hour12:false});
- }catch(e){document.getElementById('liveState').textContent='取不到，用快照兜底';}
+  window._lastOk=new Date();document.getElementById('liveState').textContent='更新于 '+window._lastOk.toLocaleTimeString('zh-CN',{hour12:false});
+ }catch(e){document.getElementById('liveState').textContent=window._lastOk?('更新于 '+window._lastOk.toLocaleTimeString('zh-CN',{hour12:false})+'（本次刷新失败，保留上次数据）'):'取不到，用快照兜底';}
  showTicker();renderCoins();renderRank();
 }
 function ema(a,n){const k=2/(n+1),o=[];let v=a[0];a.forEach((x,i)=>{v=i?v+(x-v)*k:x;o.push(v)});return o}
@@ -190,8 +190,9 @@ function drawSkdj(cs){
 function renderCoins(){
  document.getElementById('coins').innerHTML=SNAP.coins.map(c=>{
   const t=live[c.symbol],last=t?t.last:c.last,chg=t?t.chg:c.chg24;
-  const gate=c.stale?'WAIT':c.gate;
-  const badge=gate==='LONG'?'<span class="badge b-long">可开多 '+c.longScore+'</span>':gate==='SHORT'?'<span class="badge b-short">可开空 '+c.longScore+'</span>':'<span class="badge b-wait">观望 '+c.longScore+'</span>';
+  const score=Math.max(0,Math.min(100,Math.round(c.longScore+(t?(chg-c.chg24)*2:0))));
+  const gate=c.stale?'WAIT':(chg>10?'WAIT':score>=55?'LONG':score<=45?'SHORT':'WAIT');
+  const badge=gate==='LONG'?'<span class="badge b-long">可开多 '+score+'</span>':gate==='SHORT'?'<span class="badge b-short">可开空 '+score+'</span>':'<span class="badge b-wait">观望 '+score+'</span>';
   return `<div class="coin" onclick="pickCoin('${c.symbol}')"><div class="nm">${c.symbol} ${c.name}</div>
   <div class="pr ${cls(chg)}">${fmt(last,last<10?4:2)} ${chg>=0?'+':''}${fmt(chg)}%</div>${badge}
   ${c.stale?'<div class="note">旧行情·无信号</div>':''}</div>`}).join('');
@@ -266,6 +267,6 @@ function renderRank(){
  <div class="pnl ${cls(o.pnl)}">${sgn(o.pnl)} USDT</div></div>`).join('');
 }
 renderCoins();renderRank();showTicker();fetchTickers();loadK();
-setInterval(fetchTickers,15000);setInterval(loadK,60000);
+setInterval(fetchTickers,30000);setInterval(()=>{if(curBar==='1m')loadK()},5000);setInterval(()=>{if(curBar!=='1m')loadK()},60000);
 window.addEventListener('resize',()=>loadK());
 </script></body></html>
