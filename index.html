@@ -581,6 +581,17 @@
     color:#fff;font:inherit;font-size:19px;font-weight:700;letter-spacing:.06em;cursor:pointer;
     box-shadow:var(--shadow-sm);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
   .video-play-btn:active{background:var(--red2)}
+  .voice-row{display:flex;align-items:center;gap:8px;width:min(100%,340px);margin:12px auto 0}
+  .voice-row .voice-label{flex:none;font-size:13.5px;color:var(--ink2);font-weight:600}
+  .voice-row button{flex:1;min-height:44px;border:1px solid var(--line);border-radius:999px;
+    background:var(--card);color:var(--ink2);font:inherit;font-size:15px;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .voice-row button[aria-pressed="true"]{background:linear-gradient(130deg,#1aa587,#0d6e5c);
+    border-color:#0d6e5c;color:#fff;font-weight:700}
+  .voice-row+.video-wrap{margin-top:8px}
+  .voice-note{width:min(100%,340px);margin:7px auto 0;font-size:12.5px;line-height:1.6;
+    color:var(--ink2);text-align:center}
+  .voice-note[hidden]{display:none!important}
   .badge.unlocked{background:var(--paper2);color:var(--red);border:1px solid #9fc9c0;font-weight:600}
   .unlock-card{border:1.5px solid var(--gold)}
   .unlock-card h2{font-size:19px}
@@ -676,14 +687,14 @@
       </span>
       <span class="course-bar"><span>数字能量 · 共 15 集，前 5 集免费试看</span><span class="price">¥299</span></span>
     </button>
-    <p class="en-note" data-en-note hidden>Chinese course — the 15 lesson videos and study notes are in Chinese. The first 5 lessons are free to preview.</p>
+    <p class="en-note" data-en-note hidden>Digital Energy course — all 15 lessons now have English voiceover (open a lesson and choose English above the player); on-screen subtitles and study notes remain in Chinese. The first 5 lessons are free to preview.</p>
   </section>
 
   <!-- ============ 课堂 ============ -->
   <section class="panel" id="panel-class">
     <h2 class="page-title">文華堂课堂</h2>
     <p class="page-sub">数字能量系统课，学完能自己判读号码</p>
-    <p class="en-note" data-en-note hidden>Chinese course — the lesson videos and written study notes below are in Chinese. The first 5 lessons are free to preview; the last 10 unlock with an access code after enrolment.</p>
+    <p class="en-note" data-en-note hidden>English voiceover is now available for all 15 lessons — open a lesson and choose English above the player. On-screen subtitles and the written study notes remain in Chinese. The first 5 lessons are free to preview; the last 10 unlock with an access code after enrolment.</p>
     <div style="margin-top:16px">
       <div class="course-cover">
         <svg aria-hidden="true" viewBox="0 0 400 80" preserveAspectRatio="none"><path d="M0 80 L70 30 L140 62 L220 18 L300 55 L400 25 L400 80 Z" fill="#15917b"/><path d="M0 80 L110 45 L200 70 L290 38 L400 65 L400 80 Z" fill="#0d6e5c"/></svg>
@@ -696,7 +707,7 @@
     </div>
     <div id="unlockBox"></div>
     <div id="lessonList"></div>
-    <p class="note">前 5 集免费试看，点开即可播放；后 10 集报名后凭开通码解锁观看（全课 ¥299）。每集附文字讲义要点。</p>
+    <p class="note">前 5 集免费试看，点开即可播放；后 10 集报名后凭开通码解锁观看（全课 ¥299）。15 集均可选中英文配音（英文配音时画面字幕仍为中文），每集附文字讲义要点。</p>
   </section>
 
   <!-- ============ 书局 ============ -->
@@ -4600,6 +4611,46 @@ function renderUnlockBox(unlocked){
     if(e.key==="Enter")tryUnlock();
   });
 }
+/* 课堂配音语言：默认跟随界面语言（中文界面播 videos/，EN 界面播 videos-en/），
+   播放器上方按钮可手动切换，切换时保留播放进度与播放状态；
+   界面语言再切换时配音随之切换。手动选择只在当前页面内有效。 */
+var voiceLang="zh";
+try{if(localStorage.getItem("wht_lang_v1")==="en")voiceLang="en";}catch(e){}
+var lastInterfaceLang=voiceLang;
+function voiceSrc(i){
+  var num=(i+1<10?"0":"")+(i+1);
+  return (voiceLang==="en"?"videos-en/":"videos/")+num+".mp4";
+}
+function syncVoiceUI(){
+  document.querySelectorAll("[data-voice-btn]").forEach(function(b){
+    b.setAttribute("aria-pressed",String(b.getAttribute("data-voice-btn")===voiceLang));
+  });
+  document.querySelectorAll("[data-voice-note]").forEach(function(n){
+    n.hidden=voiceLang!=="en";
+  });
+}
+function setVoiceLang(next){
+  if(next!=="en"&&next!=="zh")return;
+  if(next===voiceLang){syncVoiceUI();return;}
+  voiceLang=next;
+  document.querySelectorAll("#lessonList video[data-lesson-video]").forEach(function(v){
+    var i=Number(v.getAttribute("data-lesson-video"));
+    var wasPlaying=!v.paused&&!v.ended;
+    var t=v.currentTime||0;
+    function resume(){
+      v.removeEventListener("loadedmetadata",resume);
+      if(t>0.1){try{v.currentTime=t;}catch(e){}}
+      if(wasPlaying){
+        var p=v.play();
+        if(p&&p.catch)p.catch(function(){v.dispatchEvent(new Event("pause"));});
+      }
+    }
+    v.addEventListener("loadedmetadata",resume);
+    v.src=voiceSrc(i)+(t>0.1?"":"#t=0.1");
+    v.load();
+  });
+  syncVoiceUI();
+}
 function renderLessons(){
   var box=$("lessonList");if(!box)return;
   var unlocked=courseUnlocked();
@@ -4609,12 +4660,16 @@ function renderLessons(){
     var canWatch=free||unlocked;
     var player="";
     if(canWatch){
-      var num=(i+1<10?"0":"")+(i+1);
-      var src="videos/"+num+".mp4";
-      player='<div class="video-wrap">'
-        +'<video controls playsinline webkit-playsinline x5-playsinline preload="metadata" src="'+src+'#t=0.1" '
+      player='<div class="voice-row" role="group" aria-label="配音语言">'
+        +'<span class="voice-label">配音</span>'
+        +'<button type="button" data-voice-btn="zh" aria-pressed="'+String(voiceLang==="zh")+'">中文配音</button>'
+        +'<button type="button" data-voice-btn="en" aria-pressed="'+String(voiceLang==="en")+'">英文配音</button>'
+        +"</div>"
+        +'<div class="video-wrap">'
+        +'<video controls playsinline webkit-playsinline x5-playsinline preload="metadata" data-lesson-video="'+i+'" src="'+voiceSrc(i)+'#t=0.1" '
         +'aria-label="'+esc(lesson[0])+(free?"，免费试看视频":"，已解锁视频")+'">您的浏览器不支持视频播放。</video>'
         +"</div>"
+        +'<p class="voice-note" data-voice-note'+(voiceLang==="en"?"":" hidden")+'>英文配音 · 画面字幕仍为中文</p>'
         +'<button class="video-play-btn" type="button" data-playbtn="'+i+'" '
         +'aria-label="播放'+esc(lesson[0])+'">▶ 播放这一集</button>';
     }
@@ -4660,6 +4715,11 @@ function renderLessons(){
     v.addEventListener("ended",sync);
     sync();
   });
+  box.querySelectorAll("[data-voice-btn]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      setVoiceLang(btn.getAttribute("data-voice-btn"));
+    });
+  });
   box.querySelectorAll("[data-lesson2]").forEach(function(b){
     b.addEventListener("click",function(){
       var note=$("lessonNote2"+b.getAttribute("data-lesson2"));
@@ -4673,10 +4733,20 @@ function renderLessons(){
   });
   var note=document.querySelector("#panel-class .note");
   if(note)note.textContent=unlocked
-    ?"前 5 集免费试看，后 10 集已解锁，点开任意一集即可播放。每集附文字讲义要点。"
-    :"前 5 集免费试看，点开即可播放；后 10 集报名后凭开通码解锁观看（全课 ¥299）。每集附文字讲义要点。";
+    ?"前 5 集免费试看，后 10 集已解锁，点开任意一集即可播放。15 集均可选中英文配音（英文配音时画面字幕仍为中文），每集附文字讲义要点。"
+    :"前 5 集免费试看，点开即可播放；后 10 集报名后凭开通码解锁观看（全课 ¥299）。15 集均可选中英文配音（英文配音时画面字幕仍为中文），每集附文字讲义要点。";
 }
 renderLessons();
+/* 界面语言切换时配音默认跟随；手动选过配音后，重复点当前界面语言不打扰 */
+document.querySelectorAll("[data-lang-btn]").forEach(function(b){
+  b.addEventListener("click",function(){
+    var next=b.getAttribute("data-lang-btn");
+    if(next!==lastInterfaceLang){
+      lastInterfaceLang=next;
+      setVoiceLang(next);
+    }
+  });
+});
 
 /* ================= 书局：8本 × 36章 ================= */
 var bookOpenIdx=-1;
@@ -4871,8 +4941,9 @@ renderMineHistory=function(){
 <script>
 /* ================= 中英文切换 =================
    默认中文；点 EN 后界面、工具名、测号解读、按钮与提示切英文，
-   八星名保留中文加拼音与释义。课程视频/讲义与书局章节保持中文，
-   英文模式下另有 Chinese course / Chinese library 说明。选择记在本机。 */
+   八星名保留中文加拼音与释义。课程 15 集有中英文配音可选（默认跟随界面语言，
+   播放器上方按钮可手动切换），画面字幕与讲义要点仍为中文；书局章节保持中文。
+   英文模式下另有英文配音与 Chinese library 说明。选择记在本机。 */
 (function(){
 "use strict";
 var LANG_KEY="wht_lang_v1";
@@ -5274,10 +5345,13 @@ Object.assign(D,{
 "数字能量系统课，学完能自己判读号码":"A systematic digital-energy course — learn to read numbers yourself",
 "八星磁场全解（天医、延年、生气、伏位与四凶星）、手机号逐位组合判读与尾号能量、0 与 5 的显隐作用、号码与行业的匹配，以及结合生辰与所求方向的换号思路。前 5 集免费试看，后 10 集报名后凭开通码观看。":
   "The Eight Stars in full （天医， 延年， 生气， 伏位 and the four unfavorable stars), pair-by-pair phone-number reading and ending energy, how 0 and 5 hide and reveal, matching numbers to industries, and how to think about changing a number together with your birth chart and goals. First 5 lessons free to preview; the last 10 open with an access code after enrolment.",
-"前 5 集免费试看，点开即可播放；后 10 集报名后凭开通码解锁观看（全课 ¥299）。每集附文字讲义要点。":
-  "First 5 lessons are free — tap to play. The last 10 unlock with an access code after enrolment (full course ¥299). Each lesson includes written study notes.",
-"前 5 集免费试看，后 10 集已解锁，点开任意一集即可播放。每集附文字讲义要点。":
-  "First 5 lessons free; the last 10 are unlocked — tap any lesson to play. Each lesson includes written study notes.",
+"前 5 集免费试看，点开即可播放；后 10 集报名后凭开通码解锁观看（全课 ¥299）。15 集均可选中英文配音（英文配音时画面字幕仍为中文），每集附文字讲义要点。":
+  "First 5 lessons are free — tap to play. The last 10 unlock with an access code after enrolment (full course ¥299). All 15 lessons offer Chinese or English voiceover (with English voiceover, on-screen subtitles remain in Chinese), and each lesson includes written study notes.",
+"前 5 集免费试看，后 10 集已解锁，点开任意一集即可播放。15 集均可选中英文配音（英文配音时画面字幕仍为中文），每集附文字讲义要点。":
+  "First 5 lessons free; the last 10 are unlocked — tap any lesson to play. All 15 lessons offer Chinese or English voiceover (with English voiceover, on-screen subtitles remain in Chinese), and each lesson includes written study notes.",
+"配音":"Voiceover","配音语言":"Voiceover language",
+"中文配音":"Chinese","英文配音":"English",
+"英文配音 · 画面字幕仍为中文":"English voiceover · on-screen subtitles remain in Chinese",
 "免费试看":"Free preview","报名后观看":"Enrol to watch","已解锁":"Unlocked",
 "▶ 播放这一集":"▶ Play this lesson","⏸ 暂停":"⏸ Pause",
 "您的浏览器不支持视频播放。":"Your browser does not support video playback.",
