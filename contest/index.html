@@ -2,6 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>欧易实盘大赛 · 文華堂</title>
+<link rel="preconnect" href="https://www.okx.com" crossorigin><link rel="dns-prefetch" href="https://www.okx.com">
 <meta name="description" content="八个AI模拟交易比赛排名、持仓与欧易公开行情。模拟比赛，不是真钱实盘。">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -157,7 +158,7 @@ details ul{padding-left:20px;color:#7a6a58;font-size:14px;line-height:1.9;margin
   <div>24小时量<b class="num" id="vol">—</b></div><div>24小时额(USDT)<b class="num" id="volCcy">—</b></div>
  </div></div>
  <div class="periods" id="perChips"></div>
- <div class="ind" id="indLine"></div>
+ <div class="ind" id="indLine">K线加载中…</div>
  <div class="sel" id="selLine"></div>
  <canvas id="k" height="300"></canvas>
  <div class="subcharts"><canvas id="macd" height="86"></canvas><canvas id="skdj" height="86"></canvas></div>
@@ -171,13 +172,13 @@ details ul{padding-left:20px;color:#7a6a58;font-size:14px;line-height:1.9;margin
   <span class="leader" id="leader"></span></div>
   <div class="rankSub">每人 $10,000 本金 · 点任意一个 AI 展开合约+简易期权持仓与开平仓记录</div>
   <div class="acts" id="acts"></div>
-  <div class="rows" id="rank"></div>
+  <div class="rows" id="rank"><div style="padding:14px;color:#cbbd9d;font-size:13px">排名加载中…</div></div>
   <div class="rankFoot" id="rankFoot"></div>
  </div>
  <div class="scoreBox">
   <h2>🎯 可开多 / 可开空 / 观望</h2><span class="scoreStat" id="scoreStat"></span>
   <div class="legend">右上角小牌是评分，红涨绿跌：<span style="color:#ff7a7a">红牌=可开多</span> · <span style="color:#4ade80">绿牌=可开空</span> · 黄观望 · ⛔否决 · 灰旧行情。公式按公开价格算，仅模拟参考，不是胜率，不能直接跟单。点品种看上方K线。</div>
-  <div class="coins" id="coins"></div>
+  <div class="coins" id="coins"><div style="padding:10px;color:#9fb4d8;font-size:13px">评分加载中…</div></div>
  </div>
 </div>
 
@@ -191,13 +192,13 @@ details ul{padding-left:20px;color:#7a6a58;font-size:14px;line-height:1.9;margin
  <div class="posStat" id="posStat"></div>
  <div class="posStat">照欧易仓位卡排，红涨绿跌。点名字只看他一个人。</div>
  <div class="filters" id="filters"></div>
- <div id="posGroups"></div>
+ <div id="posGroups"><div style="padding:12px;color:#8a7a5c;font-size:13px">持仓加载中…</div></div>
 </div>
 
 <!-- ⑤ 简易期权排名 -->
 <div class="optSec"><h2>🎲 八个 AI 简易期权比赛排名</h2><span class="sim2">模拟</span>
  <div class="posStat">按总盈亏（已实现+浮盈）排名 · 每笔权利金 5U/10U · 北京时间 16:00 到期结算（15:30 后停止开平仓）· 市值是模拟询价，不是 OE 实时报价。</div>
- <div class="orows" id="optRank"></div>
+ <div class="orows" id="optRank"><div style="padding:12px;color:#8a7a5c;font-size:13px">加载中…</div></div>
 </div>
 
 <details><summary>打法说明</summary><ul>
@@ -241,20 +242,19 @@ function showTicker(){const c=coin(curSym),t=live[curSym];const last=t?t.last:c.
  document.getElementById('lo').textContent=t?fmt(t.lo,last<10?4:2):'—';
  document.getElementById('vol').textContent=t?wan(t.vol):'—';
  document.getElementById('volCcy').textContent=t?wan(t.volCcy):'—';}
+const fetchT=(u,ms=7000)=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{signal:c.signal}).finally(()=>clearTimeout(t))};
 async function fetchTickers(){try{
-  const r=await fetch('https://www.okx.com/api/v5/market/tickers?instType=SWAP');const j=await r.json();
+  const r=await fetchT('https://www.okx.com/api/v5/market/tickers?instType=SWAP');const j=await r.json();
   const m={};j.data.forEach(x=>m[x.instId]=x);
   for(const s in INST){const x=m[INST[s]];if(!x)continue;const last=+x.last,open=+x.open24h;
    live[s]={last,chg:open?(last/open-1)*100:0,hi:+x.high24h,lo:+x.low24h,vol:+x.vol24h,volCcy:+x.volCcy24h,mark:last};}
-  try{const r2=await fetch('https://www.okx.com/api/v5/public/mark-price?instType=SWAP');const j2=await r2.json();
-   const mm={};j2.data.forEach(x=>mm[x.instId]=+x.markPx);
-   for(const s in INST)if(live[s]&&mm[INST[s]])live[s].mark=mm[INST[s]];}catch(e){}
+  fetchT('https://www.okx.com/api/v5/public/mark-price?instType=SWAP',7000).then(r2=>r2.json()).then(j2=>{const mm={};j2.data.forEach(x=>mm[x.instId]=+x.markPx);for(const s in INST)if(live[s]&&mm[INST[s]])live[s].mark=mm[INST[s]];showTicker();}).catch(()=>{});
   window._lastOk=new Date();document.getElementById('liveState').textContent='更新 '+dts(window._lastOk)+'（北京时间）';
  }catch(e){document.getElementById('liveState').textContent=window._lastOk?('更新 '+dts(window._lastOk)+'（本次刷新失败，保留上次数据）'):'取不到，用快照兜底';}
- showTicker();renderCoins();renderRank();renderPositions();}
+ showTicker();renderCoins();renderRank();const idle=window.requestIdleCallback||(f=>setTimeout(f,50));idle(()=>{renderPositions();renderOptRank();});}
 function ema(a,n){const k=2/(n+1),o=[];let v=a[0];a.forEach((x,i)=>{v=i?v+(x-v)*k:x;o.push(v)});return o}
 async function loadK(){let candles=null;
- try{const r=await fetch('https://www.okx.com/api/v5/market/candles?instId='+INST[curSym]+'&bar='+curBar+'&limit=120');
+ try{const r=await fetchT('https://www.okx.com/api/v5/market/candles?instId='+INST[curSym]+'&bar='+curBar+'&limit=120');
   const j=await r.json();candles=j.data.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]})).reverse();}catch(e){}
  const cv=document.getElementById('k');
  if(!candles||!candles.length){const[x,w,h]=setup('k',300);x.fillStyle='#8a8f98';x.font='14px sans-serif';x.fillText('K线取不到（网络/接口），稍后刷新',16,40);return;}
@@ -444,7 +444,7 @@ function renderOptRank(){const os=SNAP.players.map(p=>{
   '<span class="rinfo"><span class="rname">'+o.p.name+'</span>'+
   '<span class="rmeta">已实现 '+sgn(o.realized)+' · 浮盈 '+sgn(o.float)+(o.win!=null?' · 胜率 '+fmt(o.win,0)+'%':' · 还没平过仓')+(o.best?' · 最好一笔 '+fmt(o.best,1)+'倍':'')+' · 持仓 '+o.p.options.length+' 笔</span></span>'+
   '<span class="requity num '+cls(o.pnl)+'">'+sgn(o.pnl)+' U</span></div>').join('');}
-renderCoins();renderRank();renderPositions();showTicker();fetchTickers();loadK();
+renderCoins();renderRank();showTicker();requestAnimationFrame(()=>requestAnimationFrame(()=>{loadK();fetchTickers();const idle=window.requestIdleCallback||(f=>setTimeout(f,50));idle(()=>{renderPositions();renderOptRank();});}));
 setInterval(fetchTickers,30000);
 setInterval(()=>{if(curBar==='1m')loadK()},5000);
 setInterval(()=>{if(curBar!=='1m')loadK()},20000);
