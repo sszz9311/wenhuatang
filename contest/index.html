@@ -1,14 +1,15 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>欧易实盘大赛 · 文華堂</title>
 <link rel="preconnect" href="https://www.okx.com" crossorigin><link rel="preconnect" href="https://openapi.okx.com" crossorigin><link rel="dns-prefetch" href="https://aws.okx.com">
 <meta name="description" content="八个AI模拟交易比赛排名、持仓与欧易公开行情。模拟比赛，不是真钱实盘。">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#f3ead9;color:#2b2118;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:14px}
+html,body{overflow-x:hidden;max-width:100%;overscroll-behavior-x:none}
+body{position:relative;width:100%;background:#f3ead9;color:#2b2118;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:14px}
 .num{font-family:ui-monospace,SFMono,Menlo,monospace;font-variant-numeric:tabular-nums}
-.wrap{max-width:768px;margin:0 auto;padding:12px 12px 40px}
+.wrap{width:100%;max-width:768px;margin:0 auto;padding:12px 12px 40px;overflow-x:clip}
 .up{color:#dc2626}.down{color:#15803d}
 /* K线白卡 */
 .kcard{background:#fff;color:#14181f;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.45);overflow:hidden;margin-bottom:6px;padding-bottom:10px}
@@ -34,7 +35,7 @@ body{background:#f3ead9;color:#2b2118;font-family:"PingFang SC","Microsoft YaHei
 .periods .chip.on{background:#14181f;color:#fff}
 .ind{padding:6px 12px 0;font-size:11.5px;font-weight:700;line-height:1.8}
 .sel{padding:0 12px;font-size:11.5px;font-weight:700;color:#5b6068;line-height:1.7}
-canvas{width:100%;display:block;background:#fff}.kwrap{position:relative}.kload{position:absolute;top:8px;right:8px;background:rgba(20,24,32,.78);color:#fff;font-size:12px;padding:3px 10px;border-radius:999px;display:none;z-index:2}
+canvas{width:100%;max-width:100%;display:block;background:#fff}canvas#k,.subcharts canvas{touch-action:pan-y}.kwrap{position:relative;overflow:hidden;max-width:100%}.kload{position:absolute;top:8px;right:8px;background:rgba(20,24,32,.78);color:#fff;font-size:12px;padding:3px 10px;border-radius:999px;display:none;z-index:2}
 .subcharts{display:grid;gap:4px;padding:0 6px}
 @media(min-width:640px){.subcharts{grid-template-columns:1fr 1fr}}
 .kfoot{padding:6px 12px 0;font-size:10.5px;color:#8a8f98;line-height:1.7}
@@ -229,9 +230,9 @@ let curSym='BTC',curBar='4H',live={},filter='ALL';
 const symBox=document.getElementById('symChips');
 SNAP.coins.forEach(c=>{const b=document.createElement('button');b.className='chip'+(c.symbol===curSym?' on':'');b.dataset.sym=c.symbol;b.textContent=c.symbol+' '+NAMES[c.symbol];b.onclick=()=>pickCoin(c.symbol,false);symBox.appendChild(b);});
 const perBox=document.getElementById('perChips');
-[['1m','1分'],['15m','15分'],['4H','4时'],['1D','1日']].forEach(([v,t])=>{const b=document.createElement('button');b.className='chip'+(v===curBar?' on':'');b.textContent=t;b.onclick=()=>{curBar=v;[...perBox.children].forEach(x=>x.classList.toggle('on',x.textContent===t));document.getElementById('kDesc').textContent=v==='1m'?'欧易公开行情同步 · 1分钟线每5秒刷新 · 点下方品种切换':'欧易公开行情同步 · 每20秒刷新 · 点下方品种切换';loadK(true);};perBox.appendChild(b);});
+[['1m','1分'],['15m','15分'],['4H','4时'],['1D','1日']].forEach(([v,t])=>{const b=document.createElement('button');b.className='chip'+(v===curBar?' on':'');b.textContent=t;b.onclick=()=>{resetKView();curBar=v;[...perBox.children].forEach(x=>x.classList.toggle('on',x.textContent===t));document.getElementById('kDesc').textContent=v==='1m'?'欧易公开行情同步 · 1分钟线每5秒刷新 · 点下方品种切换':'欧易公开行情同步 · 每20秒刷新 · 点下方品种切换';loadK(true);};perBox.appendChild(b);});
 function coin(sym){return SNAP.coins.find(c=>c.symbol===sym)}
-function pickCoin(s,scroll){curSym=s;[...symBox.children].forEach(x=>x.classList.toggle('on',x.dataset.sym===s));
+function pickCoin(s,scroll){resetKView();curSym=s;[...symBox.children].forEach(x=>x.classList.toggle('on',x.dataset.sym===s));
  document.getElementById('kTitle').textContent=s+' '+NAMES[s];
  document.getElementById('kPerp').textContent=s==='SPX'?'指数':'永续';
  showTicker();loadK(true);prefetchK();if(scroll)window.scrollTo({top:0,behavior:'smooth'});}
@@ -261,8 +262,11 @@ async function fetchTickers(){if(kLoading){setTimeout(fetchTickers,2500);return;
  showTicker();renderCoins();renderRank();const idle=window.requestIdleCallback||(f=>setTimeout(f,50));idle(()=>{renderPositions();renderOptRank();});}
 function ema(a,n){const k=2/(n+1),o=[];let v=a[0];a.forEach((x,i)=>{v=i?v+(x-v)*k:x;o.push(v)});return o}
 const kCache={};let kSeq=0,kLoading=false;
-function drawAll(cs){drawK(cs);drawMacd(cs);drawSkdj(cs);}
-async function fetchCandles(sym,bar){const r=await fetchOkx('/api/v5/market/candles?instId='+INST[sym]+'&bar='+bar+'&limit=90',4000);
+let kData=null,kCount=90,kEnd=null,kSel=-1;
+function resetKView(){kCount=90;kEnd=null;kSel=-1;}
+function kVisible(){if(!kData)return[];const n=kData.length,cnt=Math.min(kCount,n);let end=kEnd==null?n:Math.max(cnt,Math.min(n,kEnd));return kData.slice(end-cnt,end);}
+function drawAll(cs){kData=cs;const vis=kVisible();drawK(vis);drawMacd(vis);drawSkdj(vis);}
+async function fetchCandles(sym,bar){const r=await fetchOkx('/api/v5/market/candles?instId='+INST[sym]+'&bar='+bar+'&limit=300',4000);
  const j=await r.json();if(!j.data||!j.data.length)throw 0;
  return j.data.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]})).reverse();}
 async function loadK(user){if(kLoading&&!user)return;
@@ -323,7 +327,8 @@ function drawK(cs){const[x,W,H]=setup('k',300);const padR=64,padT=10,padB=36,cw=
   if(i===cs.length-1)tdTxt=n?(upN?'高':'低')+n:'';}});
  x.fillStyle='#8a8f98';x.font='10.5px sans-serif';
  cs.forEach((c,i)=>{if(i%10===0){const d=new Date(c.t);x.fillText((d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),i*step,H-4);}});
- const last=cs[cs.length-1];
+ if(kSel>=0&&kSel<cs.length){const cx=kSel*step+step/2;x.strokeStyle='#8a8f98';x.setLineDash([4,4]);x.beginPath();x.moveTo(cx,padT);x.lineTo(cx,H-padB);x.stroke();x.setLineDash([]);}
+ const last=cs[kSel>=0&&kSel<cs.length?kSel:cs.length-1];
  document.getElementById('indLine').innerHTML=
   '<span style="color:#0e9f8a">VWAP:'+fmt(vwap[vwap.length-1],2)+'</span> '+
   '<span style="color:'+(sarUp?'#e8263d':'#12a150')+'">○SAR（'+(sarUp?'红圈在下方·偏多':'绿圈在上方·偏空')+'）</span> '+
@@ -471,6 +476,39 @@ function renderOptRank(){const os=SNAP.players.map(p=>{
   '<span class="rinfo"><span class="rname">'+o.p.name+'</span>'+
   '<span class="rmeta">已实现 '+sgn(o.realized)+' · 浮盈 '+sgn(o.float)+(o.win!=null?' · 胜率 '+fmt(o.win,0)+'%':' · 还没平过仓')+(o.best?' · 最好一笔 '+fmt(o.best,1)+'倍':'')+' · 持仓 '+o.p.options.length+' 笔</span></span>'+
   '<span class="requity num '+cls(o.pnl)+'">'+sgn(o.pnl)+' U</span></div>').join('');}
+
+/* K线手势：左右拖平移、双指缩放、点选一根；上下滑仍翻页，页面不横移 */
+(function(){const cv=document.getElementById('k');const pts=new Map();let start=null,raf=0;
+ const redraw=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(kData)drawAll(kData);});};
+ const clampView=()=>{if(!kData)return;const n=kData.length;kCount=Math.max(25,Math.min(200,Math.min(kCount,Math.max(25,n))));
+  if(kEnd!=null){kEnd=Math.max(Math.min(kCount,n),Math.min(n,kEnd));if(kEnd>=n)kEnd=null;}};
+ cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  if(pts.size===1)start={x:e.clientX,y:e.clientY,t:Date.now(),end:kEnd==null?(kData?kData.length:0):kEnd,count:kCount,moved:false,horiz:false,pinch:0};
+  else if(pts.size===2&&start){const a=[...pts.values()];start.pinch=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);start.count=kCount;start.moved=true;}});
+ cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)||!start||!kData)return;
+  pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pts.size===2&&start.pinch){e.preventDefault();const a=[...pts.values()];
+   const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(d>10){kCount=Math.round(start.count*start.pinch/d);kSel=-1;clampView();redraw();}return;}
+  if(pts.size!==1)return;
+  const dx=e.clientX-start.x,dy=e.clientY-start.y;
+  if(!start.horiz&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.2)start.horiz=true;
+  if(start.horiz){e.preventDefault();start.moved=true;
+   const vis=kVisible().length||90,stepPx=Math.max(1,(cv.clientWidth-64)/vis);
+   const end=start.end-Math.round(dx/stepPx);kEnd=end;kSel=-1;clampView();redraw();}
+  else if(Math.abs(dx)>6||Math.abs(dy)>6)start.moved=true;},{passive:false});
+ const finish=e=>{const wasTap=start&&pts.size===1&&!start.moved&&Date.now()-start.t<500;
+  pts.delete(e.pointerId);
+  if(wasTap&&kData){const r=cv.getBoundingClientRect(),vis=kVisible().length||90;
+   const stepPx=Math.max(1,(cv.clientWidth-64)/vis);
+   kSel=Math.max(0,Math.min(vis-1,Math.floor((e.clientX-r.left)/stepPx)));redraw();}
+  if(pts.size===0)start=null;
+  else if(start){const a=[...pts.values()][0];start={x:a.x,y:a.y,t:Date.now(),end:kEnd==null?(kData?kData.length:0):kEnd,count:kCount,moved:true,horiz:false,pinch:0};}};
+ cv.addEventListener('pointerup',finish);cv.addEventListener('pointercancel',finish);
+ cv.addEventListener('wheel',e=>{if(!kData)return;e.preventDefault();
+  kCount=Math.round(kCount*(e.deltaY>0?1.12:0.89));kSel=-1;clampView();redraw();},{passive:false});
+ cv.addEventListener('dblclick',()=>{resetKView();redraw();});
+})();
 renderCoins();renderRank();showTicker();requestAnimationFrame(()=>requestAnimationFrame(()=>{loadK(true).then(()=>{fetchTickers();prefetchK();});const idle=window.requestIdleCallback||(f=>setTimeout(f,50));idle(()=>{renderPositions();renderOptRank();});}));
 setInterval(fetchTickers,30000);
 setInterval(()=>{if(curBar==='1m')loadK()},5000);
