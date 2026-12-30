@@ -34,7 +34,7 @@ body{background:#f3ead9;color:#2b2118;font-family:"PingFang SC","Microsoft YaHei
 .periods .chip.on{background:#14181f;color:#fff}
 .ind{padding:6px 12px 0;font-size:11.5px;font-weight:700;line-height:1.8}
 .sel{padding:0 12px;font-size:11.5px;font-weight:700;color:#5b6068;line-height:1.7}
-canvas{width:100%;display:block;background:#fff}
+canvas{width:100%;display:block;background:#fff}.kwrap{position:relative}.kload{position:absolute;top:8px;right:8px;background:rgba(20,24,32,.78);color:#fff;font-size:12px;padding:3px 10px;border-radius:999px;display:none;z-index:2}
 .subcharts{display:grid;gap:4px;padding:0 6px}
 @media(min-width:640px){.subcharts{grid-template-columns:1fr 1fr}}
 .kfoot{padding:6px 12px 0;font-size:10.5px;color:#8a8f98;line-height:1.7}
@@ -149,7 +149,7 @@ details ul{padding-left:20px;color:#7a6a58;font-size:14px;line-height:1.9;margin
 <div class="kcard">
  <div class="ktitle"><h2 id="kTitle">BTC 比特币</h2><span class="perp" id="kPerp">永续</span>
  <span class="kdesc" id="kDesc">欧易公开行情同步 · 每20秒刷新 · 点下方品种切换</span>
- <span class="kupd"><span id="liveState">更新中…</span><button onclick="fetchTickers();loadK()">刷新</button></span></div>
+ <span class="kupd"><span id="liveState">更新中…</span><button onclick="fetchTickers();loadK(true)">刷新</button></span></div>
  <div class="chips" id="symChips"></div>
  <div class="priceRow"><div><div class="plabel">最新价格</div><div class="price num" id="px">—</div>
  <div class="pchg num" id="chg">—</div></div>
@@ -160,7 +160,7 @@ details ul{padding-left:20px;color:#7a6a58;font-size:14px;line-height:1.9;margin
  <div class="periods" id="perChips"></div>
  <div class="ind" id="indLine">K线加载中…</div>
  <div class="sel" id="selLine"></div>
- <canvas id="k" height="300"></canvas>
+ <div class="kwrap"><span class="kload" id="kLoad">加载中…</span><canvas id="k" height="300"></canvas></div>
  <div class="subcharts"><canvas id="macd" height="86"></canvas><canvas id="skdj" height="86"></canvas></div>
  <div class="kfoot">数据同步自欧易公开行情（各品种永续合约；标普500为指数行情），不连你的欧易账户。指标口径：EMA5/10/20、VWAP（近60根）、AVL（近20根均价）、支撑/压力（近20根高低）、SAR（AF 0.02–0.2，空心圈）、MACD(5,10,20)、SKDJ(9,3)；「买/卖」圆牌为指标标记（已收紧）；数字为九转。仅供看盘参考，不构成投资建议。</div>
 </div>
@@ -184,7 +184,7 @@ details ul{padding-left:20px;color:#7a6a58;font-size:14px;line-height:1.9;margin
 
 <!-- ③ 同步行与警告 -->
 <div class="syncRow"><span>持仓快照：<span id="snapTime"></span>（北京时间，以智能交易台为准）· 新开平仓需更新页面才同步</span>
-<button onclick="fetchTickers();loadK()">刷新</button></div>
+<button onclick="fetchTickers();loadK(true)">刷新</button></div>
 <div class="warn">⚠️ 模拟比赛，不是真钱实盘。与智能交易台同一份数据，公式自动开平合约、杠杆拉满，不是真人下单。K线/价格实时取欧易公开行情，排名盈亏按实时价格重算；持仓为快照，同步有延迟，跟之前先核对实时价，别追走远的。</div>
 
 <!-- ④ 持仓区 -->
@@ -228,12 +228,12 @@ let curSym='BTC',curBar='4H',live={},filter='ALL';
 const symBox=document.getElementById('symChips');
 SNAP.coins.forEach(c=>{const b=document.createElement('button');b.className='chip'+(c.symbol===curSym?' on':'');b.dataset.sym=c.symbol;b.textContent=c.symbol+' '+NAMES[c.symbol];b.onclick=()=>pickCoin(c.symbol,false);symBox.appendChild(b);});
 const perBox=document.getElementById('perChips');
-[['1m','1分'],['15m','15分'],['4H','4时'],['1D','1日']].forEach(([v,t])=>{const b=document.createElement('button');b.className='chip'+(v===curBar?' on':'');b.textContent=t;b.onclick=()=>{curBar=v;[...perBox.children].forEach(x=>x.classList.toggle('on',x.textContent===t));document.getElementById('kDesc').textContent=v==='1m'?'欧易公开行情同步 · 1分钟线每5秒刷新 · 点下方品种切换':'欧易公开行情同步 · 每20秒刷新 · 点下方品种切换';loadK();};perBox.appendChild(b);});
+[['1m','1分'],['15m','15分'],['4H','4时'],['1D','1日']].forEach(([v,t])=>{const b=document.createElement('button');b.className='chip'+(v===curBar?' on':'');b.textContent=t;b.onclick=()=>{curBar=v;[...perBox.children].forEach(x=>x.classList.toggle('on',x.textContent===t));document.getElementById('kDesc').textContent=v==='1m'?'欧易公开行情同步 · 1分钟线每5秒刷新 · 点下方品种切换':'欧易公开行情同步 · 每20秒刷新 · 点下方品种切换';loadK(true);};perBox.appendChild(b);});
 function coin(sym){return SNAP.coins.find(c=>c.symbol===sym)}
 function pickCoin(s,scroll){curSym=s;[...symBox.children].forEach(x=>x.classList.toggle('on',x.dataset.sym===s));
  document.getElementById('kTitle').textContent=s+' '+NAMES[s];
  document.getElementById('kPerp').textContent=s==='SPX'?'指数':'永续';
- showTicker();loadK();if(scroll)window.scrollTo({top:0,behavior:'smooth'});}
+ showTicker();loadK(true);prefetchK();if(scroll)window.scrollTo({top:0,behavior:'smooth'});}
 function wan(n){if(n==null||isNaN(n))return'—';if(Math.abs(n)>=1e8)return fmt(n/1e8)+'亿';if(Math.abs(n)>=1e4)return fmt(n/1e4)+'万';return fmt(n,0)}
 function showTicker(){const c=coin(curSym),t=live[curSym];const last=t?t.last:c.last,chg=t?t.chg:c.chg24;
  const px=document.getElementById('px');px.textContent=fmt(last,last<10?4:2);px.className='price num '+cls(chg);
@@ -243,7 +243,7 @@ function showTicker(){const c=coin(curSym),t=live[curSym];const last=t?t.last:c.
  document.getElementById('vol').textContent=t?wan(t.vol):'—';
  document.getElementById('volCcy').textContent=t?wan(t.volCcy):'—';}
 const fetchT=(u,ms=7000)=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{signal:c.signal}).finally(()=>clearTimeout(t))};
-async function fetchTickers(){try{
+async function fetchTickers(){if(kLoading){setTimeout(fetchTickers,2500);return;}try{
   const r=await fetchT('https://www.okx.com/api/v5/market/tickers?instType=SWAP');const j=await r.json();
   const m={};j.data.forEach(x=>m[x.instId]=x);
   for(const s in INST){const x=m[INST[s]];if(!x)continue;const last=+x.last,open=+x.open24h;
@@ -253,12 +253,26 @@ async function fetchTickers(){try{
  }catch(e){document.getElementById('liveState').textContent=window._lastOk?('更新 '+dts(window._lastOk)+'（本次刷新失败，保留上次数据）'):'取不到，用快照兜底';}
  showTicker();renderCoins();renderRank();const idle=window.requestIdleCallback||(f=>setTimeout(f,50));idle(()=>{renderPositions();renderOptRank();});}
 function ema(a,n){const k=2/(n+1),o=[];let v=a[0];a.forEach((x,i)=>{v=i?v+(x-v)*k:x;o.push(v)});return o}
-async function loadK(){let candles=null;
- try{const r=await fetchT('https://www.okx.com/api/v5/market/candles?instId='+INST[curSym]+'&bar='+curBar+'&limit=120');
-  const j=await r.json();candles=j.data.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]})).reverse();}catch(e){}
- const cv=document.getElementById('k');
- if(!candles||!candles.length){const[x,w,h]=setup('k',300);x.fillStyle='#8a8f98';x.font='14px sans-serif';x.fillText('K线取不到（网络/接口），稍后刷新',16,40);return;}
- drawK(candles);drawMacd(candles);drawSkdj(candles);}
+const kCache={};let kSeq=0,kLoading=false;
+function drawAll(cs){drawK(cs);drawMacd(cs);drawSkdj(cs);}
+async function fetchCandles(sym,bar){const r=await fetchT('https://www.okx.com/api/v5/market/candles?instId='+INST[sym]+'&bar='+bar+'&limit=90',3500);
+ const j=await r.json();if(!j.data||!j.data.length)throw 0;
+ return j.data.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]})).reverse();}
+async function loadK(user){if(kLoading&&!user)return;
+ const sym=curSym,bar=curBar,key=sym+'|'+bar,seq=++kSeq,cached=kCache[key];
+ if(cached)drawAll(cached);
+ const badge=document.getElementById('kLoad');badge.style.display='block';kLoading=true;
+ let candles=null;
+ for(let i=0;i<2&&!candles;i++){try{candles=await fetchCandles(sym,bar);}catch(e){}}
+ if(seq!==kSeq)return;
+ kLoading=false;badge.style.display='none';
+ if(candles){kCache[key]=candles;drawAll(candles);return;}
+ if(!cached){const[x,w,h]=setup('k',300);x.fillStyle='#8a8f98';x.font='14px sans-serif';x.fillText('K线取不到（网络/接口），稍后刷新',16,40);}}
+let pfTimer=null;
+function prefetchK(){clearTimeout(pfTimer);pfTimer=setTimeout(async()=>{const sym=curSym;
+ for(const bar of['1m','15m','1D','4H']){const key=sym+'|'+bar;if(kCache[key])continue;
+  try{kCache[key]=await fetchCandles(sym,bar);}catch(e){}
+  if(sym!==curSym)return;}},1200);}
 function setup(id,h){const cv=document.getElementById(id);const w=cv.clientWidth||340;cv.width=w*2;cv.height=h*2;cv.style.height=h+'px';const x=cv.getContext('2d');x.scale(2,2);x.fillStyle='#fff';x.fillRect(0,0,w,h);return[x,w,h]}
 function drawK(cs){const[x,W,H]=setup('k',300);const padR=64,padT=10,padB=36,cw=W-padR;
  let hi=Math.max(...cs.map(c=>c.h)),lo=Math.min(...cs.map(c=>c.l));const rg=hi-lo||1;hi+=rg*.06;lo-=rg*.06;
@@ -444,9 +458,9 @@ function renderOptRank(){const os=SNAP.players.map(p=>{
   '<span class="rinfo"><span class="rname">'+o.p.name+'</span>'+
   '<span class="rmeta">已实现 '+sgn(o.realized)+' · 浮盈 '+sgn(o.float)+(o.win!=null?' · 胜率 '+fmt(o.win,0)+'%':' · 还没平过仓')+(o.best?' · 最好一笔 '+fmt(o.best,1)+'倍':'')+' · 持仓 '+o.p.options.length+' 笔</span></span>'+
   '<span class="requity num '+cls(o.pnl)+'">'+sgn(o.pnl)+' U</span></div>').join('');}
-renderCoins();renderRank();showTicker();requestAnimationFrame(()=>requestAnimationFrame(()=>{loadK();fetchTickers();const idle=window.requestIdleCallback||(f=>setTimeout(f,50));idle(()=>{renderPositions();renderOptRank();});}));
+renderCoins();renderRank();showTicker();requestAnimationFrame(()=>requestAnimationFrame(()=>{loadK(true).then(()=>{fetchTickers();prefetchK();});const idle=window.requestIdleCallback||(f=>setTimeout(f,50));idle(()=>{renderPositions();renderOptRank();});}));
 setInterval(fetchTickers,30000);
 setInterval(()=>{if(curBar==='1m')loadK()},5000);
 setInterval(()=>{if(curBar!=='1m')loadK()},20000);
-window.addEventListener('resize',()=>loadK());
+let rzT=null;window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{const c=kCache[curSym+'|'+curBar];if(c)drawAll(c);else loadK(true);},200);});
 </script></body></html>
