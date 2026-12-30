@@ -1,0 +1,2357 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<meta name="description" content="文華堂国学工具网页版：手机号数字能量测算、八字排盘、今日黄历。2013年至今专注手机号能量，号码好不好，先测再说。" />
+<link rel="icon" href="data:," />
+<title>文華堂国学工具 · 测号码 / 八字 / 黄历</title>
+<style>
+  :root{
+    --paper:#f2f7f5; --paper2:#e8f3f0; --card:#ffffff; --ink:#1f2a28; --ink2:#6b7a76;
+    --red:#0d6e5c; --red2:#15917b; --gold:#b8860b; --line:#dce8e3; --line2:#e8f3f0;
+    --good:#15917b; --bad:#c0392b; --mid:#b8860b;
+    --serif:"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif;
+    --sans:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+    background:
+      radial-gradient(ellipse 90% 55% at 50% -10%,#ffffff 0%,transparent 60%),
+      repeating-linear-gradient(0deg,transparent 0 3px,rgba(21,145,123,.03) 3px 4px)}
+  .wrap{position:relative;max-width:680px;margin:0 auto;padding:0 16px 40px}
+
+  /* ---------- 头 ---------- */
+  header{text-align:center;padding:30px 0 6px}
+  .brand{font-family:var(--serif);font-size:42px;font-weight:700;letter-spacing:.34em;
+    text-indent:.34em;color:var(--red);line-height:1.15;margin:0}
+  .brand-sub{margin:10px 0 0;font-family:var(--serif);font-size:15px;letter-spacing:.18em;color:var(--ink2)}
+  .slogan{margin:14px auto 0;display:inline-block;font-family:var(--serif);font-size:16px;
+    letter-spacing:.22em;color:var(--red);border-top:1px solid var(--gold);border-bottom:1px solid var(--gold);
+    padding:7px 18px 7px calc(18px + .22em)}
+  .today-strip{margin:20px 0 0;background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:14px 16px;display:flex;align-items:center;gap:14px;text-align:left;width:100%;
+    font:inherit;color:inherit;cursor:pointer;min-height:44px}
+  .today-strip .dnum{font-family:var(--serif);font-size:34px;font-weight:700;color:var(--red);line-height:1;min-width:44px;text-align:center}
+  .today-strip .dmeta{flex:1;min-width:0}
+  .today-strip .dmeta b{display:block;font-size:15px;font-weight:600}
+  .today-strip .dmeta span{display:block;font-size:13px;color:var(--ink2);margin-top:3px;line-height:1.5}
+  .today-strip .go{color:var(--gold);font-size:20px;flex:none}
+
+  /* ---------- 页签 ---------- */
+  nav.tabs{position:sticky;top:0;z-index:20;display:flex;gap:8px;margin:18px -16px 0;
+    padding:10px 16px;background:linear-gradient(var(--paper) 82%,transparent)}
+  nav.tabs button{flex:1;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card);
+    font-family:var(--serif);font-size:17px;letter-spacing:.14em;color:var(--ink2);cursor:pointer;padding:6px 2px}
+  nav.tabs button[aria-selected="true"]{background:var(--red);border-color:var(--red);color:#ffffff;font-weight:700}
+  section.panel{display:none;padding-top:8px}
+  section.panel.on{display:block}
+
+  /* ---------- 通用卡片 ---------- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 18px;margin-top:16px}
+  .card h2{font-family:var(--serif);font-size:21px;letter-spacing:.12em;color:var(--red);margin:0 0 6px;font-weight:700}
+  .card .lead{font-size:14px;line-height:1.75;color:var(--ink2);margin:0 0 16px}
+  .note{font-size:12.5px;line-height:1.7;color:var(--ink2);margin:12px 2px 0}
+  .err{display:none;margin-top:12px;padding:11px 14px;border-radius:10px;background:#fdecea;
+    border:1px solid #f0c4bb;color:var(--bad);font-size:14px;line-height:1.6}
+  .err.on{display:block}
+  button.cta{width:100%;min-height:52px;margin-top:16px;border:0;border-radius:13px;background:var(--red);
+    color:#ffffff;font-family:var(--serif);font-size:19px;font-weight:700;letter-spacing:.3em;text-indent:.3em;cursor:pointer}
+  button.cta:active{background:var(--red2)}
+  button.ghost{min-height:44px;padding:8px 18px;border:1px solid var(--line);border-radius:11px;
+    background:transparent;color:var(--red);font-size:15px;cursor:pointer;font-family:var(--serif);letter-spacing:.1em}
+
+  /* ---------- 测号 ---------- */
+  .phone-input{width:100%;min-height:60px;text-align:center;font-size:26px;letter-spacing:.24em;
+    font-family:var(--serif);font-weight:700;color:var(--ink);background:#f7fbf9;
+    border:1.5px solid var(--gold);border-radius:13px;padding:10px 6px 10px calc(6px + .24em);outline:none}
+  .phone-input:focus{border-color:var(--red)}
+  .phone-input::placeholder{color:#9db8b1;font-size:17px;letter-spacing:.1em;font-weight:400}
+  .score-hero{display:flex;align-items:center;gap:18px}
+  .score-ring{flex:none;width:112px;height:112px;border-radius:50%;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;border:2px solid var(--gold);
+    background:radial-gradient(circle at 50% 38%,#f7fbf9,#dff0ec)}
+  .score-ring .num{font-family:var(--serif);font-size:42px;font-weight:700;color:var(--red);line-height:1}
+  .score-ring .unit{font-size:12px;color:var(--ink2);letter-spacing:.3em;text-indent:.3em;margin-top:3px}
+  .score-side{flex:1;min-width:0}
+  .score-side .lvl{font-family:var(--serif);font-size:24px;font-weight:700;color:var(--red);letter-spacing:.1em}
+  .score-side .brief{font-size:14px;color:var(--ink2);margin-top:2px;letter-spacing:.14em}
+  .kw{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .kw span{font-size:12.5px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:var(--red);background:#f7fbf9}
+  .verdict{font-size:15px;line-height:1.85;margin:16px 0 0}
+  .sub-h{font-family:var(--serif);font-size:16px;font-weight:700;letter-spacing:.14em;color:var(--ink);
+    margin:22px 0 10px;display:flex;align-items:center;gap:10px}
+  .sub-h::after{content:"";flex:1;border-top:1px solid var(--line2)}
+  .pairs{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+  .pair{border:1px solid var(--line2);border-radius:10px;padding:8px 2px 7px;text-align:center;background:#f7fbf9}
+  .pair .pp{font-family:var(--serif);font-size:17px;font-weight:700;letter-spacing:.06em}
+  .pair .ps{font-size:12px;margin-top:2px;color:var(--ink2)}
+  .pair.good{border-color:#9fc9c0;background:#e8f3f0}.pair.good .ps{color:var(--good);font-weight:600}
+  .pair.bad{border-color:#e0bda9;background:#faf0e8}.pair.bad .ps{color:var(--bad);font-weight:600}
+  .pair.core{box-shadow:inset 0 0 0 1.5px var(--gold)}
+  .pair .core-tag{display:block;font-size:10px;color:var(--gold);letter-spacing:.2em;text-indent:.2em;margin-top:2px}
+  .method{border:1px solid var(--line2);border-radius:13px;padding:15px 16px;margin-top:12px;background:#f7fbf9}
+  .method .m-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .method .m-name{font-family:var(--serif);font-size:17px;font-weight:700;letter-spacing:.1em}
+  .method .m-score{font-family:var(--serif);font-size:21px;font-weight:700;color:var(--red)}
+  .method .m-lvl{font-size:13px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--ink2)}
+  .method .m-w{margin-left:auto;font-size:12px;color:var(--gold)}
+  .method p{font-size:14px;line-height:1.8;margin:9px 0 0;color:#33423e}
+  .hex-wrap{display:flex;gap:16px;align-items:center;margin-top:4px}
+  .hex-lines{flex:none;width:64px;display:flex;flex-direction:column-reverse;gap:6px;padding:4px 0}
+  .hex-lines i{display:block;height:7px;border-radius:3px;background:var(--ink)}
+  .hex-lines i.yin{background:linear-gradient(90deg,var(--ink) 0 42%,transparent 42% 58%,var(--ink) 58% 100%)}
+  .hex-lines i.moving{background:var(--red)}
+  .hex-lines i.yin.moving{background:linear-gradient(90deg,var(--red) 0 42%,transparent 42% 58%,var(--red) 58% 100%)}
+  .dims{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:4px}
+  .dim{border:1px solid var(--line2);border-radius:11px;padding:10px 4px;text-align:center;background:#f7fbf9}
+  .dim .dl{font-size:13px;color:var(--ink2);letter-spacing:.16em;text-indent:.16em}
+  .dim .ds{font-family:var(--serif);font-size:21px;font-weight:700;color:var(--red);margin-top:3px}
+  .dim-text{font-size:13.5px;line-height:1.8;color:#33423e;margin:10px 0 0}
+  .wx-bars{margin-top:6px}
+  .wx-row{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px}
+  .wx-row .wl{width:22px;font-family:var(--serif);font-weight:700;text-align:center}
+  .wx-row .bar{flex:1;height:12px;border-radius:6px;background:var(--paper2);overflow:hidden}
+  .wx-row .bar i{display:block;height:100%;border-radius:6px}
+  .wx-row .wn{width:34px;color:var(--ink2);font-size:13px}
+  ul.fixes{margin:6px 0 0;padding-left:20px}
+  ul.fixes li{font-size:14px;line-height:1.85;margin-top:6px;color:#33423e}
+  .history{margin-top:16px}
+  .history .h-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:46px;
+    padding:8px 14px;margin-top:8px;border:1px solid var(--line2);border-radius:11px;background:#f7fbf9;
+    font:inherit;color:inherit;cursor:pointer}
+  .history .h-item b{font-family:var(--serif);letter-spacing:.12em;font-size:16px}
+  .history .h-item span{margin-left:auto;color:var(--red);font-weight:700;font-family:var(--serif)}
+  .history .h-item small{color:var(--ink2)}
+
+  /* ---------- 八字 ---------- */
+  .bz-grid{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:10px}
+  .field label{display:block;font-size:13px;color:var(--ink2);letter-spacing:.14em;margin-bottom:6px}
+  .field input,.field select{width:100%;min-height:50px;font-size:18px;font-family:var(--serif);
+    text-align:center;color:var(--ink);background:#f7fbf9;border:1.5px solid var(--line);
+    border-radius:11px;padding:8px 4px;outline:none;appearance:none;-webkit-appearance:none}
+  .field input:focus,.field select:focus{border-color:var(--red)}
+  .bz-hour{margin-top:12px}
+  .pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
+  .pillar{border:1px solid var(--line2);border-radius:13px;padding:13px 2px 11px;text-align:center;background:#f7fbf9}
+  .pillar.day{border-color:var(--gold);box-shadow:inset 0 0 0 1.5px var(--gold)}
+  .pillar .pl{font-size:12.5px;color:var(--ink2);letter-spacing:.24em;text-indent:.24em}
+  .pillar .pg{font-family:var(--serif);font-size:30px;font-weight:700;color:var(--ink);line-height:1.35;letter-spacing:.06em}
+  .pillar.day .pg{color:var(--red)}
+  .pillar .pt{font-size:12.5px;color:var(--gold);margin-top:1px}
+  .pillar .ph{font-size:11.5px;color:var(--ink2);margin-top:6px;line-height:1.6;padding:0 3px}
+  .xiyong{display:flex;gap:10px;margin-top:14px}
+  .xiyong .xy{flex:1;border-radius:13px;padding:14px;text-align:center;border:1px solid var(--line2);background:#f7fbf9}
+  .xiyong .xy .t{font-size:13px;color:var(--ink2);letter-spacing:.24em;text-indent:.24em}
+  .xiyong .xy .v{font-family:var(--serif);font-size:25px;font-weight:700;margin-top:5px;letter-spacing:.18em;text-indent:.18em}
+  .xiyong .fav .v{color:var(--good)} .xiyong .unfav .v{color:var(--bad)}
+  details.more{margin-top:14px;border:1px solid var(--line2);border-radius:12px;background:#f7fbf9;padding:4px 16px}
+  details.more summary{min-height:44px;display:flex;align-items:center;cursor:pointer;
+    font-family:var(--serif);font-size:15px;letter-spacing:.1em;color:var(--red)}
+  details.more p{font-size:13.5px;line-height:1.85;color:#33423e;margin:4px 0 14px}
+
+  /* ---------- 黄历 ---------- */
+  .hl-hero{text-align:center;padding:8px 0 2px}
+  .hl-hero .solar{font-family:var(--serif);font-size:27px;font-weight:700;letter-spacing:.08em}
+  .hl-hero .lunar{font-family:var(--serif);font-size:18px;color:var(--red);margin-top:7px;letter-spacing:.16em}
+  .hl-hero .gz{font-size:14.5px;color:var(--ink2);margin-top:8px;letter-spacing:.1em;line-height:1.8}
+  .yiji{display:flex;gap:10px;margin-top:18px}
+  .yiji .col{flex:1;border-radius:13px;padding:15px 14px;border:1px solid var(--line2);background:#f7fbf9}
+  .yiji .col .t{font-family:var(--serif);font-size:20px;font-weight:700;width:36px;height:36px;
+    display:flex;align-items:center;justify-content:center;border-radius:50%;color:#ffffff}
+  .yiji .yi .t{background:var(--good)} .yiji .ji .t{background:var(--bad)}
+  .yiji .col p{font-size:15px;line-height:1.9;margin:11px 0 0}
+  .hl-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+  .hl-facts .fact{border:1px solid var(--line2);border-radius:11px;padding:11px 14px;background:#f7fbf9}
+  .hl-facts .fact .fl{font-size:12px;color:var(--ink2);letter-spacing:.18em}
+  .hl-facts .fact .fv{font-family:var(--serif);font-size:16.5px;font-weight:700;margin-top:3px}
+  .hl-nav{display:flex;gap:10px;align-items:stretch;margin-top:18px}
+  .hl-nav input[type="date"]{flex:1;min-height:48px;font-size:16px;font-family:var(--serif);text-align:center;
+    color:var(--ink);background:#f7fbf9;border:1.5px solid var(--line);border-radius:11px;padding:8px;outline:none;min-width:0}
+  .hl-nav input[type="date"]:focus{border-color:var(--red)}
+
+  .result{display:none}.result.on{display:block}
+
+  /* ---------- 原工具版面：底部五页签 ---------- */
+  body{padding-bottom:calc(72px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .wrap{padding-bottom:24px}
+  nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card);
+    border-top:1px solid var(--line);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  nav.bottom .row{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+  nav.bottom button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:58px;
+    padding:8px 2px 6px;border:0;background:none;font:inherit;font-size:12.5px;color:var(--ink2);cursor:pointer}
+  nav.bottom button .ic{font-size:19px;line-height:1}
+  nav.bottom button[aria-current="page"]{color:var(--red);font-weight:700}
+  .home-head{display:flex;align-items:flex-end;justify-content:space-between;padding:22px 0 4px;gap:12px}
+  .home-head h1{font-family:var(--serif);font-size:27px;font-weight:700;letter-spacing:.08em;margin:0;color:var(--ink)}
+  .home-head .sub{margin:6px 0 0;font-size:13.5px;color:var(--ink2);line-height:1.6}
+  .home-head .slogan2{flex:none;font-family:var(--serif);font-size:13px;letter-spacing:.14em;color:var(--gold);
+    border:1px solid var(--gold);border-radius:999px;padding:6px 12px 6px calc(12px + .14em);white-space:nowrap}
+  .tool-search{width:100%;min-height:48px;margin-top:14px;font-size:16px;color:var(--ink);
+    background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;outline:none}
+  .tool-search:focus{border-color:var(--red2)}
+  .phone-banner{margin-top:16px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;
+    text-align:left;border:0;border-radius:16px;padding:18px;cursor:pointer;color:#fff;
+    background:linear-gradient(135deg,var(--red2),var(--red));font:inherit}
+  .phone-banner b{font-family:var(--serif);font-size:19px;letter-spacing:.06em;display:block}
+  .phone-banner span{font-size:13px;opacity:.92;display:block;margin-top:5px;line-height:1.6}
+  .phone-banner .glyph{font-family:var(--serif);font-size:40px;opacity:.85;flex:none}
+  .tool-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 4px}
+  .tool-grid button{display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:none;
+    font:inherit;cursor:pointer;padding:2px 1px;min-height:44px;color:var(--ink)}
+  .tool-grid .tg{position:relative;width:50px;height:50px;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;font-family:var(--serif);font-size:21px;color:var(--red);
+    border:1px solid rgba(21,145,123,.4);background:var(--paper2)}
+  .tool-grid .tg .hot{position:absolute;top:-1px;right:-1px;width:10px;height:10px;border-radius:50%;background:var(--bad)}
+  .tool-grid .tn{font-size:13px;line-height:1.3}
+  .tool-grid .td{font-size:11px;line-height:1.35;color:var(--ink2)}
+  .sec-head{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 0}
+  .sec-head h2{font-family:var(--serif);font-size:19px;font-weight:700;letter-spacing:.08em;margin:0}
+  .sec-head button{border:0;background:none;font:inherit;font-size:14px;color:var(--red);cursor:pointer;min-height:44px}
+  .course-cover{position:relative;overflow:hidden;border-radius:16px 16px 0 0;height:128px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:linear-gradient(160deg,#dff0ec,#9fc9c0)}
+  .course-cover svg{position:absolute;left:0;bottom:0;width:100%;height:64px;opacity:.32}
+  .course-cover .ct{position:relative;font-family:var(--serif);font-size:32px;font-weight:700;letter-spacing:.2em;text-indent:.2em;color:var(--ink)}
+  .course-cover .cs{position:relative;margin-top:7px;background:rgba(13,110,92,.55);color:#fff;
+    font-size:12.5px;border-radius:6px;padding:3px 10px;letter-spacing:.1em}
+  .course-bar{display:flex;align-items:baseline;justify-content:space-between;background:var(--card);
+    border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;padding:13px 16px}
+  .course-bar .price{font-size:19px;font-weight:700;color:var(--bad)}
+  .page-title{font-family:var(--serif);font-size:25px;font-weight:700;letter-spacing:.08em;margin:22px 0 0}
+  .page-sub{font-size:14px;color:var(--ink2);margin:7px 0 0;line-height:1.7}
+  .lesson{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:inherit;
+    background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px 16px;margin-top:10px;cursor:pointer;min-height:52px}
+  .lesson .lt{flex:1;min-width:0;font-size:15.5px}
+  .badge{flex:none;font-size:12px;border-radius:999px;padding:4px 10px;letter-spacing:.06em}
+  .badge.free{background:var(--paper2);color:var(--red);border:1px solid #9fc9c0;font-weight:600}
+  .badge.lock{background:#f3efe4;color:var(--gold);border:1px solid #e3d3a8}
+  .lesson-note{display:none;margin:8px 4px 0;font-size:13.5px;line-height:1.75;color:var(--ink2)}
+  .lesson-note.on{display:block}
+  .book-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .book{text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:16px 15px;cursor:pointer;min-height:44px}
+  .book .bt{font-family:var(--serif);font-size:19px;font-weight:700;letter-spacing:.06em;color:var(--red)}
+  .book .ba{font-size:12.5px;color:var(--gold);margin-top:4px}
+  .book .bd{font-size:13px;line-height:1.7;color:var(--ink2);margin-top:8px}
+  .shop-item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px}
+  .shop-item .row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .shop-item .sn{font-family:var(--serif);font-size:17px;font-weight:700;letter-spacing:.05em}
+  .shop-item .sd{font-size:13.5px;color:var(--ink2);line-height:1.7;margin-top:5px}
+  .shop-item .sp{flex:none;font-weight:700;color:var(--bad);font-size:16px}
+  .back-btn{display:inline-flex;align-items:center;gap:4px;border:0;background:none;font:inherit;
+    font-size:15px;color:var(--ink2);cursor:pointer;min-height:44px;padding:10px 2px 0}
+  .soon-glyph{width:76px;height:76px;margin:6px auto 0;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;font-family:var(--serif);font-size:34px;color:var(--red);
+    border:1px solid rgba(21,145,123,.4);background:var(--paper2)}
+  .soon-actions{display:flex;gap:10px;margin-top:18px}
+  .soon-actions button{flex:1;white-space:nowrap;letter-spacing:.08em;text-indent:.08em;font-size:16px;padding-left:4px;padding-right:4px}
+
+  /* ---------- 测号补全：双模式 / 生辰 / 批量 / 尾号 / 车牌 ---------- */
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .seg button{min-height:46px;border:1px solid var(--line);border-radius:999px;background:var(--card);
+    font:inherit;font-size:15.5px;color:var(--ink2);cursor:pointer;padding:8px 4px}
+  .seg button[aria-selected="true"]{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+  .fld-label{display:block;font-size:13px;color:var(--ink2);letter-spacing:.14em;margin:16px 0 7px}
+  .birth-block{margin-top:4px}
+  .birth-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}
+  .birth-head .fld-label{margin:0}
+  .cal-toggle{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--card)}
+  .cal-toggle button{border:0;background:none;font:inherit;font-size:14px;color:var(--ink2);
+    border-radius:999px;padding:6px 18px;min-height:36px;cursor:pointer}
+  .cal-toggle button[aria-pressed="true"]{background:var(--red);color:#fff;font-weight:700}
+  .birth-grid{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:10px;margin-top:10px}
+  .birth-grid select,.birth-hour select{width:100%;min-height:50px;font-size:16.5px;font-family:var(--serif);
+    text-align:center;color:var(--ink);background:#f7fbf9;border:1.5px solid var(--line);
+    border-radius:11px;padding:8px 4px;outline:none;appearance:none;-webkit-appearance:none}
+  .birth-grid select:focus,.birth-hour select:focus{border-color:var(--red)}
+  .birth-hour{margin-top:12px}
+  .date-pair{margin:10px 2px 0;font-size:14px;color:var(--red);line-height:1.6}
+  .date-pair span{color:var(--ink2)}
+  .pill-row{display:flex;flex-wrap:wrap;gap:8px}
+  .pill-row button{min-height:42px;border:1px solid var(--line);border-radius:999px;background:var(--card);
+    font:inherit;font-size:15px;color:var(--ink2);cursor:pointer;padding:7px 20px}
+  .pill-row button[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+  .quick-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .quick-row button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;
+    background:transparent;color:var(--red);font-size:14.5px;cursor:pointer;font-family:var(--serif);letter-spacing:.06em}
+  textarea.batch-input{width:100%;font-size:17px;line-height:1.7;letter-spacing:.08em;font-family:var(--serif);
+    color:var(--ink);background:#f7fbf9;border:1.5px solid var(--gold);border-radius:13px;
+    padding:12px 14px;outline:none;resize:vertical}
+  textarea.batch-input:focus{border-color:var(--red)}
+  .text-input{width:100%;min-height:54px;font-size:19px;letter-spacing:.14em;font-family:var(--serif);
+    color:var(--ink);background:#f7fbf9;border:1.5px solid var(--gold);border-radius:13px;
+    padding:10px 14px;outline:none}
+  .text-input:focus{border-color:var(--red)}
+  .text-input::placeholder{color:#9db8b1;font-size:15px;letter-spacing:.04em}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .anchor-row{display:flex;gap:6px;margin-top:16px;flex-wrap:wrap}
+  .anchor-row button{flex:1;min-width:52px;min-height:40px;border:1px solid var(--line);border-radius:999px;
+    background:var(--card);font:inherit;font-size:13.5px;color:var(--red);cursor:pointer;padding:6px 2px}
+  .mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}
+  @media (min-width:560px){.mini-grid{grid-template-columns:repeat(3,1fr)}}
+  .mini-card{border:1px solid var(--line2);border-radius:13px;padding:12px 13px;background:#f7fbf9;text-align:left}
+  .mini-card.main{border-color:var(--red2);background:var(--paper2)}
+  .mini-card .mc-top{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+  .mini-card .mc-name{font-family:var(--serif);font-size:14.5px;font-weight:700;letter-spacing:.04em}
+  .mini-card .mc-score{font-family:var(--serif);font-size:21px;font-weight:700;color:var(--red)}
+  .mini-card .mc-lvl{font-size:12.5px;color:var(--red);margin-top:2px}
+  .mini-card .mc-sub{font-size:12px;color:var(--ink2);margin-top:2px;line-height:1.55}
+  .match-banner{display:block;width:100%;text-align:left;margin-top:16px;border:2px solid var(--red2);
+    border-radius:14px;background:var(--paper2);padding:13px 15px;font:inherit;color:inherit;cursor:pointer;min-height:44px}
+  .match-banner .mb-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+  .match-banner .mb-title{font-family:var(--serif);font-size:16.5px;font-weight:700}
+  .match-banner .mb-score{font-size:18px;font-weight:700;color:var(--red)}
+  .match-banner .mb-tail{display:block;margin-top:5px;font-size:14px;line-height:1.7}
+  .match-card{border:2px solid var(--red2)}
+  .match-head{display:flex;align-items:center;gap:16px}
+  .match-ring{flex:none;width:84px;height:84px;border-radius:50%;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;border:3px solid var(--red2);background:#f7fbf9}
+  .match-ring .num{font-family:var(--serif);font-size:30px;font-weight:700;line-height:1;color:var(--ink)}
+  .match-ring .unit{font-size:11.5px;color:var(--ink2);letter-spacing:.2em;text-indent:.2em;margin-top:3px}
+  .match-head h3{font-family:var(--serif);font-size:19px;margin:0;letter-spacing:.06em}
+  .match-concl{margin:5px 0 0;font-size:16px;font-weight:700;color:var(--red)}
+  .tail-verdict{margin:16px 0 0;background:var(--paper2);border-radius:12px;padding:12px 14px;
+    font-size:15.5px;font-weight:600;line-height:1.75}
+  .part-row{margin-top:13px;font-size:14px}
+  .part-row .pr-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px}
+  .part-row .pr-name{font-family:var(--serif);font-weight:700}
+  .part-row .pr-val{color:var(--ink2)}
+  .part-row .pr-val b{color:var(--ink)}
+  .part-bar{height:9px;border-radius:5px;background:var(--paper2);overflow:hidden;margin-top:5px}
+  .part-bar i{display:block;height:100%;border-radius:5px;background:var(--red2)}
+  .match-texts p{font-size:14px;line-height:1.85;margin:12px 0 0;color:#33423e}
+  .miss-taboo{display:grid;grid-template-columns:1fr;gap:10px;margin-top:16px}
+  @media (min-width:560px){.miss-taboo{grid-template-columns:1fr 1fr}}
+  .miss-taboo .mt{border:1px solid var(--line2);border-radius:12px;background:#f7fbf9;padding:12px 14px}
+  .miss-taboo h4{font-family:var(--serif);font-size:15px;margin:0;letter-spacing:.1em}
+  .miss-taboo ul{margin:7px 0 0;padding-left:19px}
+  .miss-taboo li{font-size:13.5px;line-height:1.8;margin-top:4px;color:#33423e}
+  .advice-box{margin:16px 0 0;border:1px solid var(--red2);border-radius:12px;padding:13px 15px;
+    font-size:14.5px;line-height:1.85}
+  .rank-card{margin-top:12px}
+  .rank-card.top{border:2px solid var(--red2)}
+  .rank-btn{display:block;width:100%;text-align:left;border:0;background:none;font:inherit;color:inherit;
+    cursor:pointer;padding:0;min-height:44px}
+  .rank-line{display:flex;align-items:center;gap:12px}
+  .rank-num{flex:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-family:var(--serif);font-size:17px;font-weight:700;background:var(--paper2);color:var(--ink2)}
+  .rank-card.top .rank-num{background:var(--red);color:#fff}
+  .rank-main{flex:1;min-width:0}
+  .rank-digits{font-size:16.5px;font-weight:600;letter-spacing:.1em;word-break:break-all}
+  .rank-tag{display:inline-block;margin-left:8px;background:var(--paper2);color:var(--red);
+    font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;letter-spacing:.06em}
+  .rank-sub{display:block;margin-top:3px;font-size:12.5px;line-height:1.65;color:var(--ink2)}
+  .rank-sub .match-note{color:var(--red);font-weight:600}
+  .rank-score{flex:none;text-align:right}
+  .rank-score .rs-num{font-family:var(--serif);font-size:26px;font-weight:700;color:var(--red);line-height:1.1}
+  .rank-score .rs-lvl{font-size:12px;color:var(--red)}
+  .rank-bar{height:9px;border-radius:5px;background:var(--paper2);overflow:hidden;margin-top:11px}
+  .rank-bar i{display:block;height:100%;border-radius:5px;background:var(--red2)}
+  .rank-detail{margin-top:14px;border-top:1px solid var(--line2);padding-top:6px}
+  .tail-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:16px}
+  @media (min-width:560px){.tail-grid{grid-template-columns:1fr 1fr}}
+  .tail-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .tail-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .tail-num{font-family:var(--serif);font-size:32px;font-weight:700;letter-spacing:.16em;line-height:1.15}
+  .tail-badge{display:inline-block;margin-left:9px;vertical-align:6px;font-size:12px;font-weight:700;
+    border-radius:6px;padding:3px 9px;background:var(--paper2);color:var(--red);letter-spacing:.06em}
+  .tail-badge.relaxed{background:#f3efe4;color:var(--gold)}
+  .tail-score{text-align:right;flex:none}
+  .tail-score .ts-num{font-family:var(--serif);font-size:26px;font-weight:700;color:var(--red);line-height:1.1}
+  .tail-score .ts-lbl{font-size:12px;color:var(--ink2)}
+  .tail-full{margin-top:4px;letter-spacing:.14em;color:var(--ink2);font-size:15px}
+  .tail-full b{color:var(--ink)}
+  .chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+  .chip-row .chip{border-radius:9px;padding:5px 10px;font-size:13.5px;background:#f7fbf9;color:var(--ink2)}
+  .chip-row .chip.good{background:var(--paper2);color:var(--red);font-weight:600}
+  .chip-row .chip.bad{background:#faf0e8;color:var(--bad);font-weight:600}
+  .tail-meta{font-size:12.5px;line-height:1.75;color:var(--ink2);margin:11px 0 0}
+  .tail-meta .junction-bad{color:var(--bad);font-weight:600}
+  .map-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .map-chips span{background:#f7fbf9;border:1px solid var(--line2);border-radius:7px;
+    padding:3px 8px;font-size:12.5px;color:var(--ink2)}
+  @media (max-width:420px){
+    .home-head h1{font-size:24px}
+    .home-head .slogan2{display:none}
+    .tool-grid .tg{width:46px;height:46px;font-size:19px}
+    .book-grid{grid-template-columns:1fr}
+  }
+
+  @media (max-width:420px){
+    .brand{font-size:36px}
+    .pairs{grid-template-columns:repeat(5,1fr)}
+    .pair .pp{font-size:15.5px}
+    .dims{grid-template-columns:repeat(5,1fr)}
+    .dim .ds{font-size:18px}
+    .pillar .pg{font-size:25px}
+    .score-ring{width:98px;height:98px}.score-ring .num{font-size:36px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ 首页 ============ -->
+  <section class="panel on" id="panel-home">
+    <div class="home-head">
+      <div>
+        <h1>文華堂排盘</h1>
+        <p class="sub" id="homeDate">正在推算今日黄历…</p>
+      </div>
+      <span class="slogan2">号码好不好，先测再说</span>
+    </div>
+    <input class="tool-search" id="toolSearch" type="search" placeholder="搜索工具，如：八字、手机号" aria-label="搜索工具" />
+    <button class="today-strip" id="todayStrip" type="button" aria-label="查看今日黄历">
+      <span class="dnum" id="stripDay">—</span>
+      <span class="dmeta"><b id="stripTitle">今日黄历</b><span id="stripMeta">正在推算…</span></span>
+      <span class="go">›</span>
+    </button>
+    <button class="phone-banner" id="phoneBanner" type="button">
+      <span><b>手机号四法对照测算</b><span>八星主打 + 81 数理 + 易经卦象 + 五行，号码好不好，先测再说</span></span>
+      <span class="glyph" aria-hidden="true">数</span>
+    </button>
+    <div class="card"><div class="tool-grid" id="toolGrid"></div>
+      <p class="note" id="toolEmpty" style="display:none;text-align:center">没有找到这个工具，换个关键词试试</p>
+    </div>
+    <div class="sec-head"><h2>文華堂课堂</h2><button type="button" data-goto="class">全部课程 ›</button></div>
+    <button type="button" data-goto="class" aria-label="查看数字能量课程"
+      style="display:block;width:100%;border:0;background:none;padding:0;margin-top:10px;cursor:pointer;font:inherit;color:inherit;text-align:left">
+      <span class="course-cover" style="display:flex">
+        <svg aria-hidden="true" viewBox="0 0 400 80" preserveAspectRatio="none"><path d="M0 80 L70 30 L140 62 L220 18 L300 55 L400 25 L400 80 Z" fill="#15917b"/><path d="M0 80 L110 45 L200 70 L290 38 L400 65 L400 80 Z" fill="#0d6e5c"/></svg>
+        <span class="ct">数字能量</span><span class="cs">手机号能量系统课</span>
+      </span>
+      <span class="course-bar"><span>数字能量 · 共 15 集，前 5 集免费试看</span><span class="price">¥299</span></span>
+    </button>
+  </section>
+
+  <!-- ============ 课堂 ============ -->
+  <section class="panel" id="panel-class">
+    <h2 class="page-title">文華堂课堂</h2>
+    <p class="page-sub">数字能量系统课，学完能自己判读号码</p>
+    <div style="margin-top:16px">
+      <div class="course-cover">
+        <svg aria-hidden="true" viewBox="0 0 400 80" preserveAspectRatio="none"><path d="M0 80 L70 30 L140 62 L220 18 L300 55 L400 25 L400 80 Z" fill="#15917b"/><path d="M0 80 L110 45 L200 70 L290 38 L400 65 L400 80 Z" fill="#0d6e5c"/></svg>
+        <span class="ct">数字能量</span><span class="cs">手机号能量系统课</span>
+      </div>
+      <div class="course-bar"><span><b>数字能量</b> · 共 15 集</span><span class="price">¥299</span></div>
+    </div>
+    <div class="card">
+      <p class="lead" style="margin:0">八星磁场全解（天医、延年、生气、伏位与四凶星）、手机号逐位组合判读与尾号能量、0 与 5 的显隐作用、号码与行业的匹配，以及结合生辰与所求方向的换号思路。前 5 集免费试看，其余报名后观看。</p>
+    </div>
+    <div id="lessonList"></div>
+    <p class="note">网页版视频正在搬过来：现在先看目录，前 5 集标「免费试看」、后 10 集标「报名后观看」；报名与开通方式搬好后会在这一页说明。</p>
+  </section>
+
+  <!-- ============ 书局 ============ -->
+  <section class="panel" id="panel-books">
+    <h2 class="page-title">文華堂书局</h2>
+    <p class="page-sub">八本经典，分章讲解，配合工具一起学</p>
+    <div class="book-grid" id="bookGrid"></div>
+    <p class="note">书局内容为分章讲解、非原书全文；网页版正文正在搬过来，现在先看书目与简介。</p>
+  </section>
+
+  <!-- ============ 商城 ============ -->
+  <section class="panel" id="panel-shop">
+    <h2 class="page-title">文華堂商城</h2>
+    <p class="page-sub">课程与咨询，先了解再决定</p>
+    <div id="shopList"></div>
+    <p class="note">网页版暂未开通在线付款；课程可先到「课堂」看目录与免费试看标注，咨询类可先用首页工具免费自测。</p>
+  </section>
+
+  <!-- ============ 我的 ============ -->
+  <section class="panel" id="panel-mine">
+    <h2 class="page-title">我的</h2>
+    <p class="page-sub">测算记录与关于文華堂</p>
+    <div class="card">
+      <h2>测号记录</h2>
+      <p class="lead">只保留在你这台手机的当前页面里，关掉页面即清除，不联网、不上传。</p>
+      <div class="history" id="mineHistory"><p class="note" style="margin:0">还没有测过号码，去首页测一个吧。</p></div>
+    </div>
+    <div class="card">
+      <h2>关于文華堂</h2>
+      <p class="lead" style="margin:0">文華堂自 2013 年至今专注手机号能量：数字能量八星、81 数理、易经卦象与五行四法对照判读号码，也做八字排盘与黄历择吉。号码好不好，先测再说。</p>
+    </div>
+  </section>
+
+  <!-- ============ 工具页：测号码 ============ -->
+  <section class="panel" id="panel-phone">
+    <button class="back-btn" type="button" data-back>‹ 返回首页</button>
+    <div class="card">
+      <h2>手机号数字能量测算</h2>
+      <p class="lead">四法对照：数字能量八星、周易 81 数理、易经长短卦、八字五行。只测号码看号码本身气象，结合生辰再看八字与号码配不配。</p>
+      <div class="seg" role="tablist" aria-label="测算模式">
+        <button type="button" role="tab" id="phoneModeOnly" aria-selected="true">只测号码</button>
+        <button type="button" role="tab" id="phoneModeBirth" aria-selected="false">结合生辰</button>
+      </div>
+      <label class="fld-label" for="phoneInput">手机号码</label>
+      <input class="phone-input" id="phoneInput" type="tel" inputmode="numeric" autocomplete="off"
+             maxlength="15" placeholder="如 13800138000" aria-label="手机号码" />
+      <div class="birth-block" id="phoneBirth" style="display:none"></div>
+      <div class="err" id="phoneErr"></div>
+      <button class="cta" id="phoneBtn" type="button">开始测算</button>
+      <div class="quick-row">
+        <button type="button" data-open-tool="batch">批量测20个对比</button>
+        <button type="button" data-open-tool="tail">选全吉尾号</button>
+        <button type="button" data-open-tool="plate">车牌·门牌</button>
+      </div>
+      <p class="note">四法对照：数字能量八星（文華堂主打）+ 周易81数理（核心后4位 mod 80 / 全体数字和超80减80）+ 易经卦象（长卦后4位 / 短卦尾2位）+ 八字五行（尾数河图五行）。综合分权重公开：八星35% · 核心数理25% · 长卦20% · 短卦10% · 全体数理5% · 五行5%。含0/5的组合称变数、不穿透，查变数表定吉平凶（55/00伏位吉），核心段与尾号加权。</p>
+      <p class="note">测算全在本机浏览器里完成，不联网、不上传。测算记录只保留在你这台手机的当前页面里，关掉页面即清除，不会发给任何人。</p>
+      <div class="history" id="phoneHistory"></div>
+    </div>
+    <div class="result" id="phoneResult"></div>
+  </section>
+
+  <!-- ============ 工具页：批量测号 ============ -->
+  <section class="panel" id="panel-batch">
+    <button class="back-btn" type="button" data-back>‹ 返回首页</button>
+    <div class="card">
+      <h2>批量测号</h2>
+      <p class="lead">候选号码一次贴进来，最多 20 个，四法同口径打分排名，点任意一行看五维与评估。</p>
+      <div class="seg" role="tablist" aria-label="测算模式">
+        <button type="button" role="tab" id="batchModeOnly" aria-selected="true">只测号码</button>
+        <button type="button" role="tab" id="batchModeBirth" aria-selected="false">结合生辰</button>
+      </div>
+      <label class="fld-label" for="batchInput">号码列表（一次最多20个，一行一个）</label>
+      <textarea class="batch-input" id="batchInput" rows="6" autocomplete="off"
+        placeholder="把候选号码贴进来，如：&#10;13800138000&#10;13900139000&#10;18600186000"
+        aria-label="号码列表，一行一个，最多20个"></textarea>
+      <div class="birth-block" id="batchBirth" style="display:none"></div>
+      <div class="err" id="batchErr"></div>
+      <button class="cta" id="batchBtn" type="button">批量测算并排名</button>
+      <p class="note">与单号测算同一套四法口径（八星35% · 核心数理25% · 长卦20% · 短卦10% · 全体数理5% · 五行5%），含0/5查变数表。排名先看综合分，同分再看八星与核心数理。点任意一行看五维与评估。测算全在本机完成，不联网、不上传。</p>
+    </div>
+    <div class="result" id="batchResult"></div>
+  </section>
+
+  <!-- ============ 工具页：选全吉尾号 ============ -->
+  <section class="panel" id="panel-tail">
+    <button class="back-btn" type="button" data-back>‹ 返回首页</button>
+    <div class="card">
+      <h2>选全吉尾号</h2>
+      <p class="lead">输入号码前7位，推荐后4位全吉组合；也可以不填前缀，只选尾号本身。</p>
+      <label class="fld-label" for="tailPrefix" style="margin-top:0">号码前7位（可不填，只选尾号）</label>
+      <input class="text-input" id="tailPrefix" type="tel" inputmode="numeric" autocomplete="off"
+             maxlength="11" placeholder="如 1380013" aria-label="号码前7位" />
+      <span class="fld-label">主要用途</span>
+      <div class="pill-row" id="tailPurpose" role="group" aria-label="主要用途"></div>
+      <span class="fld-label">尾数五行（结合生辰喜忌时选）</span>
+      <div class="pill-row" id="tailWx" role="group" aria-label="尾数五行"></div>
+      <div class="two-col">
+        <div>
+          <label class="fld-label" for="tailAvoid">忌用数字（可多个）</label>
+          <input class="text-input" id="tailAvoid" type="tel" inputmode="numeric" autocomplete="off"
+                 maxlength="10" placeholder="如 4" aria-label="忌用数字" />
+        </div>
+        <div>
+          <label class="fld-label" for="tailMust">必含数字（一位）</label>
+          <input class="text-input" id="tailMust" type="tel" inputmode="numeric" autocomplete="off"
+                 maxlength="1" placeholder="如 8" aria-label="必含数字" />
+        </div>
+      </div>
+      <div class="err" id="tailErr"></div>
+      <button class="cta" id="tailBtn" type="button">筛选全吉尾号</button>
+      <p class="note">全吉标准公示：尾号三对组合全为吉（吉星或变数吉，含0/5查变数表）、与前缀衔接不落凶、核心数理（尾号 mod 80）不落凶；再按四法综合分加用途偏好排序（求财重天医、事业重延年、婚恋健康重天医/生气、贵人重生气）。严格全吉不足时，会混入无凶补足组合并标注。</p>
+    </div>
+    <div class="result" id="tailResult"></div>
+  </section>
+
+  <!-- ============ 工具页：车牌门牌 ============ -->
+  <section class="panel" id="panel-plate">
+    <button class="back-btn" type="button" data-back>‹ 返回首页</button>
+    <div class="card">
+      <h2>车牌 · 门牌测算</h2>
+      <p class="lead">车牌、门牌与手机号是同一套数字能量判读，四法对照打分。</p>
+      <div class="seg" role="tablist" aria-label="测算类型">
+        <button type="button" role="tab" id="plateKindPlate" aria-selected="true">车牌</button>
+        <button type="button" role="tab" id="plateKindDoor" aria-selected="false">门牌</button>
+      </div>
+      <label class="fld-label" for="plateInput" id="plateLabel">车牌号码</label>
+      <input class="text-input" id="plateInput" type="text" autocomplete="off"
+             maxlength="24" placeholder="如 粤B12345 / 京A88888" aria-label="车牌号码" />
+      <div class="err" id="plateErr"></div>
+      <button class="cta" id="plateBtn" type="button">开始测算</button>
+      <p class="note" id="plateHint">省份汉字不计，字母按 A=1、B=2…I=9、J=1…循环换算成数字后判读。判读与手机号同一套四法口径：八星（含0/5查变数表）35% · 核心数理25% · 长卦20% · 短卦10% · 全体数理5% · 五行5%。</p>
+    </div>
+    <div class="result" id="plateResult"></div>
+  </section>
+
+  <!-- ============ 工具页：八字 ============ -->
+  <section class="panel" id="panel-bazi">
+    <button class="back-btn" type="button" data-back>‹ 返回首页</button>
+    <div class="card">
+      <h2>八字排盘</h2>
+      <p class="lead">按公历出生年月日时排四柱，看日主、五行分布与喜用神（扶抑简版）。</p>
+      <div class="bz-grid">
+        <div class="field"><label for="bzYear">出生年（公历）</label>
+          <input id="bzYear" type="number" inputmode="numeric" min="1900" max="2100" placeholder="如 1990" /></div>
+        <div class="field"><label for="bzMonth">月</label>
+          <input id="bzMonth" type="number" inputmode="numeric" min="1" max="12" placeholder="1–12" /></div>
+        <div class="field"><label for="bzDay">日</label>
+          <input id="bzDay" type="number" inputmode="numeric" min="1" max="31" placeholder="1–31" /></div>
+      </div>
+      <div class="field bz-hour"><label for="bzHour">出生时辰</label>
+        <select id="bzHour"></select></div>
+      <div class="err" id="bzErr"></div>
+      <button class="cta" id="bzBtn" type="button">排盘</button>
+      <p class="note">生辰只在本机浏览器里计算，不联网、不上传、不保存。节气按常用近似日期分月，临近节气交界出生者，月柱请再核对准确节气时刻；未计出生地真太阳时。</p>
+    </div>
+    <div class="result" id="bzResult"></div>
+  </section>
+
+  <!-- ============ 工具页：黄历 ============ -->
+  <section class="panel" id="panel-huangli">
+    <button class="back-btn" type="button" data-back>‹ 返回首页</button>
+    <div class="card">
+      <h2 id="hlTitle">今日黄历</h2>
+      <div id="hlBody"></div>
+      <div class="hl-nav">
+        <input type="date" id="hlDate" aria-label="选择日期查黄历" />
+        <button class="ghost" id="hlToday" type="button">回到今天</button>
+      </div>
+      <p class="note">宜忌按建除十二神简版推算，节气为常用近似日期，供日常参考；嫁娶、开业、动土等大事请结合生辰另行择日。</p>
+    </div>
+  </section>
+
+  <!-- ============ 工具页：正在搬 ============ -->
+  <section class="panel" id="panel-soon">
+    <button class="back-btn" type="button" data-back>‹ 返回首页</button>
+    <div class="card" style="text-align:center">
+      <div class="soon-glyph" id="soonGlyph" aria-hidden="true">易</div>
+      <h2 id="soonTitle" style="margin-top:16px">工具</h2>
+      <p class="lead" id="soonDesc" style="margin-bottom:0"></p>
+      <p class="verdict" style="text-align:left">这个工具网页版正在搬过来，还不能在这里测算，先用已经搬好的测号、八字和黄历。</p>
+      <div class="soon-actions">
+        <button class="cta" type="button" data-open-tool="phone" style="margin-top:0">测号码</button>
+        <button class="ghost" type="button" data-open-tool="bazi">八字排盘</button>
+        <button class="ghost" type="button" data-open-tool="huangli">今日黄历</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<nav class="bottom" aria-label="主导航">
+  <div class="row">
+    <button type="button" data-nav="home" aria-current="page"><span class="ic" aria-hidden="true">⌂</span>首页</button>
+    <button type="button" data-nav="class"><span class="ic" aria-hidden="true">▶</span>课堂</button>
+    <button type="button" data-nav="books"><span class="ic" aria-hidden="true">▤</span>书局</button>
+    <button type="button" data-nav="shop"><span class="ic" aria-hidden="true">▦</span>商城</button>
+    <button type="button" data-nav="mine"><span class="ic" aria-hidden="true">◎</span>我的</button>
+  </div>
+</nav>
+<script>
+"use strict";
+/* 文華堂国学工具网页版 · 全部在本机浏览器计算，不联网、不收集数据。
+   口径与文華堂国学工具一致，页面公示、可复算：
+   测号综合分 = 八星35% + 核心数理25% + 长卦20% + 短卦10% + 全体数理5% + 五行5%。
+   断语为文華堂自写，属民俗文化参考。 */
+var STEMS=["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"];
+var BRANCHES=["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
+var ZODIAC=["鼠","牛","虎","兔","龙","蛇","马","羊","猴","鸡","狗","猪"];
+var STEM_WX=["木","木","火","火","土","土","金","金","水","水"];
+var BRANCH_WX=["水","土","木","木","土","火","火","土","金","金","土","水"];
+var WX_LIST=["木","火","土","金","水"];
+var WX_COLOR={"木":"#4a7d5a","火":"#a34a3a","土":"#b08a4f","金":"#c2a24d","水":"#4a7298"};
+function mod(n,m){return ((n%m)+m)%m;}
+function clamp(n,lo,hi){lo=lo==null?5:lo;hi=hi==null?98:hi;return Math.max(lo,Math.min(hi,Math.round(n)));}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function levelOfScore(s){return s>=95?"大吉":s>=90?"吉":s>=84?"次吉":s>=72?"吉带凶":s>=62?"平":"凶";}
+var BRIEF={"大吉":["气场顺遂","福禄相随","根基稳固"],"吉":["稳中向好","渐入佳境","助力常伴"],
+  "次吉":["次吉待时","守中得利","小有助力"],"吉带凶":["吉中藏耗","先顺后慎","有得有失"],
+  "平":["平平守成","无功无过","静待时机"],"凶":["耗损偏多","宜慎宜改","阻滞明显"]};
+function briefOf(level,seed){var a=BRIEF[level];return a[Math.abs(seed)%a.length];}
+
+/* ================= 数字能量八星 ================= */
+var STARS={
+  "天医":{nature:"吉",score:5,desc:"主财富与姻缘，做事稳重、重视情义，利正财积累"},
+  "延年":{nature:"吉",score:5,desc:"主事业与领导力，有主见、能担事，利管理与创业"},
+  "生气":{nature:"吉",score:4,desc:"主贵人与乐观，人缘好、想得开，遇事易得助力"},
+  "伏位":{nature:"吉",score:2.5,desc:"主蓄势与耐心，性子稳、能等待，宜守不宜冒进"},
+  "祸害":{nature:"凶",score:-4,desc:"主口舌与病痛，说话直易得罪人，需注意言语与健康"},
+  "六煞":{nature:"凶",score:-4,desc:"主桃花与纠结，感情细腻多虑，易为情与人际耗神"},
+  "五鬼":{nature:"凶",score:-5.5,desc:"主变动与偏才，想法多、点子活，但财来财去不稳定"},
+  "绝命":{nature:"凶",score:-5.5,desc:"主冲动与破财，性子急、敢拼敢赌，需防大起大落"}
+};
+var PAIR_STAR={};
+[["天医",["13","31","68","86","49","94","27","72"]],
+ ["延年",["19","91","78","87","34","43","26","62"]],
+ ["生气",["14","41","67","76","39","93","28","82"]],
+ ["伏位",["11","22","33","44","66","77","88","99"]],
+ ["祸害",["17","71","89","98","46","64","23","32"]],
+ ["六煞",["16","61","47","74","38","83","29","92"]],
+ ["五鬼",["18","81","79","97","36","63","24","42"]],
+ ["绝命",["12","21","69","96","48","84","37","73"]]
+].forEach(function(e){e[1].forEach(function(p){PAIR_STAR[p]=e[0];});});
+/* 变数表：含0/5的组合不穿透，直接查表定吉平凶（55/00为伏位吉），全表36组 */
+var VARIABLE_PAIRS={
+  "00":"吉","03":"吉","06":"吉","08":"吉","09":"吉","15":"吉","25":"吉","53":"吉",
+  "55":"吉","56":"吉","58":"吉","59":"吉","95":"吉",
+  "01":"平","05":"平","07":"平","10":"平","20":"平","50":"平","52":"平","57":"平",
+  "60":"平","65":"平","70":"平","75":"平","90":"平",
+  "02":"凶","04":"凶","30":"凶","35":"凶","40":"凶","45":"凶","51":"凶","54":"凶",
+  "80":"凶","85":"凶"
+};
+function analyzeEightStar(digits){
+  var pairs=[],counts={},points=0;
+  function isVar(c){return c==="0"||c==="5";}
+  for(var i=0;i+1<digits.length;i++){
+    var pair=digits.slice(i,i+2),a=pair[0],b=pair[1];
+    var core=i>=digits.length-4;
+    var w=(core?2:1)+(i===digits.length-2?0.5:0);
+    var star=null,note="",nature=null,variable=isVar(a)||isVar(b);
+    if(!variable){
+      star=PAIR_STAR[pair]||null;
+      nature=star?STARS[star].nature:null;
+      note=nature||"平";
+      if(star){counts[star]=(counts[star]||0)+1;points+=STARS[star].score*w;}
+      else points-=1.5*w;
+    }else{
+      nature=VARIABLE_PAIRS[pair]||"平";
+      if(pair==="55"||pair==="00"){
+        star="伏位";counts[star]=(counts[star]||0)+1;
+        note="伏位·变数吉";points+=STARS["伏位"].score*w;
+      }else{
+        note="变数"+nature;
+        points+=(nature==="吉"?4:nature==="凶"?-3.5:-0.5)*w;
+      }
+    }
+    pairs.push({pair:pair,star:star,note:note,nature:nature,variable:variable,core:core});
+  }
+  var score=clamp(75.5+points*0.7);
+  var tail=pairs[pairs.length-1];
+  return {pairs:pairs,counts:counts,score:score,tailStar:tail?(tail.star||tail.note):null};
+}
+var STAR_DIMS={
+  "天医":{trait:"重情义、做事稳",money:"正财积累强，利储蓄与长期投资",career:"口碑型选手，客户信任度高",love:"姻缘质量好，重视家庭",health:"底子稳，忌久坐不动"},
+  "延年":{trait:"有主见、能担事",money:"靠能力赚钱，收入随职位涨",career:"领导力强，适合带团队或创业",love:"在感情中偏主导，需学柔软",health:"压力型体质，注意肩颈血压"},
+  "生气":{trait:"乐观随和、人缘好",money:"贵人带财，合作生财",career:"靠人脉打开局面",love:"桃花人缘旺，宜专一经营",health:"心态好是最大本钱"},
+  "伏位":{trait:"耐心足、能等待",money:"守财能力强，忌错失良机",career:"适合需要沉淀的专业岗",love:"慢热长情，不喜折腾",health:"宜动不宜静，多走动"},
+  "祸害":{trait:"说话直、易得罪人",money:"易因口舌破财，合同看清",career:"靠嘴吃饭则化凶为用",love:"争吵多源于语气，非本意",health:"注意呼吸道与口腔"},
+  "六煞":{trait:"细腻多虑、重感受",money:"易为情与面子花钱",career:"适合审美与服务类工作",love:"桃花纠缠，须守边界",health:"情绪影响睡眠与内分泌"},
+  "五鬼":{trait:"点子多、想法活",money:"偏财来去快，忌赌性投入",career:"适合创新与非常规赛道",love:"新鲜感强，稳定需刻意经营",health:"作息易乱，先治熬夜"},
+  "绝命":{trait:"性子急、敢拼敢冲",money:"大起大落，须设止损线",career:"适合开拓型岗位，忌独断",love:"爱恨分明，冲突来得快",health:"注意外伤与心血管负荷"}
+};
+
+/* ================= 周易81数理 ================= */
+var SHULI=[
+["太极之数","大吉"],["两仪之数","凶"],["三才之数","吉"],["四象之数","凶"],["五行俱全","吉"],["六爻之数","吉"],["七政之数","吉"],["八卦之数","吉"],["大成之数","凶"],["零暗之数","凶"],["旱苗逢雨","大吉"],["掘井无泉","凶"],["春日牡丹","大吉"],["破兆之数","凶"],["福寿之数","大吉"],["厚重之数","大吉"],["刚强之数","吉带凶"],["铁镜重磨","吉"],["多难之数","凶"],["屋下藏金","凶"],["明月中天","大吉"],["秋草逢霜","凶"],["旭日升天","大吉"],["掘藏得金","大吉"],["英俊之数","吉"],["变怪之数","吉带凶"],["增长之数","吉带凶"],["阔水浮萍","凶"],["智谋之数","吉"],["非运之数","吉带凶"],["春日花开","大吉"],["宝马金鞍","大吉"],["家门隆昌","大吉"],["破家之数","凶"],["温和平静","吉"],["波澜重叠","凶"],["猛虎出林","吉"],["磨铁成针","吉带凶"],["富贵荣华","吉"],["退安之数","吉带凶"],["德高望重","大吉"],["十艺不成","吉带凶"],["散财破产","凶"],["烦闷之数","凶"],["顺风扬帆","吉"],["浪里淘金","凶"],["点石成金","大吉"],["有德且智","吉"],["转变之数","吉带凶"],["小舟入海","吉带凶"],["盛衰交加","吉带凶"],["先见之明","吉"],["内忧外患","吉带凶"],["石上栽花","凶"],["善恶之数","吉带凶"],["浪里行舟","凶"],["日照春松","吉"],["晚行遇月","吉带凶"],["寒蝉悲风","凶"],["黑暗无光","凶"],["牡丹芙蓉","吉"],["衰败之数","凶"],["舟归平海","吉"],["骨肉分离","凶"],["巨流归海","吉"],["岩头步马","凶"],["天赋幸运","吉"],["兴家立业","吉"],["坐立不安","凶"],["残菊逢霜","凶"],["石上金花","吉带凶"],["先甘后苦","吉带凶"],["志高力微","平"],["残花经霜","凶"],["守则可安","吉带凶"],["离散之数","凶"],["先苦后甘","吉带凶"],["晚景凄凉","吉带凶"],["云头望月","凶"],["遁世之数","吉带凶"],["万物回春","大吉"]
+];
+var SHULI_SCORE={"大吉":96,"吉":93,"次吉":88,"吉带凶":77,"平":67,"凶":53};
+function shuliOf(num,from){
+  var n=mod(num-1,81)+1,e=SHULI[n-1];
+  return {num:n,name:e[0],level:e[1],from:from,
+    score:clamp(SHULI_SCORE[e[1]]+[1,2,0,2,1][n%5])};
+}
+function shuliPair(digits){
+  var last4=parseInt(digits.slice(-4),10)||0;
+  var coreNum=last4%80===0?80:last4%80;
+  var rawSum=0;digits.split("").forEach(function(c){rawSum+=Number(c);});
+  var sum=rawSum;while(sum>80)sum-=80;if(sum===0)sum=80;
+  return {
+    core:shuliOf(coreNum,"后4位 "+digits.slice(-4)+" mod 80"),
+    whole:shuliOf(sum,"全号数字和 "+rawSum+(rawSum>80?"，超80减80":""))
+  };
+}
+
+/* ================= 易经卦象（梅花数字起卦） ================= */
+var TRIGRAMS=["乾","兑","离","震","巽","坎","艮","坤"];
+var TRIGRAM_LINES={"乾":[1,1,1],"兑":[1,1,0],"离":[1,0,1],"震":[1,0,0],
+  "巽":[0,1,1],"坎":[0,1,0],"艮":[0,0,1],"坤":[0,0,0]};
+var TRIGRAM_WX={"乾":"金","兑":"金","离":"火","震":"木","巽":"木","坎":"水","艮":"土","坤":"土"};
+var TRIGRAM_NATURE={"乾":"刚健进取","兑":"喜悦沟通","离":"明亮显扬","震":"行动突破",
+  "巽":"柔顺渗透","坎":"险中求稳","艮":"止定守成","坤":"包容承载"};
+var HEXAGRAMS=[
+["乾为天","天泽履","天火同人","天雷无妄","天风姤","天水讼","天山遁","天地否"],
+["泽天夬","兑为泽","泽火革","泽雷随","泽风大过","泽水困","泽山咸","泽地萃"],
+["火天大有","火泽睽","离为火","火雷噬嗑","火风鼎","火水未济","火山旅","火地晋"],
+["雷天大壮","雷泽归妹","雷火丰","震为雷","雷风恒","雷水解","雷山小过","雷地豫"],
+["风天小畜","风泽中孚","风火家人","风雷益","巽为风","风水涣","风山渐","风地观"],
+["水天需","水泽节","水火既济","水雷屯","水风井","坎为水","水山蹇","水地比"],
+["山天大畜","山泽损","山火贲","山雷颐","山风蛊","山水蒙","艮为山","山地剥"],
+["地天泰","地泽临","地火明夷","地雷复","地风升","地水师","地山谦","坤为地"]];
+var HEX_SCORE={
+"乾为天":88,"天泽履":72,"天火同人":84,"天雷无妄":70,"天风姤":62,"天水讼":52,"天山遁":80,"天地否":48,
+"泽天夬":76,"兑为泽":78,"泽火革":74,"泽雷随":82,"泽风大过":55,"泽水困":50,"泽山咸":80,"泽地萃":83,
+"火天大有":92,"火泽睽":58,"离为火":76,"火雷噬嗑":68,"火风鼎":85,"火水未济":60,"火山旅":62,"火地晋":90,
+"雷天大壮":84,"雷泽归妹":60,"雷火丰":86,"震为雷":72,"雷风恒":82,"雷水解":78,"雷山小过":64,"雷地豫":80,
+"风天小畜":74,"风泽中孚":82,"风火家人":85,"风雷益":88,"巽为风":70,"风水涣":64,"风山渐":83,"风地观":72,
+"水天需":76,"水泽节":74,"水火既济":86,"水雷屯":58,"水风井":72,"坎为水":50,"水山蹇":52,"水地比":82,
+"山天大畜":86,"山泽损":66,"山火贲":74,"山雷颐":76,"山风蛊":60,"山水蒙":66,"艮为山":68,"山地剥":48,
+"地天泰":94,"地泽临":86,"地火明夷":54,"地雷复":80,"地风升":88,"地水师":68,"地山谦":87,"坤为地":80};
+function hexagramName(upper,lower){
+  return HEXAGRAMS[TRIGRAMS.indexOf(upper)][TRIGRAMS.indexOf(lower)];
+}
+function trigramOfLines(lines){
+  for(var i=0;i<TRIGRAMS.length;i++){
+    var tl=TRIGRAM_LINES[TRIGRAMS[i]];
+    if(tl[0]===lines[0]&&tl[1]===lines[1]&&tl[2]===lines[2])return TRIGRAMS[i];
+  }
+  return "乾";
+}
+function hexOf(upperSum,lowerSum,total,from){
+  var upNum=upperSum%8===0?8:upperSum%8;
+  var loNum=lowerSum%8===0?8:lowerSum%8;
+  var upper=TRIGRAMS[upNum-1],lower=TRIGRAMS[loNum-1];
+  var moving=total%6===0?6:total%6;
+  var name=hexagramName(upper,lower);
+  var lines=TRIGRAM_LINES[lower].concat(TRIGRAM_LINES[upper]);
+  var changedLines=lines.map(function(l,i){return i===moving-1?1-l:l;});
+  var changed=hexagramName(trigramOfLines(changedLines.slice(3)),trigramOfLines(changedLines.slice(0,3)));
+  var ti=WX_LIST.indexOf(TRIGRAM_WX[lower]),yong=WX_LIST.indexOf(TRIGRAM_WX[upper]);
+  var rel=mod(yong-ti,5);
+  var adjust=rel===4?4:rel===2?2:rel===0?1:rel===3?-4:-1;
+  var raw=(HEX_SCORE[name]||65)+adjust;
+  var calibrated=raw>=80?raw+8:raw>=70?raw+9:raw>=60?raw+8:raw>=50?raw+6:raw+3;
+  var score=clamp(calibrated);
+  return {name:name,upper:upper,lower:lower,moving:moving,changed:changed,
+    score:score,level:levelOfScore(score),lines:lines,from:from};
+}
+function hexPair(digits){
+  var d=digits.split("").map(Number);
+  var last4=d.slice(-4),last2=d.slice(-2);
+  function sum(a){return a.reduce(function(s,n){return s+n;},0);}
+  return {
+    long:hexOf(sum(last4.slice(0,2)),sum(last4.slice(2)),sum(last4),"后4位分段起卦"),
+    short:hexOf(last2[0],last2[1],last2[0]+last2[1],"尾2位起卦（前位上卦、后位下卦）")
+  };
+}
+
+/* ================= 尾数五行（河图生成数） ================= */
+var DIGIT_WX={"1":"水","6":"水","2":"火","7":"火","3":"木","8":"木","4":"金","9":"金","5":"土","0":"土"};
+function wuxingOfPhone(digits,birth){
+  var dist={"木":0,"火":0,"土":0,"金":0,"水":0};
+  digits.split("").forEach(function(c){dist[DIGIT_WX[c]]++;});
+  var tailDigit=digits.slice(-1),tailWx=DIGIT_WX[tailDigit];
+  var sorted=Object.keys(dist).map(function(w){return [w,dist[w]];})
+    .sort(function(a,b){return b[1]-a[1];});
+  var dominant=sorted[0][0];
+  var lacking=sorted.filter(function(e){return e[1]===0;}).map(function(e){return e[0];});
+  var bazi=null,xiYong=null,favorable=[],unfavorable=[];
+  var score=90; /* 未结合生辰：只测号码基准，按分布均衡度、缺行与偏旺程度加减 */
+  var spread=sorted[0][1]-sorted[sorted.length-1][1];
+  score+=spread<=2?5:spread<=4?2:spread>=6?-8:-4;
+  score+=lacking.length===0?3:lacking.length===1?-1:-5;
+  if(sorted[0][1]>=6)score-=8;
+  score=Math.min(score,95); /* 只测号码不结合生辰，五行分封顶95 */
+  var matchText="尚未结合生辰，五行一节只看号码本身的分布；补上出生日期后，可判断号码五行是否补益你的命局喜忌。";
+  if(birth){
+    bazi=baziOf(birth.y,birth.m,birth.d,birth.hour);
+    xiYong=xiYongOf(bazi);
+    favorable=xiYong.favorable;unfavorable=xiYong.unfavorable;
+    score=74; /* 结合生辰口径更严：尾数落喜用明显加分，落忌神明显扣分 */
+    if(favorable.indexOf(tailWx)>=0)score+=16;
+    else if(unfavorable.indexOf(tailWx)>=0)score-=12;
+    var favCount=favorable.reduce(function(s,w){return s+dist[w];},0);
+    score+=Math.round(favCount/digits.length*18)-7;
+    var strengthText="命局"+xiYong.strengthLabel+"（同党加权占"
+      +Math.round(xiYong.supportRatio*100)+"%，"+xiYong.deLing+"）";
+    matchText=favorable.indexOf(tailWx)>=0
+      ?"你的日主属"+bazi.dayMasterWx+"、"+strengthText+"，喜"+favorable.join("、")
+        +"（首选"+favorable[0]+"）；尾数"+tailDigit+"属"+tailWx+"，正落在喜用上，号码对命局有补益。"
+      :"你的日主属"+bazi.dayMasterWx+"、"+strengthText+"，喜"+favorable.join("、")
+        +"（首选"+favorable[0]+"）、忌"+unfavorable.join("、")+"；尾数"+tailDigit+"属"+tailWx
+        +"，不在喜用之列，补益有限，选号时可优先考虑尾数属"+favorable.join("/")+"的号码。";
+  }
+  score=clamp(score);
+  return {dist:dist,tailDigit:tailDigit,tailWx:tailWx,
+    tailYinYang:Number(tailDigit)%2===1?"阳":"阴",
+    dominant:dominant,lacking:lacking,score:score,level:levelOfScore(score),
+    bazi:bazi,xiYong:xiYong,favorable:favorable,unfavorable:unfavorable,matchText:matchText};
+}
+
+/* 八字与号码匹配度（结合生辰时，口径与原工具一致、页面公示）：
+   尾数五行是否喜用为核心40分（忌神尾数只得8分）+ 全号喜用占比20分
+   + 核心段八星25分 + 尾号八星15分；≥75匹配 / 55–74基本匹配 / <55不匹配。 */
+function baziMatchOf(digits,wx,pairs,coreLucky,coreUnlucky,totalScore){
+  if(!wx.bazi||!wx.favorable.length)return null;
+  var fav=wx.favorable,unfav=wx.unfavorable;
+  var tailFav=fav.indexOf(wx.tailWx)>=0;
+  var favCount=fav.reduce(function(s,w){return s+wx.dist[w];},0);
+  var unfavCount=digits.length-favCount;
+  var favShare=favCount/digits.length,expectedShare=fav.length/5;
+  var tailPart=tailFav?40:8;
+  var distPart=Math.max(0,Math.min(20,Math.round(10*(favShare/expectedShare))));
+  var corePairs=pairs.filter(function(p){return p.core;});
+  var corePlain=corePairs.length-coreLucky-coreUnlucky;
+  var corePart=corePairs.length
+    ?Math.round((coreLucky+corePlain*0.5)/corePairs.length*25):0;
+  var tailPair=pairs[pairs.length-1];
+  var tailNature=tailPair?tailPair.nature:"平";
+  var tailStarPart=tailNature==="吉"?15:tailNature==="凶"?2:8;
+  var tailStarName=tailPair?(tailPair.star||tailPair.note):"—";
+  var score=Math.max(5,Math.min(98,tailPart+distPart+corePart+tailStarPart));
+  var conclusion=score>=75?"匹配":score>=55?"基本匹配":"不匹配";
+  var favDigits=fav.map(function(w){
+    return w+"（"+Object.keys(DIGIT_WX).filter(function(k){return DIGIT_WX[k]===w;}).join("/")+"）";
+  }).join("、");
+  var headline=conclusion==="匹配"
+    ?"你的八字与这个号码匹配（匹配度"+score+"分）：尾数与全号五行大体补在喜用上，核心段八星也不拖后腿，这个号码配你的命局。"
+    :conclusion==="基本匹配"
+    ?"你的八字与这个号码基本匹配（匹配度"+score+"分）：有补益也有消耗，不是非换不可，但也不是最贴合你命局的那一档。"
+    :"你的八字与这个号码不匹配（匹配度"+score+"分）：号码五行多落在忌神一侧、或核心段凶星抵消补益，长期用对命局不占便宜。";
+  var adviceLabel=conclusion==="匹配"&&totalScore>=70?"建议保留"
+    :conclusion==="不匹配"?"建议换号":"可保留，再观察";
+  var advice=adviceLabel==="建议保留"
+    ?"建议保留这个号码：它既补你的喜用（"+fav.join("、")+"），综合气象也不弱，不必为换而换；真要再添一个工作号，照这个方向挑——尾数选"+favDigits+"，核心段避开绝命、五鬼收尾。"
+    :adviceLabel==="建议换号"
+    ?"建议认真考虑换号（不必恐慌、更不必连夜换）：换号方向先定五行——尾数选"+favDigits+"，让尾数落在喜用上；再筛核心段八星，后4位尽量天医、延年、生气占优、尾号避开绝命与五鬼。重要业务可先另备一个合喜用的工作号分流，主号慢慢过渡。"
+    :"可保留、再观察：号码与命局没有硬冲突，若用着顺、绑定多，不必急着换；若正处在拼事业、求财的阶段，或本来就打算换号，就按更贴合的方向挑——尾数选"+favDigits+"，核心段让天医、延年、生气占优。";
+  var missing=[];
+  fav.forEach(function(w){
+    if(wx.dist[w]===0)missing.push("号码缺"+w+"——"+w+"是你的喜用神，号码里一位都没有，补益不到位。");
+  });
+  if(favShare<expectedShare-0.12)
+    missing.push("喜用"+fav.join("、")+"在全号只占"+favCount+"/"+digits.length+"，低于五行均布的预期，补益偏弱。");
+  if(coreLucky===0)missing.push("核心段（后4位）没有吉星落点，日常报号、拨打反复念的这一段缺助力。");
+  if(!missing.length)
+    missing.push("喜用"+fav.join("、")+"在号码中都有落点，核心段也有吉星，没有明显缺口。");
+  var taboo=[];
+  if(!tailFav)
+    taboo.push("尾数"+wx.tailDigit+"属"+wx.tailWx+"，落在忌神（"+unfav.join("、")+"）一侧——尾号是号码的落点，忌神收尾最减分。");
+  if(unfav.indexOf(wx.dominant)>=0&&wx.dist[wx.dominant]>=4)
+    taboo.push("全号"+wx.dominant+"最旺（"+wx.dist[wx.dominant]+"个），而"+wx.dominant+"正是你的忌神，忌神偏旺。");
+  if(unfavCount/digits.length>0.62)
+    taboo.push("忌神"+unfav.join("、")+"合计占"+unfavCount+"/"+digits.length+"，号码大半在忌神一侧。");
+  var badCore=corePairs.filter(function(p){return p.nature==="凶";});
+  if(badCore.length)
+    taboo.push("核心段有"+badCore.map(function(p){return p.pair+(p.star||p.note);}).join("、")+"，凶星落在后4位，会抵消五行补益。");
+  if(tailNature==="凶")taboo.push("尾号组合"+(tailPair?tailPair.pair:"")+"为"+tailStarName+"收尾，落点偏耗。");
+  if(!taboo.length)
+    taboo.push("未见明显忌神落点：尾数不落忌（"+unfav.join("、")+"）、核心段无凶星、忌神占比不高。");
+  return {score:score,conclusion:conclusion,headline:headline,
+    adviceLabel:adviceLabel,advice:advice,missing:missing,taboo:taboo,
+    tailVerdict:"你喜"+fav.join("、")+"，这个号码尾数"+wx.tailDigit+"属"+wx.tailWx+"——"
+      +(tailFav?"尾数配你的喜用神":"尾数不配，落在忌神一侧")+"。",
+    tailText:"你的日主"+wx.bazi.dayMaster+"属"+wx.bazi.dayMasterWx+"、命局"+wx.xiYong.strengthLabel
+      +"（同党加权占"+Math.round(wx.xiYong.supportRatio*100)+"%，"+wx.xiYong.deLing+"），喜用神为"
+      +fav.join("、")+"（首选"+fav[0]+"），忌"+unfav.join("、")+"（月令藏干加权扶抑法）。号码尾数"
+      +wx.tailDigit+"属"+wx.tailWx+"（"+wx.tailYinYang+"，河图：1/6水、2/7火、3/8木、4/9金、5/0土），"
+      +(tailFav?"正落在喜用上，尾号落点补益命局——匹配度以尾数喜忌为核心，这一笔40分拿满。"
+               :"落在忌神一侧，尾号落点不补反耗——匹配度以尾数喜忌为核心，忌神尾数明显扣分（40分只得8分），这是这个号码与你八字最不合的地方。"),
+    distributionText:"全号五行分布："+WX_LIST.map(function(w){return w+wx.dist[w];}).join("、")
+      +"。喜用"+fav.join("、")+"合计"+favCount+"/"+digits.length+"（约"+Math.round(favShare*100)
+      +"%），忌神合计"+unfavCount+"/"+digits.length+"；全号"+wx.dominant+"最旺"
+      +(wx.lacking.length?"，缺"+wx.lacking.join("、"):"，五行俱全")+"。"
+      +(favShare>=expectedShare?"喜用占比不低于均布预期，全号气象对命局是补的。"
+                               :"喜用占比低于均布预期，全号气象对命局补益有限。"),
+    coreStarText:"核心段（后4位）三对组合："
+      +corePairs.map(function(p){return p.pair+(p.star||p.note);}).join("、")+"，"
+      +coreLucky+"吉"+corePlain+"平"+coreUnlucky+"凶，尾号为"+tailStarName
+      +"。八星本身不分五行喜忌，它定的是磁场助力还是消耗："
+      +(coreUnlucky===0&&coreLucky>0?"核心段吉星占优，五行补益能顺顺当当落地。"
+        :coreUnlucky>=2?"核心段凶星偏多，就算五行补对了，也容易被日常消耗抵掉。"
+        :"核心段吉凶参半，助力与消耗并存，要与尾数五行合看定夺。"),
+    parts:[
+      {label:"尾数五行（核心）",score:tailPart,max:40,
+       text:tailFav?"尾数"+wx.tailDigit+"属"+wx.tailWx+"，落喜用"
+                   :"尾数"+wx.tailDigit+"属"+wx.tailWx+"，落忌神扣分"},
+      {label:"全号五行",score:distPart,max:20,text:"喜用占"+favCount+"/"+digits.length},
+      {label:"核心段八星",score:corePart,max:25,
+       text:"后4位"+coreLucky+"吉"+corePlain+"平"+coreUnlucky+"凶"},
+      {label:"尾号八星",score:tailStarPart,max:15,text:"尾号"+tailStarName}
+    ]};
+}
+
+/* ================= 测号综合 ================= */
+function analyzePhone(raw,birth){
+  var digits=raw.replace(/\D/g,"");
+  var eight=analyzeEightStar(digits);
+  var shuli=shuliPair(digits);
+  var hex=hexPair(digits);
+  var wx=wuxingOfPhone(digits,birth||null);
+  var lucky=0,plain=0,unlucky=0,coreLucky=0,coreUnlucky=0;
+  var starWeight={};
+  eight.pairs.forEach(function(p,i){
+    if(p.nature==="吉"){lucky++;if(p.core)coreLucky++;}
+    else if(p.nature==="凶"){unlucky++;if(p.core)coreUnlucky++;}
+    else plain++;
+    if(p.star)starWeight[p.star]=(starWeight[p.star]||0)+(p.core?3:1)+(i===eight.pairs.length-1?1:0);
+  });
+  var dominant=Object.keys(starWeight).sort(function(a,b){
+    return starWeight[b]-starWeight[a]||(eight.counts[b]||0)-(eight.counts[a]||0);
+  }).slice(0,3);
+  var total=clamp(eight.score*0.35+shuli.core.score*0.25+hex.long.score*0.20
+    +hex.short.score*0.10+shuli.whole.score*0.05+wx.score*0.05);
+  var domText=dominant.map(function(s){return s+"×"+eight.counts[s];}).join("、")||"无明显主星";
+  function starW(table){
+    return Object.keys(eight.counts).reduce(function(s,k){
+      return s+(table[k]||0)*eight.counts[k];},0);
+  }
+  var dims5=[
+    {label:"性格",key:"trait",score:clamp(total+starW({"延年":2,"生气":2,"天医":1,"绝命":-3,"祸害":-2,"六煞":-1})*0.35,5,97)},
+    {label:"财运",key:"money",score:clamp(total+starW({"天医":4,"生气":2,"延年":1,"绝命":-4,"五鬼":-3,"祸害":-2})*0.35+(shuli.core.score-70)/10,5,97)},
+    {label:"事业",key:"career",score:clamp(total+starW({"延年":4,"生气":2,"天医":1,"伏位":1,"绝命":-2,"五鬼":-1})*0.35+(hex.long.score-70)/10,5,97)},
+    {label:"婚恋",key:"love",score:clamp(total+starW({"天医":3,"生气":2,"六煞":-4,"祸害":-2,"绝命":-2,"五鬼":-2})*0.35,5,97)},
+    {label:"健康",key:"health",score:clamp(total+starW({"天医":2,"生气":1,"祸害":-4,"绝命":-3,"六煞":-2,"五鬼":-2})*0.35,5,97)}
+  ];
+  var fixes=[];
+  var badCore=eight.pairs.filter(function(p){return p.core&&p.star&&STARS[p.star].nature==="凶";});
+  if(badCore.length)fixes.push("核心段（后4位）里有"+badCore.map(function(p){return p.pair+p.star;}).join("、")
+    +"，这是最值得调整的位置：换号时优先让后4位落在天医、延年、生气组合上，尾号避开绝命、五鬼收尾。");
+  if(shuli.core.level==="凶"||shuli.core.level==="吉带凶")
+    fixes.push("核心数理"+shuli.core.num+"「"+shuli.core.name+"」偏弱，选新号时可先挑后4位 mod 80 落在吉数（如11、13、15、16、21、23、24、31、32、33、41、45、47、52、57、61、63、65、67、68、81）的尾号，再叠加八星筛选。");
+  if(hex.long.score<72)
+    fixes.push("长卦「"+hex.long.name+"」气象偏滞，长期使用此号宜配合阶段调整：重要业务可另备一个工作号分流，把主号留给生活与家人。");
+  if(birth&&wx.favorable.length&&wx.favorable.indexOf(wx.tailWx)<0)
+    fixes.push("结合你的生辰，尾数宜选属"+wx.favorable.join("/")+"的数字（"
+      +wx.favorable.map(function(w){
+        return w+"："+Object.keys(DIGIT_WX).filter(function(k){return DIGIT_WX[k]===w;}).join("/");
+      }).join("；")+"），让号码五行补益命局。");
+  if(!birth)
+    fixes.push("这次是只测号码：补上出生日期再测一次，五行一节会判断号码是否补益你的命局喜忌，结论会更贴合本人。");
+  if(total>=80)fixes.push("这个号码整体气象不错，不必为换而换；真要调整，记住先保核心段八星与数理，再谈连号、靓号等外在形式。");
+  else fixes.push("换号不是越贵越好：先定五行方向，再筛核心段八星与数理，最后看卦象，普通号段里一样能挑出适合自己的号码。");
+  var verdict;
+  if(total>=85)verdict="综合"+total+"分，属"+levelOfScore(total)+"。八星主星"+domText+"，核心段"+coreLucky+"吉"+coreUnlucky
+    +"凶，核心数理"+shuli.core.num+"「"+shuli.core.name+"」、长卦「"+hex.long.name+"」气象"+hex.long.level
+    +"，四法大体同向，这个号码值得长期使用。";
+  else if(total>=70)verdict="综合"+total+"分，属"+levelOfScore(total)+"。八星"+lucky+"吉"+plain+"平"+unlucky
+    +"凶、主星"+domText+"，核心数理"+shuli.core.num+"「"+shuli.core.name+"」、长卦「"+hex.long.name+"」"
+    +hex.long.level+"。号码有可用之处也有消耗点，是否调整可结合八字喜用与你当前所求（财运/事业/婚恋）再定。";
+  else if(total>=55)verdict="综合"+total+"分，属"+levelOfScore(total)+"。八星"+lucky+"吉"+plain+"平"+unlucky
+    +"凶、核心段"+coreLucky+"吉"+coreUnlucky+"凶，核心数理"+shuli.core.num+"「"+shuli.core.name+"」、长卦「"
+    +hex.long.name+"」"+hex.long.level+"。号码气象偏弱，若正处在拼事业、求财的阶段，建议认真考虑调整方向。";
+  else verdict="综合"+total+"分，属"+levelOfScore(total)+"。八星凶星占优（"+lucky+"吉"+plain+"平"+unlucky
+    +"凶）、核心数理"+shuli.core.num+"「"+shuli.core.name+"」、长卦「"+hex.long.name+"」"+hex.long.level
+    +"，四法多处示弱。号码只是参考、不必恐慌，但长期使用确实不占便宜，建议结合八字细看换号方向。";
+  var match=birth?baziMatchOf(digits,wx,eight.pairs,coreLucky,coreUnlucky,total):null;
+  if(match)verdict+="与你的八字"+match.conclusion+"（匹配度"+match.score+"分，"
+    +match.tailVerdict+"）"+match.adviceLabel+"。";
+  return {digits:digits,total:total,level:levelOfScore(total),eight:eight,shuli:shuli,
+    hex:hex,wx:wx,lucky:lucky,plain:plain,unlucky:unlucky,coreLucky:coreLucky,
+    coreUnlucky:coreUnlucky,dominant:dominant,domText:domText,dims5:dims5,
+    fixes:fixes,verdict:verdict,hasBirth:!!birth,birth:birth||null,match:match,
+    brief:briefOf(levelOfScore(total),total)};
+}
+
+/* ================= 八字排盘 ================= */
+function dayPillarIndex(y,m,d){
+  var days=Math.floor(Date.UTC(y,m-1,d)/86400000);
+  return mod(days+2440588+49,60);
+}
+/* 十二节（月界）近似日期：[月,日,月支序号] */
+var JIE=[[1,6,1],[2,4,2],[3,6,3],[4,5,4],[5,6,5],[6,6,6],
+         [7,7,7],[8,8,8],[9,8,9],[10,8,10],[11,7,11],[12,7,0]];
+function monthBranchOf(y,m,d){
+  var branch=0,year=y;
+  JIE.forEach(function(j){if(m>j[0]||(m===j[0]&&d>=j[1]))branch=j[2];});
+  if(m===1||(m===2&&d<4))year=y-1;
+  if(m===1&&d<6)branch=0;
+  return {branch:branch,year:year};
+}
+function pillar(stem,branch){
+  return {stem:mod(stem,10),branch:mod(branch,12),
+    label:STEMS[mod(stem,10)]+BRANCHES[mod(branch,12)]};
+}
+var WX_IDX={"木":0,"火":1,"土":2,"金":3,"水":4};
+function tenGod(dayStem,otherStem){
+  var rel=mod(WX_IDX[STEM_WX[otherStem]]-WX_IDX[STEM_WX[dayStem]],5);
+  var same=dayStem%2===otherStem%2;
+  if(rel===0)return same?"比肩":"劫财";
+  if(rel===1)return same?"食神":"伤官";
+  if(rel===2)return same?"偏财":"正财";
+  if(rel===3)return same?"七杀":"正官";
+  return same?"偏印":"正印";
+}
+function baziOf(y,m,d,hour){
+  var mb=monthBranchOf(y,m,d);
+  var yearIdx=mod(mb.year-4,60);
+  var year=pillar(yearIdx,yearIdx);
+  var monthStemBase=mod((year.stem%5)*2+2,10);
+  var month=pillar(monthStemBase+mod(mb.branch-2,12),mb.branch);
+  var dayIdx=dayPillarIndex(y,m,d);
+  var day=pillar(dayIdx,dayIdx);
+  var hBranch=mod(Math.floor((hour+1)/2),12);
+  var hourP=pillar(mod((day.stem%5)*2,10)+hBranch,hBranch);
+  var wxCount={"木":0,"火":0,"土":0,"金":0,"水":0};
+  [year,month,day,hourP].forEach(function(p){
+    wxCount[STEM_WX[p.stem]]++;wxCount[BRANCH_WX[p.branch]]++;
+  });
+  return {year:year,month:month,day:day,hour:hourP,
+    dayMaster:STEMS[day.stem],dayMasterWx:STEM_WX[day.stem],
+    wxCount:wxCount,zodiac:ZODIAC[year.branch],
+    tenGods:{year:tenGod(day.stem,year.stem),month:tenGod(day.stem,month.stem),
+             hour:tenGod(day.stem,hourP.stem)}};
+}
+/* 喜用神简版：月令藏干加权扶抑法
+   天干各10分，地支按藏干本气/中气/余气计分，月令藏干×3、日支×1.5，
+   同党（印+比劫）占比定身强弱，再扶抑取喜忌。 */
+var HIDDEN_STEMS=[[9],[4,9,7],[0,2,4],[1],[4,1,9],[2,6,4],
+                  [3,5],[5,3,1],[6,8,4],[7],[4,7,3],[8,0]];
+var HIDDEN_WEIGHTS={1:[10],2:[7,3],3:[6,3,1]};
+var HIDDEN_ROLE=["本气","中气","余气"];
+function xiYongOf(bazi){
+  var dm=bazi.dayMasterWx,dmIdx=WX_IDX[dm];
+  function wxAt(rel){return WX_LIST[mod(dmIdx+rel,5)];}
+  var mother=wxAt(4),child=wxAt(1),wealth=wxAt(2),officer=wxAt(3);
+  var wxScore={"木":0,"火":0,"土":0,"金":0,"水":0};
+  [bazi.year,bazi.month,bazi.hour].forEach(function(p){wxScore[STEM_WX[p.stem]]+=10;});
+  var specs=[{name:"年支",p:bazi.year,factor:1},{name:"月令",p:bazi.month,factor:3},
+             {name:"日支",p:bazi.day,factor:1.5},{name:"时支",p:bazi.hour,factor:1}];
+  var branchHidden=specs.map(function(sp){
+    var stems=HIDDEN_STEMS[sp.p.branch],weights=HIDDEN_WEIGHTS[stems.length];
+    var hidden=stems.map(function(s,i){
+      var weight=Math.round(weights[i]*sp.factor*10)/10;
+      wxScore[STEM_WX[s]]+=weight;
+      return {stem:STEMS[s],wx:STEM_WX[s],role:HIDDEN_ROLE[i],weight:weight};
+    });
+    return {name:sp.name,branchName:BRANCHES[sp.p.branch],factor:sp.factor,hidden:hidden};
+  });
+  var totalScore=WX_LIST.reduce(function(s,w){return s+wxScore[w];},0);
+  var supportRatio=(wxScore[dm]+wxScore[mother])/totalScore;
+  var monthHidden=branchHidden[1].hidden;
+  var benQiWx=monthHidden[0].wx,benQiStem=monthHidden[0].stem;
+  var monthBranchName=BRANCHES[bazi.month.branch];
+  var deLing=benQiWx===dm?"得令：月令"+monthBranchName+"本气"+benQiStem+benQiWx+"，与日主同五行"
+    :benQiWx===mother?"得令：月令"+monthBranchName+"本气"+benQiStem+benQiWx+"生扶日主"+dm
+    :benQiWx===officer?"失令受克：月令"+monthBranchName+"本气"+benQiStem+benQiWx+"克日主"+dm
+    :benQiWx===child?"失令泄气：日主"+dm+"生月令"+monthBranchName+"本气"+benQiStem+benQiWx
+    :"失令耗身：日主"+dm+"克月令"+monthBranchName+"本气"+benQiStem+benQiWx;
+  var gotLing=benQiWx===dm||benQiWx===mother;
+  var dayHidden=branchHidden[2].hidden;
+  var root=null,dayMother=null;
+  dayHidden.forEach(function(h){if(h.wx===dm)root=h;if(h.wx===mother)dayMother=h;});
+  var deDi=root?"得地：日支"+BRANCHES[bazi.day.branch]+"藏"+root.stem+root.wx+"，日主通根"
+    :dayMother?"半得地：日支"+BRANCHES[bazi.day.branch]+"藏"+dayMother.stem+dayMother.wx+"生扶日主"
+    :"不得地：日支"+BRANCHES[bazi.day.branch]+"藏干无"+dm+"、"+mother+"，日主坐下无根";
+  var stemSupport=[bazi.year,bazi.month,bazi.hour].filter(function(p){
+    return STEM_WX[p.stem]===dm||STEM_WX[p.stem]===mother;}).length;
+  var deShi=stemSupport>=2?"得势：年月时天干有"+stemSupport+"个印比帮身"
+    :stemSupport===1?"半得势：年月时天干有1个印比帮身"
+    :"不得势：年月时天干无印比帮身";
+  var strengthLabel=supportRatio>=0.62?"偏强":supportRatio>=0.52?"中和偏强"
+    :supportRatio>=0.48?"中和":supportRatio>=0.38?"中和偏弱":"偏弱";
+  var bodyStrong=supportRatio>0.52||(supportRatio>=0.48&&gotLing);
+  var favorable=(bodyStrong?[child,wealth,officer]:[mother,dm]).slice()
+    .sort(function(a,b){return wxScore[a]-wxScore[b];});
+  var unfavorable=WX_LIST.filter(function(w){return favorable.indexOf(w)<0;})
+    .sort(function(a,b){return wxScore[b]-wxScore[a];});
+  var notes=[];
+  if(supportRatio<=0.18||supportRatio>=0.82)
+    notes.push("同党占比极端，疑似从格（从弱/从强），扶抑喜忌仅作参考，须结合格局大运详批");
+  var mb=bazi.month.branch;
+  if([11,0,1].indexOf(mb)>=0&&favorable.indexOf("火")<0)
+    notes.push("生于冬月寒湿，调候参看火（暖局），不改主喜忌");
+  if([5,6,7].indexOf(mb)>=0&&favorable.indexOf("水")<0)
+    notes.push("生于夏月炎燥，调候参看水（润局），不改主喜忌");
+  return {wxScore:wxScore,supportRatio:supportRatio,strengthLabel:strengthLabel,
+    bodyStrong:bodyStrong,favorable:favorable,unfavorable:unfavorable,
+    branchHidden:branchHidden,deLing:deLing,deDi:deDi,deShi:deShi,note:notes.join("；")};
+}
+
+/* ================= 黄历 ================= */
+var LUNAR_MONTHS=["正月","二月","三月","四月","五月","六月","七月","八月","九月","十月","冬月","腊月"];
+function lunarDayName(d){
+  var tens=["初","十","廿","三"],ones=["十","一","二","三","四","五","六","七","八","九"];
+  if(d===10)return "初十";if(d===20)return "二十";if(d===30)return "三十";
+  return tens[Math.floor((d-1)/10)]+ones[d%10];
+}
+var lunarFmt=null;
+function lunarOf(y,m,d){
+  try{
+    if(!lunarFmt)lunarFmt=new Intl.DateTimeFormat("zh-CN-u-ca-chinese",
+      {year:"numeric",month:"numeric",day:"numeric"});
+    var parts=lunarFmt.formatToParts(new Date(y,m-1,d));
+    function get(t){for(var i=0;i<parts.length;i++)if(parts[i].type===t)return parts[i].value;return "";}
+    var monthRaw=get("month"),dayRaw=get("day");
+    var monthNames={"正月":1,"一月":1,"二月":2,"三月":3,"四月":4,"五月":5,"六月":6,
+      "七月":7,"八月":8,"九月":9,"十月":10,"冬月":11,"十一月":11,"腊月":12,"十二月":12};
+    var month=parseInt(monthRaw.replace(/[^0-9]/g,""),10);
+    if(isNaN(month))month=monthNames[monthRaw.replace("闰","")];
+    var day=parseInt(dayRaw.replace(/[^0-9]/g,""),10);
+    if(isNaN(day)){day=NaN;for(var i=1;i<=30;i++)if(lunarDayName(i)===dayRaw)day=i;}
+    var year=parseInt(get("relatedYear")||get("year"),10);
+    if(month&&day){
+      var leap=monthRaw.indexOf("闰")>=0;
+      var ly=isNaN(year)?y:year;
+      return {year:ly,month:month,day:day,leap:leap,
+        label:ly+"年"+(leap?"闰":"")+LUNAR_MONTHS[month-1]+lunarDayName(day)};
+    }
+  }catch(e){/* 回退 */}
+  return null;
+}
+/* 农历年生辰选择：扫一遍农历年覆盖的公历区间得各月（含闰月）与天数，
+   选农历自动换算公历再排盘（与原工具同一口径）。 */
+var lunarYearCache={},lunarToSolarCache={};
+function scanLunarYear(year){
+  var out=[],start=Date.UTC(year,0,1),end=Date.UTC(year+1,2,15);
+  for(var t=start;t<=end;t+=86400000){
+    var dt=new Date(t);
+    var solar={y:dt.getUTCFullYear(),m:dt.getUTCMonth()+1,d:dt.getUTCDate()};
+    var lunar=lunarOf(solar.y,solar.m,solar.d);
+    if(lunar&&lunar.year===year)out.push({solar:solar,lunar:lunar});
+  }
+  return out;
+}
+function lunarYearInfo(year){
+  if(lunarYearCache[year])return lunarYearCache[year];
+  var months=[];
+  scanLunarYear(year).forEach(function(e){
+    var found=null;
+    months.forEach(function(mo){
+      if(mo.month===e.lunar.month&&mo.leap===e.lunar.leap)found=mo;});
+    if(found)found.days=Math.max(found.days,e.lunar.day);
+    else months.push({month:e.lunar.month,leap:e.lunar.leap,days:e.lunar.day});
+  });
+  var leapMonth=null;
+  months.forEach(function(mo){if(mo.leap)leapMonth=mo.month;});
+  var info={leapMonth:leapMonth,months:months};
+  lunarYearCache[year]=info;
+  return info;
+}
+function solarFromLunar(year,month,day,leap){
+  var key=year+"-"+month+"-"+day+"-"+(leap?1:0);
+  if(key in lunarToSolarCache)return lunarToSolarCache[key];
+  var hit=null;
+  scanLunarYear(year).forEach(function(e){
+    if(e.lunar.month===month&&e.lunar.day===day&&e.lunar.leap===leap)hit=e.solar;});
+  lunarToSolarCache[key]=hit;
+  return hit;
+}
+function datePairText(y,m,d){
+  var lunar=lunarOf(y,m,d);
+  return "公历"+y+"年"+m+"月"+d+"日"+(lunar?" ⇄ 农历"+lunar.label:"");
+}
+var SOLAR_TERMS=[["小寒",1,6],["大寒",1,20],["立春",2,4],["雨水",2,19],["惊蛰",3,6],["春分",3,20],
+["清明",4,5],["谷雨",4,20],["立夏",5,6],["小满",5,21],["芒种",6,6],["夏至",6,21],
+["小暑",7,7],["大暑",7,23],["立秋",8,8],["处暑",8,23],["白露",9,8],["秋分",9,23],
+["寒露",10,8],["霜降",10,23],["立冬",11,7],["小雪",11,22],["大雪",12,7],["冬至",12,22]];
+var JIANCHU=[
+  {name:"建",yi:"出行、上任、求财",ji:"动土、开仓"},
+  {name:"除",yi:"扫舍、求医、出行",ji:"嫁娶、开业"},
+  {name:"满",yi:"祈福、纳财、开市",ji:"服药、求医"},
+  {name:"平",yi:"修造、涂泥、平治",ji:"开渠、掘井"},
+  {name:"定",yi:"嫁娶、纳采、安床",ji:"诉讼、出行"},
+  {name:"执",yi:"捕捉、修造、立约",ji:"开市、搬家"},
+  {name:"破",yi:"破屋、求医、拆卸",ji:"嫁娶、开业、出行"},
+  {name:"危",yi:"安床、祭祀、纳畜",ji:"登高、行船"},
+  {name:"成",yi:"开业、嫁娶、入学、出行",ji:"诉讼"},
+  {name:"收",yi:"纳财、收账、入学",ji:"出行、安葬"},
+  {name:"开",yi:"开业、出行、嫁娶、求财",ji:"安葬、动土"},
+  {name:"闭",yi:"安葬、筑堤、收藏",ji:"开业、出行、求医"}
+];
+function huangliOf(y,m,d){
+  var mb=monthBranchOf(y,m,d);
+  var yearIdx=mod(mb.year-4,60);
+  var yearP=pillar(yearIdx,yearIdx);
+  var monthStemBase=mod((yearP.stem%5)*2+2,10);
+  var monthP=pillar(monthStemBase+mod(mb.branch-2,12),mb.branch);
+  var dayIdx=dayPillarIndex(y,m,d);
+  var dayP=pillar(dayIdx,dayIdx);
+  var jc=JIANCHU[mod(dayP.branch-mb.branch,12)];
+  var term=null,nextTerm=null;
+  SOLAR_TERMS.forEach(function(t){
+    if(m>t[1]||(m===t[1]&&d>=t[2]))term=t;
+    else if(!nextTerm)nextTerm=t;
+  });
+  if(!term)term=SOLAR_TERMS[SOLAR_TERMS.length-1];
+  if(!nextTerm)nextTerm=SOLAR_TERMS[0];
+  var isTermDay=term[1]===m&&term[2]===d;
+  return {lunar:lunarOf(y,m,d),yearP:yearP,monthP:monthP,dayP:dayP,
+    zodiac:ZODIAC[yearP.branch],jianchu:jc,
+    term:term,nextTerm:nextTerm,isTermDay:isTermDay};
+}
+
+/* ================= 界面 ================= */
+function $(id){return document.getElementById(id);}
+var WEEK=["日","一","二","三","四","五","六"];
+
+/* 底部五页签 + 工具页（与原工具同版面） */
+var MAIN_TABS=["home","class","books","shop","mine"];
+function showPanel(name){
+  document.querySelectorAll("section.panel").forEach(function(sec){
+    sec.classList.toggle("on",sec.id==="panel-"+name);
+  });
+  document.querySelectorAll("nav.bottom button").forEach(function(b){
+    if(b.getAttribute("data-nav")===name)b.setAttribute("aria-current","page");
+    else b.removeAttribute("aria-current");
+  });
+  window.scrollTo(0,0);
+}
+function switchTab(name){showPanel(name);}
+document.querySelectorAll("nav.bottom button").forEach(function(b){
+  b.addEventListener("click",function(){showPanel(b.getAttribute("data-nav"));});
+});
+document.querySelectorAll("[data-goto]").forEach(function(el){
+  el.addEventListener("click",function(){showPanel(el.getAttribute("data-goto"));});
+});
+document.querySelectorAll("[data-back]").forEach(function(el){
+  el.addEventListener("click",function(){showPanel("home");});
+});
+$("todayStrip").addEventListener("click",function(){showPanel("huangli");});
+$("phoneBanner").addEventListener("click",function(){showPanel("phone");});
+
+/* 首页工具格子：与原工具同一批入口；能真算的直达，余者如实标注正在搬 */
+var TOOLS=[
+  {id:"phone",name:"手机号分析",glyph:"数",hot:true,desc:"四法对照测算",real:"phone"},
+  {id:"batch",name:"批量测号",glyph:"比",hot:true,desc:"一次20个对比",real:"batch"},
+  {id:"tail",name:"选全吉尾号",glyph:"尾",hot:true,desc:"三对全吉筛选",real:"tail"},
+  {id:"plate",name:"车牌门牌",glyph:"牌",desc:"数字能量测算",real:"plate"},
+  {id:"fortune",name:"运势查询",glyph:"运",hot:true,desc:"今日·本月·今年"},
+  {id:"company",name:"公司测名",glyph:"企",hot:true,desc:"多候选打分排名"},
+  {id:"opening",name:"开业吉日",glyph:"开",hot:true,desc:"未来90天挑日子"},
+  {id:"home",name:"住宅布局",glyph:"居",hot:true,desc:"九宫吉凶·自查清单"},
+  {id:"bazi",name:"八字排盘",glyph:"命",hot:true,desc:"四柱十神五行",real:"bazi"},
+  {id:"ziwei",name:"紫微斗数",glyph:"紫",desc:"命宫十二宫"},
+  {id:"qimen",name:"奇门遁甲",glyph:"奇",desc:"时家奇门地盘"},
+  {id:"liuyao",name:"六爻排盘",glyph:"爻",desc:"铜钱摇卦"},
+  {id:"meihua",name:"梅花易数",glyph:"梅",desc:"数字起卦"},
+  {id:"xiaoliuren",name:"小六壬",glyph:"壬",desc:"掐指速断"},
+  {id:"calendar",name:"万年历",glyph:"历",desc:"农历干支节气",real:"huangli"},
+  {id:"zeji",name:"择吉工具",glyph:"吉",hot:true,desc:"建除宜忌冲煞",real:"huangli"},
+  {id:"name",name:"姓名解析",glyph:"名",desc:"五格数理"},
+  {id:"qiming",name:"起名工具",glyph:"起",desc:"按五行荐字"},
+  {id:"compass",name:"电子罗盘",glyph:"盘",desc:"二十四山向"},
+  {id:"bazhai",name:"八宅排盘",glyph:"宅",desc:"命卦四吉方"},
+  {id:"xuankong",name:"玄空飞星",glyph:"玄",desc:"年飞星九宫"},
+  {id:"hepan",name:"合盘工具",glyph:"合",desc:"属相五行合参"},
+  {id:"contact",name:"关于老师",glyph:"师",desc:"文華堂介绍"}
+];
+function openTool(t){
+  if(t.real){showPanel(t.real);return;}
+  $("soonGlyph").textContent=t.glyph;
+  $("soonTitle").textContent=t.name;
+  $("soonDesc").textContent=t.id==="contact"
+    ?"文華堂自 2013 年至今专注手机号能量，数字能量八星、81 数理、易经卦象与五行四法对照判读号码。"
+    :t.name+"："+t.desc+"。";
+  showPanel("soon");
+}
+function renderTools(query){
+  var list=TOOLS.filter(function(t){return !query||t.name.indexOf(query)>=0;});
+  $("toolGrid").innerHTML=list.map(function(t){
+    return '<button type="button" data-tool="'+t.id+'" aria-label="'+t.name+'">'
+      +'<span class="tg" aria-hidden="true">'+t.glyph+(t.hot?'<span class="hot"></span>':"")+"</span>"
+      +'<span class="tn">'+t.name+'</span><span class="td">'+t.desc+"</span></button>";
+  }).join("");
+  $("toolEmpty").style.display=list.length?"none":"block";
+  $("toolGrid").querySelectorAll("[data-tool]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var t=TOOLS.filter(function(x){return x.id===b.getAttribute("data-tool");})[0];
+      if(t)openTool(t);
+    });
+  });
+}
+renderTools("");
+$("toolSearch").addEventListener("input",function(){renderTools(this.value.trim());});
+document.querySelectorAll("[data-open-tool]").forEach(function(el){
+  el.addEventListener("click",function(){showPanel(el.getAttribute("data-open-tool"));});
+});
+
+/* 课堂：数字能量课 15 集目录 */
+var LESSONS=["第1集 数字起源","第2集 天医磁场","第3集 延年磁场","第4集 生气磁场","第5集 伏位磁场",
+  "第6集 绝命磁场","第7集 祸害磁场","第8集 五鬼磁场","第9集 六煞磁场","第10集 零和五",
+  "第11集 拆解号码","第12集 因缘果三段论","第13集 化解与配号","第14集 身份证解析","第15集 英文车牌门牌"];
+$("lessonList").innerHTML=LESSONS.map(function(title,i){
+  var free=i<5;
+  return '<button class="lesson" type="button" data-lesson="'+i+'" aria-label="'+title+(free?"，免费试看":"，报名后观看")+'">'
+    +'<span class="lt">'+title+'</span>'
+    +'<span class="badge '+(free?"free":"lock")+'">'+(free?"免费试看":"报名后观看")+"</span></button>"
+    +'<p class="lesson-note" id="lessonNote'+i+'">'
+    +(free?"这一集是免费试看。网页版视频正在搬过来，搬好后可直接在这里看；现在先到首页测一个号码，看看自己的八星组合。"
+          :"这一集报名后观看（全课 ¥299）。网页版报名与开通正在搬过来，搬好后会在这一页说明怎么开通。")
+    +"</p>";
+}).join("");
+document.querySelectorAll("[data-lesson]").forEach(function(b){
+  b.addEventListener("click",function(){
+    $("lessonNote"+b.getAttribute("data-lesson")).classList.toggle("on");
+  });
+});
+
+/* 书局：8 本书目录 */
+var BOOKS=[
+  ["周易","传统经典","群经之首，六十四卦卦爻辞与十翼，梅花、六爻的源头。"],
+  ["渊海子平","徐子平（传）","八字命理奠基之作，十神格局与大运流年体系源于此。"],
+  ["紫微斗数全书","陈希夷（传）","紫微斗数经典汇编，星曜庙旺与十二宫断法。"],
+  ["奇门遁甲统宗","程道生","奇门遁甲集大成之作，起局与断局条文丰富。"],
+  ["沈氏玄空学","沈竹礽","玄空飞星风水代表作，排龙诀与飞星断宅。"],
+  ["八宅明镜","传统风水","八宅派命卦与宅卦、游年九星的经典读本。"],
+  ["梅花易数","邵雍（传）","邵康节观梅占的由来，先天易数起卦断事。"],
+  ["增删卜易","野鹤老人","六爻实占名著，用神取法与应期判断极详。"]
+];
+$("bookGrid").innerHTML=BOOKS.map(function(b,i){
+  return '<button class="book" type="button" data-book="'+i+'" aria-label="《'+b[0]+'》">'
+    +'<span class="bt">《'+b[0]+'》</span><span class="ba" style="display:block">'+b[1]+"</span>"
+    +'<span class="bd" style="display:block">'+b[2]+"</span>"
+    +'<span class="lesson-note" id="bookNote'+i+'">分章讲解正在搬到网页版，搬好后可在这里逐章读；现在先看简介，配合首页工具边测边学。</span></button>';
+}).join("");
+document.querySelectorAll("[data-book]").forEach(function(b){
+  b.addEventListener("click",function(){
+    $("bookNote"+b.getAttribute("data-book")).classList.toggle("on");
+  });
+});
+
+/* 商城 */
+var SHOP=[
+  {name:"数字能量课程",desc:"手机号能量系统课，学完能自己判读号码",price:"¥299",go:"class",btn:"看课程目录"},
+  {name:"手机号分析咨询",desc:"老师亲自判读号码组合，给换号方向建议",price:"咨询价",go:"phone",btn:"先免费自测"},
+  {name:"八字排盘解读",desc:"结合生辰看五行喜忌与大运走向",price:"咨询价",go:"bazi",btn:"先免费自测"},
+  {name:"姓名解析咨询",desc:"五格数理与五行搭配判读",price:"咨询价",tool:"name"},
+  {name:"公司测名咨询",desc:"结合创始人八字喜用神与行业五行定字号",price:"咨询价",tool:"company"},
+  {name:"开业吉日咨询",desc:"结合创始人属相与行业细择开业日时",price:"咨询价",tool:"opening"}
+];
+$("shopList").innerHTML=SHOP.map(function(it,i){
+  return '<div class="shop-item"><div class="row"><div><div class="sn">'+it.name+'</div>'
+    +'<p class="sd">'+it.desc+'</p></div><span class="sp">'+it.price+"</span></div>"
+    +'<div style="margin-top:12px"><button class="ghost" type="button" data-shop="'+i+'">'
+    +(it.btn||"先了解")+"</button></div></div>";
+}).join("");
+document.querySelectorAll("[data-shop]").forEach(function(b){
+  b.addEventListener("click",function(){
+    var it=SHOP[Number(b.getAttribute("data-shop"))];
+    if(it.go)showPanel(it.go);
+    else{var t=TOOLS.filter(function(x){return x.id===it.tool;})[0];if(t)openTool(t);}
+  });
+});
+
+/* 我的：测号记录（与测号页同一份内存记录） */
+function renderMineHistory(){
+  var box=$("mineHistory");if(!box)return;
+  if(!phoneHistory.length){
+    box.innerHTML='<p class="note" style="margin:0">还没有测过号码，去首页测一个吧。</p>';return;
+  }
+  box.innerHTML=phoneHistory.map(function(h,i){
+    return '<button class="h-item" type="button" data-mine-h="'+i+'"><b>'+h.digits
+      +"</b><small>"+h.level+"</small><span>"+h.total+" 分</span></button>";
+  }).join("");
+  box.querySelectorAll("[data-mine-h]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var h=phoneHistory[Number(btn.getAttribute("data-mine-h"))];
+      showPanel("phone");$("phoneInput").value=h.digits;runPhone();
+    });
+  });
+}
+
+/* ---------- 测号码 ---------- */
+var phoneHistory=[]; /* 只存当前页面内存，关掉即清 */
+function wxBars(dist,total){
+  return WX_LIST.map(function(w){
+    var n=dist[w],pct=total?Math.round(n/total*100):0;
+    return '<div class="wx-row"><span class="wl" style="color:'+WX_COLOR[w]+'">'+w+'</span>'
+      +'<span class="bar"><i style="width:'+pct+'%;background:'+WX_COLOR[w]+'"></i></span>'
+      +'<span class="wn">'+n+' 个</span></div>';
+  }).join("");
+}
+function methodCard(name,score,level,weight,bodyHtml,id){
+  return '<div class="method"'+(id?' id="'+id+'" style="scroll-margin-top:16px"':"")
+    +'><div class="m-head"><span class="m-name">'+name+'</span>'
+    +'<span class="m-score">'+score+' 分</span><span class="m-lvl">'+level+'</span>'
+    +'<span class="m-w">权重 '+weight+'</span></div>'+bodyHtml+'</div>';
+}
+function hexLinesHtml(hex){
+  return '<div class="hex-lines" aria-hidden="true">'+hex.lines.map(function(l,i){
+    return '<i class="'+(l?"yang":"yin")+(i===hex.moving-1?" moving":"")+'"></i>';
+  }).join("")+"</div>";
+}
+function shuliText(r,isCore){
+  var scope=isCore?"核心段":"全体段";
+  var body=r.level==="大吉"||r.level==="吉"
+    ?"此数气象偏吉，象征根基稳、助力多，做事容易得到正向反馈；吉数也要配行动，号码是顺风、不是发动机。"
+    :r.level==="凶"
+    ?"此数气象偏弱，象征耗损与阻滞偏多；不必恐慌，数理只是四法之一，最终要与八星、卦象、五行合看，弱点明确反而好调整。"
+    :"此数吉凶参半，象征有得有失、起伏并存；用得好是磨炼，用不好是内耗，关键在守成与节奏。";
+  return "<p>取数口径："+esc(r.from)+"，得 "+r.num+" 数「"+r.name+"」，判为"+r.level+"。"
+    +(isCore?"核心数理看的是号码后段的根基，日常拨打、报号时被反复念诵的正是这一段，故权重最高。"
+            :"全体数理看全号数字的总体气象，暗示外在环境与第一印象，权重低于核心段。")
+    +"</p><p>"+body+"</p>";
+}
+function hexText(r,isLong){
+  var span=isLong?"长卦看号码使用约3年后的长期气象":"短卦看近1–3年的阶段气象";
+  var body=r.score>=90?"卦象气象开阔，象征顺势而为、上下相通；此阶段宜主动布局，把好气象用在刀刃上。"
+    :r.score>=84?"卦象属次吉，气象中上、助力实在但不张扬；象征守中得利、渐进布局，把基本盘做厚，好气象会随时间兑现。"
+    :r.score>=72?"卦象中平偏稳，象征守中待时；不冒进、不躺平，把基本盘做厚，时机自会显现。"
+    :"卦象气象偏滞，象征阻力与内耗；宜收敛锋芒、先避风险，待变卦所示的转机出现再发力。";
+  return '<div class="hex-wrap">'+hexLinesHtml(r)
+    +"<p style='flex:1;margin:0'>得「<b>"+r.name+"</b>」卦（上"+r.upper+"下"+r.lower+"），"
+    +r.moving+"爻动，变「"+r.changed+"」。<br />上卦"+r.upper+"主"+TRIGRAM_NATURE[r.upper]
+    +"，下卦"+r.lower+"主"+TRIGRAM_NATURE[r.lower]+"。</p></div>"
+    +"<p>起卦口径："+esc(r.from)+"，先天八卦数定上下卦，总和定动爻。"+span
+    +"，变卦「"+r.changed+"」提示事情的走向与转机所在。</p><p>"+body+"</p>";
+}
+function miniCardsHtml(r){
+  var cards=[
+    {name:"数字能量八星",score:r.eight.score,level:levelOfScore(r.eight.score),main:true,
+     sub:r.lucky+"吉"+r.plain+"平"+r.unlucky+"凶 · 主打 · 权重35%"},
+    {name:"核心数理",score:r.shuli.core.score,level:r.shuli.core.level,
+     sub:r.shuli.core.num+"数「"+r.shuli.core.name+"」· 后4位 · 权重25%"},
+    {name:"全体数理",score:r.shuli.whole.score,level:r.shuli.whole.level,
+     sub:r.shuli.whole.num+"数「"+r.shuli.whole.name+"」· 全号 · 权重5%"},
+    {name:"易经长卦",score:r.hex.long.score,level:r.hex.long.level,
+     sub:"「"+r.hex.long.name+"」看长期 · 权重20%"},
+    {name:"易经短卦",score:r.hex.short.score,level:r.hex.short.level,
+     sub:"「"+r.hex.short.name+"」看近1–3年 · 权重10%"},
+    {name:"八字五行",score:r.wx.score,level:r.wx.level,
+     sub:"尾数"+r.wx.tailDigit+"属"+r.wx.tailWx+(r.hasBirth?" · 已合生辰":" · 未合生辰")+" · 权重5%"}
+  ];
+  return '<div class="mini-grid">'+cards.map(function(c){
+    return '<div class="mini-card'+(c.main?" main":"")+'"><div class="mc-top">'
+      +'<span class="mc-name">'+c.name+'</span><span class="mc-score">'+c.score+"</span></div>"
+      +'<div class="mc-lvl">'+c.level+" · "+briefOf(c.level,c.score)+"</div>"
+      +'<div class="mc-sub">'+esc(c.sub)+"</div></div>";
+  }).join("")+"</div>";
+}
+function matchCardHtml(match){
+  if(!match)return "";
+  var ringColor=match.conclusion==="匹配"?"var(--red2)"
+    :match.conclusion==="基本匹配"?"var(--gold)":"var(--bad)";
+  return '<div class="card match-card" id="sec-match" style="scroll-margin-top:16px">'
+    +'<div class="match-head"><div class="match-ring" style="border-color:'+ringColor+'">'
+    +'<span class="num">'+match.score+'</span><span class="unit">匹配度</span></div>'
+    +"<div><h3>八字与号码匹配度</h3>"
+    +'<p class="match-concl">结论：'+match.conclusion+" · "+match.adviceLabel+"</p></div></div>"
+    +'<p class="tail-verdict">'+esc(match.tailVerdict)+"</p>"
+    +'<p class="verdict">'+esc(match.headline)+"</p>"
+    +match.parts.map(function(p){
+      return '<div class="part-row"><div class="pr-top"><span class="pr-name">'+p.label+"</span>"
+        +'<span class="pr-val">'+esc(p.text)+" · <b>"+p.score+"/"+p.max+"分</b></span></div>"
+        +'<div class="part-bar"><i style="width:'+Math.round(p.score/p.max*100)+'%"></i></div></div>';
+    }).join("")
+    +'<div class="match-texts">'
+    +"<p><b>喜用神与尾数：</b>"+esc(match.tailText)+"</p>"
+    +"<p><b>号码五行：</b>"+esc(match.distributionText)+"</p>"
+    +"<p><b>核心段八星：</b>"+esc(match.coreStarText)+"</p></div>"
+    +'<div class="miss-taboo">'
+    +'<div class="mt"><h4>缺什么</h4><ul>'
+    +match.missing.map(function(t){return "<li>"+esc(t)+"</li>";}).join("")+"</ul></div>"
+    +'<div class="mt"><h4>忌什么</h4><ul>'
+    +match.taboo.map(function(t){return "<li>"+esc(t)+"</li>";}).join("")+"</ul></div></div>"
+    +'<p class="advice-box"><b>'+match.adviceLabel+"：</b>"+esc(match.advice)+"</p>"
+    +'<p class="note">匹配分口径：尾数五行是否喜用为核心（40分，忌神尾数只得8分）+ 全号喜用占比20分 + 核心段八星25分 + 尾号八星15分；75分以上为匹配、55–74基本匹配、55分以下不匹配。尾数五行按河图：1/6水、2/7火、3/8木、4/9金、5/0土。喜忌按月令藏干加权扶抑法（天干各10分、地支按藏干计分、月令×3、日支×1.5），详批以老师结合格局大运为准。</p>'
+    +"</div>";
+}
+function renderPhone(r){
+  var kw=[].concat(r.dominant.slice(0,2),[r.shuli.core.name,r.hex.long.name]);
+  var pairsHtml=r.eight.pairs.map(function(p){
+    var cls=p.nature==="吉"?"good":p.nature==="凶"?"bad":"";
+    return '<div class="pair '+cls+(p.core?" core":"")+'"><div class="pp">'+p.pair+'</div>'
+      +'<div class="ps">'+(p.star||p.note)+'</div>'
+      +(p.core?'<span class="core-tag">核心段</span>':"")+"</div>";
+  }).join("");
+  var eightBody="<p>相邻两数字逐对判读八星磁场：天医、延年、生气、伏位为四吉星，绝命、祸害、五鬼、六煞为四凶星。"
+    +"含 0/5 的组合称变数，不穿透，直接查变数表定吉平凶（55/00 为伏位吉）。"
+    +"判读先看核心段（后4位）与尾号，再看全号分布——核心段组合双倍计分、尾号再加权。</p>"
+    +(r.dominant.length
+      ?"<p>这个号码的主星是 <b>"+esc(r.domText)+"</b>。"
+        +r.dominant.map(function(s){return s+"："+STARS[s].desc;}).join("；")+"。"
+        +(r.coreUnlucky>0?"核心段里有凶星落点，是这个号码最需要留意的地方。"
+                          :"核心段无凶星落点，根基相对干净。")+"</p>"
+      :"<p>这个号码 0/5 变数偏多，八星磁场显隐不定，能量更多随使用场景与阶段变化，判读时要更看重数理与卦象。</p>");
+  var wxBody="<p>尾数 <b>"+r.wx.tailDigit+"</b> 属<b>"+r.wx.tailWx+"</b>（"+r.wx.tailYinYang
+    +"，河图：1/6水、2/7火、3/8木、4/9金、5/0土），全号 <b>"+r.wx.dominant+"</b> 最旺"
+    +(r.wx.lacking.length?"，缺"+r.wx.lacking.join("、"):"，五行俱全")+"。</p>"
+    +'<div class="wx-bars">'+wxBars(r.wx.dist,r.digits.length)+"</div>"
+    +"<p>"+esc(r.wx.matchText)+"</p>"
+    +(r.wx.bazi&&r.wx.xiYong
+      ?"<p>你的八字："+r.wx.bazi.year.label+"年 "+r.wx.bazi.month.label+"月 "
+        +r.wx.bazi.day.label+"日 "+r.wx.bazi.hour.label+"时 · 日主"+r.wx.bazi.dayMaster
+        +"属"+r.wx.bazi.dayMasterWx+" · 命局"+r.wx.xiYong.strengthLabel+"（同党加权占"
+        +Math.round(r.wx.xiYong.supportRatio*100)+"%）· 喜"+r.wx.favorable.join("、")
+        +"（首选"+r.wx.favorable[0]+"）忌"+r.wx.unfavorable.join("、")+"。</p>"
+        +"<p>月令"+BRANCHES[r.wx.bazi.month.branch]+"藏干："
+        +r.wx.xiYong.branchHidden[1].hidden.map(function(h){
+            return h.stem+h.wx+"（"+h.role+" "+h.weight+"分）";}).join("、")
+        +"（已×3）；命局五行加权分 "+WX_LIST.map(function(w){
+            return w+(Math.round(r.wx.xiYong.wxScore[w]*10)/10);}).join("、")+"。"
+        +esc(r.wx.xiYong.deLing)+"；"+esc(r.wx.xiYong.deDi)+"；"+esc(r.wx.xiYong.deShi)+"。"
+        +(r.wx.xiYong.note?esc(r.wx.xiYong.note)+"。":"")
+        +"喜忌按月令藏干加权扶抑法，详批以老师结合格局大运为准。</p>"
+      :'<p><button class="ghost" type="button" data-birth-again>补上生辰再测，五行判断更贴合本人</button></p>');
+  var dimsHtml='<div class="dims">'+r.dims5.map(function(dm){
+      return '<div class="dim"><div class="dl">'+dm.label+'</div><div class="ds">'+dm.score+"</div></div>";
+    }).join("")+"</div>"
+    +r.dims5.map(function(dm){
+      var t=r.dominant.length
+        ?r.dominant.map(function(s){return s+"："+STAR_DIMS[s][dm.key];}).join("；")+"。"
+        :"变数居多，此项更多随环境与阶段变化。";
+      return '<p class="dim-text"><b>'+dm.label+" "+dm.score+" 分</b> · "+t+"</p>";
+    }).join("");
+  var anchors=[["综合","sec-total"],["八星","sec-eight"],["数理","sec-shuli"],
+    ["卦象","sec-hex"],["五行","sec-wuxing"]];
+  if(r.match)anchors.push(["匹配","sec-match"]);
+  anchors.push(["评估","sec-verdict"],["解决","sec-fix"]);
+  $("phoneResult").innerHTML='<div class="anchor-row" aria-label="结果目录">'
+    +anchors.map(function(a){
+      return '<button type="button" data-anchor="'+a[1]+'">'+a[0]+"</button>";}).join("")
+    +"</div>"
+    +'<div class="card" id="sec-total" style="scroll-margin-top:16px">'
+    +'<div class="score-hero"><div class="score-ring"><span class="num">'+r.total+'</span>'
+    +'<span class="unit">综合分</span></div>'
+    +'<div class="score-side"><div class="lvl">'+r.level+" · "+r.brief+'</div>'
+    +'<div class="brief">号码 '+esc(r.digits.replace(/(\d{3})(\d{4})(\d{4})/,"$1 $2 $3"))
+    +" · 八星 "+r.lucky+"吉"+r.plain+"平"+r.unlucky+"凶 · 尾号"+esc(r.eight.tailStar||"变数")+"</div>"
+    +'<div class="kw">'+kw.map(function(k){return "<span>"+esc(k)+"</span>";}).join("")+"</div>"
+    +'<p class="note" style="margin-top:9px">'
+    +(r.hasBirth?"已结合生辰测算":"只测号码（未结合生辰）")+" · 四法对照，先结论后解析"
+    +(r.birth?"<br />生辰："+esc(datePairText(r.birth.y,r.birth.m,r.birth.d)):"")+"</p>"
+    +"</div></div>"
+    +(r.match
+      ?'<button type="button" class="match-banner" data-anchor="sec-match" '
+        +'aria-label="八字与号码'+r.match.conclusion+"，匹配度"+r.match.score+'分，查看匹配度详解">'
+        +'<span class="mb-top"><span class="mb-title">八字与号码：'+r.match.conclusion+"</span>"
+        +'<span class="mb-score">匹配度 '+r.match.score+" 分</span>"
+        +"<span>"+r.match.adviceLabel+"</span></span>"
+        +'<span class="mb-tail">'+esc(r.match.tailVerdict)+"</span></button>"
+      :"")
+    +miniCardsHtml(r)
+    +'<div class="sub-h">五维参考</div>'+dimsHtml
+    +"</div>"
+    +'<div class="card">'
+    +'<div class="sub-h" id="sec-eight" style="margin-top:0;scroll-margin-top:16px">逐对判星（金框为核心段后4位）</div>'
+    +'<div class="pairs">'+pairsHtml+"</div>"
+    +'<div class="sub-h">四法对照详解</div>'
+    +methodCard("数字能量八星",r.eight.score,levelOfScore(r.eight.score),"35%",eightBody)
+    +methodCard("核心数理 · "+r.shuli.core.num+"「"+r.shuli.core.name+"」",
+        r.shuli.core.score,r.shuli.core.level,"25%",shuliText(r.shuli.core,true),"sec-shuli")
+    +methodCard("全体数理 · "+r.shuli.whole.num+"「"+r.shuli.whole.name+"」",
+        r.shuli.whole.score,r.shuli.whole.level,"5%",shuliText(r.shuli.whole,false))
+    +methodCard("易经长卦 · "+r.hex.long.name,r.hex.long.score,r.hex.long.level,"20%",
+        hexText(r.hex.long,true),"sec-hex")
+    +methodCard("易经短卦 · "+r.hex.short.name,r.hex.short.score,r.hex.short.level,"10%",
+        hexText(r.hex.short,false))
+    +methodCard("八字五行 · 尾数"+r.wx.tailDigit+"属"+r.wx.tailWx,
+        r.wx.score,r.wx.level,"5%",wxBody,"sec-wuxing")
+    +"</div>"
+    +matchCardHtml(r.match)
+    +'<div class="card" id="sec-verdict" style="scroll-margin-top:16px">'
+    +'<h2>综合评估</h2><p class="verdict" style="margin-top:6px">'+esc(r.verdict)+"</p>"
+    +'<p class="note">四法对照的意义不在凑分：八星看日常磁场与性格落点，核心数理看后段根基，长卦看长期气象、短卦看近几年阶段，五行看号码与本人的匹配。四法同向，结论才硬；互相打架时，以八星与核心段为先，再结合生辰定夺。</p>'
+    +"</div>"
+    +'<div class="card" id="sec-fix" style="scroll-margin-top:16px">'
+    +'<h2>号码不好，怎么解决</h2><ul class="fixes">'
+    +r.fixes.map(function(f){return "<li>"+esc(f)+"</li>";}).join("")+"</ul>"
+    +'<div class="quick-row">'
+    +'<button type="button" data-open-tool="batch">批量测号对比</button>'
+    +'<button type="button" data-open-tool="tail">选全吉尾号</button>'
+    +'<button type="button" data-open-tool="plate">车牌·门牌</button>'
+    +'<button type="button" data-open-tool="bazi">八字排盘</button>'
+    +"</div>"
+    +'<p class="note">综合分口径：八星35% + 核心数理25% + 长卦20% + 短卦10% + 全体数理5% + 五行5%，与文華堂国学工具同一算法，可复算。</p>'
+    +"</div>";
+  $("phoneResult").querySelectorAll("[data-anchor]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var el=document.getElementById(b.getAttribute("data-anchor"));
+      if(el)el.scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  });
+  $("phoneResult").querySelectorAll("[data-open-tool]").forEach(function(b){
+    b.addEventListener("click",function(){showPanel(b.getAttribute("data-open-tool"));});
+  });
+  var again=$("phoneResult").querySelector("[data-birth-again]");
+  if(again)again.addEventListener("click",function(){
+    setPhoneMode("birth");
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+  $("phoneResult").classList.add("on");
+}
+function renderHistory(){
+  renderMineHistory();
+  var box=$("phoneHistory");
+  if(!phoneHistory.length){box.innerHTML="";return;}
+  box.innerHTML='<div class="sub-h">本次测算记录（只在本机当前页面）</div>'
+    +phoneHistory.map(function(h,i){
+      return '<button type="button" class="h-item" data-hist="'+i+'"><b>'
+        +esc(h.digits.replace(/(\d{3})(\d{4})(\d{4})/,"$1 $2 $3"))
+        +"</b><small>"+h.level+"</small><span>"+h.total+" 分</span></button>";
+    }).join("");
+  box.querySelectorAll("[data-hist]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var h=phoneHistory[Number(btn.getAttribute("data-hist"))];
+      $("phoneInput").value=h.digits;
+      renderPhone(analyzePhone(h.digits));
+      $("phoneResult").scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  });
+}
+/* ---------- 生辰选择（公历/农历切换，年月日时分开下拉，与原工具一致） ---------- */
+function makeBirthPicker(containerId,prefix){
+  var state={cal:"solar",y:1990,m:1,d:1,hour:12,gender:"男",
+    lunar:{year:1989,month:12,day:5,leap:false}};
+  var box=$(containerId);
+  function yearOptions(sel,min,max){
+    var html="";
+    for(var y=max;y>=min;y--)
+      html+='<option value="'+y+'"'+(y===sel?" selected":"")+">"+y+"年</option>";
+    return html;
+  }
+  function daysInMonth(y,m){return new Date(y,m,0).getDate();}
+  function render(){
+    var maxYear=new Date().getFullYear()+10;
+    var dateHtml="";
+    if(state.cal==="solar"){
+      var dim=daysInMonth(state.y,state.m);
+      if(state.d>dim)state.d=dim;
+      dateHtml='<div class="birth-grid">'
+        +'<select id="'+prefix+'Year" aria-label="出生年份（公历）">'
+        +yearOptions(state.y,1900,maxYear)+"</select>"
+        +'<select id="'+prefix+'Month" aria-label="出生月份（公历）">'
+        +Array.from({length:12},function(_,i){return i+1;}).map(function(m){
+            return '<option value="'+m+'"'+(m===state.m?" selected":"")+">"+m+"月</option>";}).join("")
+        +"</select>"
+        +'<select id="'+prefix+'Day" aria-label="出生日期（公历）">'
+        +Array.from({length:dim},function(_,i){return i+1;}).map(function(d){
+            return '<option value="'+d+'"'+(d===state.d?" selected":"")+">"+d+"日</option>";}).join("")
+        +"</select></div>";
+    }else{
+      var info=lunarYearInfo(state.lunar.year);
+      var entry=null;
+      info.months.forEach(function(e){
+        if(e.month===state.lunar.month&&e.leap===state.lunar.leap)entry=e;});
+      var lunarDays=entry?entry.days:30;
+      if(state.lunar.day>lunarDays)state.lunar.day=lunarDays;
+      dateHtml='<div class="birth-grid">'
+        +'<select id="'+prefix+'Year" aria-label="出生年份（农历）">'
+        +yearOptions(state.lunar.year,1899,maxYear)+"</select>"
+        +'<select id="'+prefix+'Month" aria-label="出生月份（农历）">'
+        +info.months.map(function(e){
+            var v=e.month+"-"+(e.leap?1:0);
+            var sel=e.month===state.lunar.month&&e.leap===state.lunar.leap;
+            return '<option value="'+v+'"'+(sel?" selected":"")+">"
+              +(e.leap?"闰":"")+LUNAR_MONTHS[e.month-1]+"</option>";}).join("")
+        +"</select>"
+        +'<select id="'+prefix+'Day" aria-label="出生日期（农历）">'
+        +Array.from({length:lunarDays},function(_,i){return i+1;}).map(function(d){
+            return '<option value="'+d+'"'+(d===state.lunar.day?" selected":"")+">"
+              +lunarDayName(d)+"</option>";}).join("")
+        +"</select></div>"
+        +(info.leapMonth!==null
+          ?'<p class="note">农历'+state.lunar.year+"年有闰"+LUNAR_MONTHS[info.leapMonth-1]
+            +"，月份里可选「闰"+LUNAR_MONTHS[info.leapMonth-1]+"」。</p>":"");
+    }
+    box.innerHTML='<div class="birth-head"><span class="fld-label">出生日期</span>'
+      +'<div class="cal-toggle" role="group" aria-label="出生日期历法">'
+      +'<button type="button" data-cal="solar" aria-pressed="'+(state.cal==="solar")+'">公历</button>'
+      +'<button type="button" data-cal="lunar" aria-pressed="'+(state.cal==="lunar")+'">农历</button>'
+      +"</div></div>"
+      +dateHtml
+      +'<p class="date-pair" role="status">'+esc(datePairText(state.y,state.m,state.d))
+      +(state.cal==="lunar"?" <span>（已自动换算公历排盘）</span>":"")+"</p>"
+      +'<div class="birth-hour"><label class="fld-label" for="'+prefix+'Hour" style="margin-top:12px">出生时辰（小时）</label>'
+      +'<select id="'+prefix+'Hour">'
+      +Array.from({length:24},function(_,h){return h;}).map(function(h){
+          return '<option value="'+h+'"'+(h===state.hour?" selected":"")+">"
+            +h+"点（"+BRANCHES[mod(Math.floor((h+1)/2),12)]+"时）</option>";}).join("")
+      +"</select></div>"
+      +'<span class="fld-label">性别</span>'
+      +'<div class="pill-row" role="group" aria-label="性别">'
+      +["男","女"].map(function(g){
+          return '<button type="button" data-gender="'+g+'" aria-pressed="'
+            +(state.gender===g)+'">'+g+"</button>";}).join("")
+      +"</div>"
+      +'<p class="note">结合生辰后，结果会明说「八字与号码匹配度」：你喜什么五行、号码尾数属什么、配不配（以尾数是否喜用为核心，忌神尾数扣分），并给出保留还是换号的建议。生辰只在本机浏览器里计算，不联网、不上传、不保存。</p>';
+    box.querySelectorAll("[data-cal]").forEach(function(b){
+      b.addEventListener("click",function(){
+        var next=b.getAttribute("data-cal");
+        if(next==="lunar"&&state.cal!=="lunar"){
+          var l=lunarOf(state.y,state.m,state.d);
+          if(l)state.lunar={year:l.year,month:l.month,day:l.day,leap:l.leap};
+        }
+        state.cal=next;render();
+      });
+    });
+    box.querySelectorAll("[data-gender]").forEach(function(b){
+      b.addEventListener("click",function(){state.gender=b.getAttribute("data-gender");render();});
+    });
+    function applyLunar(year,month,day,leap){
+      var info=lunarYearInfo(year),entry=null,useLeap=leap;
+      info.months.forEach(function(e){
+        if(e.month===month&&e.leap===leap)entry=e;});
+      if(!entry){
+        useLeap=false;
+        info.months.forEach(function(e){
+          if(e.month===month&&!e.leap)entry=e;});
+      }
+      var useDay=entry?Math.min(Math.max(day,1),entry.days):Math.min(Math.max(day,1),30);
+      state.lunar={year:year,month:month,day:useDay,leap:useLeap};
+      var s=solarFromLunar(year,month,useDay,useLeap);
+      if(s){state.y=s.y;state.m=s.m;state.d=s.d;}
+      render();
+    }
+    $(prefix+"Year").addEventListener("change",function(){
+      var v=Number(this.value);
+      if(state.cal==="solar"){state.y=v;render();}
+      else applyLunar(v,state.lunar.month,state.lunar.day,state.lunar.leap);
+    });
+    $(prefix+"Month").addEventListener("change",function(){
+      if(state.cal==="solar"){state.m=Number(this.value);render();}
+      else{
+        var parts=this.value.split("-");
+        applyLunar(state.lunar.year,Number(parts[0]),state.lunar.day,parts[1]==="1");
+      }
+    });
+    $(prefix+"Day").addEventListener("change",function(){
+      if(state.cal==="solar"){state.d=Number(this.value);render();}
+      else applyLunar(state.lunar.year,state.lunar.month,Number(this.value),state.lunar.leap);
+    });
+    $(prefix+"Hour").addEventListener("change",function(){
+      state.hour=Number(this.value);
+    });
+  }
+  render();
+  return {get:function(){
+    return {y:state.y,m:state.m,d:state.d,hour:state.hour,gender:state.gender};
+  }};
+}
+var phoneBirthPicker=makeBirthPicker("phoneBirth","phoneBirth");
+var batchBirthPicker=makeBirthPicker("batchBirth","batchBirth");
+
+/* 双模式切换 */
+var phoneMode="only",batchMode="only";
+function setPhoneMode(mode){
+  phoneMode=mode;
+  $("phoneModeOnly").setAttribute("aria-selected",mode==="only");
+  $("phoneModeBirth").setAttribute("aria-selected",mode==="birth");
+  $("phoneBirth").style.display=mode==="birth"?"block":"none";
+}
+function setBatchMode(mode){
+  batchMode=mode;
+  $("batchModeOnly").setAttribute("aria-selected",mode==="only");
+  $("batchModeBirth").setAttribute("aria-selected",mode==="birth");
+  $("batchBirth").style.display=mode==="birth"?"block":"none";
+}
+$("phoneModeOnly").addEventListener("click",function(){setPhoneMode("only");});
+$("phoneModeBirth").addEventListener("click",function(){setPhoneMode("birth");});
+$("batchModeOnly").addEventListener("click",function(){setBatchMode("only");});
+$("batchModeBirth").addEventListener("click",function(){setBatchMode("birth");});
+
+function runPhone(){
+  var digits=$("phoneInput").value.replace(/\D/g,"");
+  var err=$("phoneErr");
+  if(digits.length<7){
+    err.textContent="请输入至少7位数字的号码（手机号11位最佳）";
+    err.classList.add("on");return;
+  }
+  err.classList.remove("on");
+  $("phoneInput").value=digits;
+  var birth=phoneMode==="birth"?phoneBirthPicker.get():null;
+  var r=analyzePhone(digits,birth);
+  renderPhone(r);
+  phoneHistory=phoneHistory.filter(function(h){return h.digits!==digits;});
+  phoneHistory.unshift({digits:digits,total:r.total,level:r.level});
+  phoneHistory=phoneHistory.slice(0,8);
+  renderHistory();
+  $("phoneResult").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("phoneBtn").addEventListener("click",runPhone);
+$("phoneInput").addEventListener("keydown",function(e){if(e.key==="Enter")runPhone();});
+$("phoneInput").addEventListener("input",function(){
+  this.value=this.value.replace(/[^\d ]/g,"");
+});
+
+/* ---------- 批量测号（一次20个对比排名） ---------- */
+function runBatch(){
+  var err=$("batchErr");
+  var tokens=$("batchInput").value.split(/[\s,，;；、]+/)
+    .map(function(t){return t.replace(/\D/g,"");})
+    .filter(function(t){return t.length>0;});
+  function fail(msg){
+    err.textContent=msg;err.classList.add("on");
+    $("batchResult").classList.remove("on");$("batchResult").innerHTML="";
+  }
+  if(tokens.length===0){fail("请先贴入要测的号码，一行一个，最多20个");return;}
+  if(tokens.length>20){fail("一次最多测20个，你贴了"+tokens.length+"个，请删减后再测");return;}
+  var invalid=tokens.filter(function(t){return t.length<7;});
+  if(invalid.length>0){
+    fail("有"+invalid.length+"个号码不足7位（"+invalid.join("、")+"），请检查后重测");return;
+  }
+  err.classList.remove("on");
+  var seen={},unique=[];
+  tokens.forEach(function(t){if(!seen[t]){seen[t]=1;unique.push(t);}});
+  var note=unique.length<tokens.length
+    ?"已去掉"+(tokens.length-unique.length)+"个重复号码":"";
+  var birth=batchMode==="birth"?batchBirthPicker.get():null;
+  var ranked=unique.map(function(digits){
+    return {digits:digits,report:analyzePhone(digits,birth)};
+  }).sort(function(a,b){
+    return b.report.total-a.report.total
+      ||b.report.eight.score-a.report.eight.score
+      ||b.report.shuli.core.score-a.report.shuli.core.score;
+  });
+  var top=ranked[0],bottom=ranked[ranked.length-1];
+  var avg=Math.round(ranked.reduce(function(s,r){return s+r.report.total;},0)/ranked.length);
+  var gapNote=ranked.length>1&&top.report.total-ranked[1].report.total<=2
+    ?"前两名分差很小，这时别只看总分：核心段八星是否干净、尾号五行是否合你的生辰喜忌，往往比一两分更重要。"
+    :"第一名与后面的差距已经拉开，可以优先考虑；最终定号前建议结合生辰再测一次五行匹配。";
+  $("batchResult").innerHTML='<div class="card">'
+    +"<h2>对比结果（共"+ranked.length+"个）</h2>"
+    +(birth?'<p class="date-pair" style="margin-top:4px">生辰：'
+      +esc(datePairText(birth.y,birth.m,birth.d))+"</p>":"")
+    +(note?'<p class="note">'+esc(note)+"</p>":"")
+    +'<p class="verdict" style="margin-top:10px">最高 <b>'+top.report.total+"分</b>（尾号"
+    +top.digits.slice(-4)+"），最低 "+bottom.report.total+"分，平均 "+avg+"分。"+gapNote+"</p>"
+    +"</div>"
+    +ranked.map(function(item,i){
+      var r=item.report;
+      return '<div class="card rank-card'+(i===0?" top":"")+'">'
+        +'<button type="button" class="rank-btn" data-rank="'+i+'" aria-expanded="'+(i===0)+'" '
+        +'aria-label="第'+(i+1)+"名 "+item.digits+" "+r.total+"分，查看详情\">"
+        +'<span class="rank-line"><span class="rank-num">'+(i+1)+"</span>"
+        +'<span class="rank-main"><span class="rank-digits">'+esc(item.digits)
+        +(i===0?'<span class="rank-tag">优先考虑</span>':"")+"</span>"
+        +'<span class="rank-sub">八星'+r.lucky+"吉"+r.plain+"平"+r.unlucky+"凶"
+        +(r.dominant.length?" · 主星"+r.dominant.join("、"):"")
+        +" · 核心数理"+r.shuli.core.num+"「"+r.shuli.core.name+"」"
+        +" · 长卦「"+r.hex.long.name+"」"+r.hex.long.level
+        +" · 尾号"+esc(r.eight.tailStar||"—")
+        +(r.match?' <span class="match-note">· 与八字'+r.match.conclusion
+          +"（匹配度"+r.match.score+"分）</span>":"")
+        +"</span></span>"
+        +'<span class="rank-score"><span class="rs-num">'+r.total+"</span>"
+        +'<span class="rs-lvl" style="display:block">'+r.level+" · "+r.brief+"</span></span>"
+        +"</span>"
+        +'<span class="rank-bar"><i style="width:'+r.total+'%"></i></span>'
+        +"</button>"
+        +'<div class="rank-detail" id="rankDetail'+i+'"'+(i===0?"":' style="display:none"')+">"
+        +'<div class="dims">'+r.dims5.map(function(dm){
+            return '<div class="dim"><div class="dl">'+dm.label+'</div><div class="ds">'
+              +dm.score+"</div></div>";}).join("")+"</div>"
+        +(r.match?'<p class="tail-verdict" style="font-size:14px">八字与号码：'
+          +r.match.conclusion+"（匹配度"+r.match.score+"分）· "
+          +esc(r.match.tailVerdict)+r.match.adviceLabel+"。</p>":"")
+        +'<p class="verdict">'+esc(r.verdict)+"</p>"
+        +'<ul class="fixes">'+r.fixes.slice(0,2).map(function(f){
+            return "<li>"+esc(f)+"</li>";}).join("")+"</ul>"
+        +"</div></div>";
+    }).join("")
+    +'<div class="card"><div class="quick-row" style="margin-top:0">'
+    +'<button type="button" data-open-tool="tail">没有满意的？选全吉尾号</button>'
+    +'<button type="button" data-open-tool="phone">单号四法详解</button>'
+    +"</div></div>";
+  $("batchResult").classList.add("on");
+  $("batchResult").querySelectorAll("[data-rank]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var detail=$("rankDetail"+b.getAttribute("data-rank"));
+      var open=detail.style.display!=="none";
+      detail.style.display=open?"none":"block";
+      b.setAttribute("aria-expanded",String(!open));
+    });
+  });
+  $("batchResult").querySelectorAll("[data-open-tool]").forEach(function(b){
+    b.addEventListener("click",function(){showPanel(b.getAttribute("data-open-tool"));});
+  });
+  $("batchResult").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("batchBtn").addEventListener("click",runBatch);
+
+/* ---------- 选全吉尾号 ---------- */
+var PURPOSE_STARS={"综合":[],"求财":["天医"],"事业":["延年"],
+  "婚恋":["天医","生气"],"健康":["天医","生气"],"贵人":["生气"]};
+function pickLuckyTails(prefix,purpose,avoidDigits,mustDigit,tailWx){
+  var avoid={};
+  avoidDigits.replace(/\D/g,"").split("").forEach(function(c){avoid[c]=1;});
+  var must=mustDigit.replace(/\D/g,"").slice(0,1);
+  var purposeStars=PURPOSE_STARS[purpose]||[];
+  var lastPrefixDigit=prefix.slice(-1);
+  function collect(allowJunctionBad){
+    var out=[];
+    for(var n=0;n<10000;n++){
+      var tail=String(n).padStart(4,"0");
+      var skip=false;
+      tail.split("").forEach(function(c){if(avoid[c])skip=true;});
+      if(skip)continue;
+      if(must&&tail.indexOf(must)<0)continue;
+      if(tailWx&&DIGIT_WX[tail.slice(-1)]!==tailWx)continue;
+      var pairs=analyzeEightStar(tail).pairs;
+      var luckyCount=pairs.filter(function(p){return p.nature==="吉";}).length;
+      var unluckyCount=pairs.filter(function(p){return p.nature==="凶";}).length;
+      if(unluckyCount>0)continue;
+      var strict=luckyCount===3;
+      if(!strict&&luckyCount<2)continue;
+      if(shuliPair(tail).core.level==="凶")continue;
+      var junctionStar=null,junctionBonus=0;
+      if(lastPrefixDigit){
+        var jp=analyzeEightStar(lastPrefixDigit+tail[0]).pairs[0];
+        junctionStar=jp?(jp.star||jp.note):null;
+        var jn=jp?jp.nature:null;
+        if(jn==="凶"&&!allowJunctionBad)continue;
+        junctionBonus=jn==="吉"?2:jn==="凶"?-6:0;
+      }
+      var purposeBonus=pairs.reduce(function(s,p,i){
+        return s+(p.star&&purposeStars.indexOf(p.star)>=0?(i===2?3.5:1.5):0);},0);
+      var eightScore=analyzeEightStar(prefix+tail).score;
+      out.push({tail:tail,strict:strict,
+        pre:eightScore+purposeBonus+junctionBonus+(strict?4:0),
+        tailPairs:pairs,junctionStar:junctionStar});
+    }
+    return out;
+  }
+  var pool=collect(false);
+  if(pool.length===0)pool=collect(true);
+  var strictCount=pool.filter(function(p){return p.strict;}).length;
+  var usable=strictCount>=24?pool.filter(function(p){return p.strict;}):pool;
+  usable.sort(function(a,b){return b.pre-a.pre;});
+  var candidates=usable.slice(0,72).map(function(p){
+    var full=prefix+p.tail;
+    var report=analyzePhone(full,null);
+    var purposeBonus=p.tailPairs.reduce(function(s,tp,i){
+      return s+(tp.star&&purposeStars.indexOf(tp.star)>=0?(i===2?3.5:1.5):0);},0);
+    return {tail:p.tail,full:full,report:report,tailPairs:p.tailPairs,
+      junctionStar:p.junctionStar,strict:p.strict,
+      rankScore:report.total+purposeBonus+(p.strict?4:0)};
+  }).sort(function(a,b){
+    return b.rankScore-a.rankScore||b.report.total-a.report.total;});
+  return {candidates:candidates,strictCount:strictCount};
+}
+var tailPurpose="综合",tailWxSel="",tailState=null,tailOffset=0;
+(function initTailPills(){
+  $("tailPurpose").innerHTML=Object.keys(PURPOSE_STARS).map(function(p){
+    return '<button type="button" data-purpose="'+p+'" aria-pressed="'
+      +(p===tailPurpose)+'">'+p+"</button>";}).join("");
+  $("tailPurpose").querySelectorAll("[data-purpose]").forEach(function(b){
+    b.addEventListener("click",function(){
+      tailPurpose=b.getAttribute("data-purpose");
+      $("tailPurpose").querySelectorAll("[data-purpose]").forEach(function(x){
+        x.setAttribute("aria-pressed",String(x===b));});
+    });
+  });
+  $("tailWx").innerHTML=[""].concat(WX_LIST).map(function(w){
+    return '<button type="button" data-tailwx="'+w+'" aria-pressed="'
+      +(w===tailWxSel)+'">'+(w?"属"+w:"不限")+"</button>";}).join("");
+  $("tailWx").querySelectorAll("[data-tailwx]").forEach(function(b){
+    b.addEventListener("click",function(){
+      tailWxSel=b.getAttribute("data-tailwx");
+      $("tailWx").querySelectorAll("[data-tailwx]").forEach(function(x){
+        x.setAttribute("aria-pressed",String(x===b));});
+    });
+  });
+})();
+function renderTail(){
+  var box=$("tailResult");
+  if(!tailState){box.classList.remove("on");box.innerHTML="";return;}
+  var result=tailState;
+  if(result.candidates.length===0){
+    box.innerHTML='<div class="card"><p class="verdict" style="margin:0">'
+      +"按现在的条件一组都筛不出来。试试放宽忌用数字、去掉必含数字，或尾数五行改回「不限」，再重新筛选。</p></div>";
+    box.classList.add("on");return;
+  }
+  var page=result.candidates.slice(tailOffset,tailOffset+12);
+  box.innerHTML='<div class="card"><h2>筛出严格全吉 '+result.strictCount+" 组</h2>"
+    +'<p class="lead" style="margin-bottom:0">'
+    +(result.prefix?"已按前缀 "+esc(result.prefix)+" 计算全号综合分，衔接组合一并判读。"
+                   :"未填前缀，下面是尾号本身的参考分；填上前7位可算全号综合分。")
+    +(result.strictCount<24?"严格全吉较少，列表里混有「无凶补足」组合，已逐个标注，优先看标「全吉」的。":"")
+    +"</p>"
+    +'<p class="note" id="tailCopyMsg" role="status" style="display:none"></p></div>'
+    +'<div class="tail-grid">'
+    +page.map(function(c){
+      var junctionBad=!!c.junctionStar
+        &&(c.junctionStar.indexOf("变数凶")===0
+           ||(STARS[c.junctionStar]&&STARS[c.junctionStar].nature==="凶"));
+      return '<div class="tail-card"><div class="tail-top"><div>'
+        +'<span class="tail-num">'+c.tail+"</span>"
+        +'<span class="tail-badge'+(c.strict?"":" relaxed")+'">'
+        +(c.strict?"全吉":"无凶补足")+"</span></div>"
+        +'<div class="tail-score"><div class="ts-num">'+c.report.total+"</div>"
+        +'<div class="ts-lbl">'+(result.prefix?"全号综合分":"尾号参考分")+"</div></div></div>"
+        +(result.prefix?'<div class="tail-full">'+esc(result.prefix)+"<b>"+c.tail+"</b></div>":"")
+        +'<div class="chip-row">'+c.tailPairs.map(function(p){
+            var cls=p.nature==="吉"?"good":p.nature==="凶"?"bad":"";
+            return '<span class="chip '+cls+'">'+p.pair+" "+esc(p.star||p.note)+"</span>";
+          }).join("")+"</div>"
+        +'<p class="tail-meta">核心数理'+c.report.shuli.core.num+"「"
+        +c.report.shuli.core.name+"」"+c.report.shuli.core.level
+        +" · 长卦「"+c.report.hex.long.name+"」"+c.report.hex.long.level
+        +" · 尾数属"+c.report.wx.tailWx
+        +(result.prefix&&c.junctionStar
+          ?' <span class="'+(junctionBad?"junction-bad":"")+'">· 衔接'
+            +esc(c.junctionStar)
+            +(junctionBad?"（条件太紧才放宽，换前缀末位可避开）":"")+"</span>":"")
+        +"</p>"
+        +'<div class="quick-row"><button type="button" data-copy="'+esc(c.full)
+        +'" aria-label="复制'+(result.prefix?"全号":"尾号")+" "+esc(c.full)+'">复制'
+        +(result.prefix?"全号":"尾号")+"</button></div>"
+        +"</div>";
+    }).join("")
+    +"</div>"
+    +'<div class="quick-row">'
+    +(result.candidates.length>12
+      ?'<button type="button" id="tailMore">换一批尾号</button>':"")
+    +'<button type="button" data-open-tool="batch">拿去批量对比</button>'
+    +"</div>"
+    +'<p class="note">运营商是否有号、价格多少以实际选号为准，不必为尾号加价太多，普通号段里挑到全吉尾号一样用。</p>';
+  box.classList.add("on");
+  box.querySelectorAll("[data-copy]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var text=b.getAttribute("data-copy");
+      var msg=$("tailCopyMsg");
+      function show(t){msg.textContent=t;msg.style.display="block";}
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){
+          show("已复制 "+text);
+        },function(){show("复制没成功，请长按记下："+text);});
+      }else show("复制没成功，请长按记下："+text);
+    });
+  });
+  var more=$("tailMore");
+  if(more)more.addEventListener("click",function(){
+    tailOffset=(tailOffset+12)%result.candidates.length;
+    renderTail();
+    $("tailResult").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  box.querySelectorAll("[data-open-tool]").forEach(function(b){
+    b.addEventListener("click",function(){showPanel(b.getAttribute("data-open-tool"));});
+  });
+}
+function runTail(){
+  var prefix=$("tailPrefix").value.replace(/\D/g,"");
+  var err=$("tailErr");
+  if(prefix.length>7){
+    err.textContent="前缀请只填前7位（如 1380013），尾号由工具来选";
+    err.classList.add("on");tailState=null;renderTail();return;
+  }
+  if($("tailMust").value.replace(/\D/g,"").length>1){
+    err.textContent="必含数字只填一位，如 8";err.classList.add("on");return;
+  }
+  err.classList.remove("on");
+  tailOffset=0;
+  var r=pickLuckyTails(prefix,tailPurpose,$("tailAvoid").value,$("tailMust").value,tailWxSel);
+  tailState={candidates:r.candidates,strictCount:r.strictCount,prefix:prefix};
+  renderTail();
+  $("tailResult").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("tailBtn").addEventListener("click",runTail);
+
+/* ---------- 车牌 / 门牌测算 ---------- */
+var PLATE_META={
+  plate:{label:"车牌",placeholder:"如 粤B12345 / 京A88888",
+    hint:"省份汉字不计，字母按 A=1、B=2…I=9、J=1…循环换算成数字后判读。",
+    advice:[
+      "选牌先看尾号组合与核心数理（后4位），再看长卦气象；连号、顺子是外在形式，磁场干净更重要。",
+      "车牌天天见、报给别人听的次数也多，尾号落吉星或变数吉、避开绝命/五鬼收尾即可，不必为靓牌加价太多。"]},
+  door:{label:"门牌",placeholder:"如 1801 / 3栋2单元1801",
+    hint:"只取数字连读判读（栋、单元的汉字不计）；只想看房号就只填房号。",
+    advice:[
+      "门牌多半改不了，分数只是参考，不必为门牌纠结；选房时可把门牌尾号当作加分项之一。",
+      "门牌与手机号、车牌是同一套数字能量判读，家里几个号码互相补益比单个号码完美更实际。"]}
+};
+var plateKind="plate";
+function setPlateKind(kind){
+  plateKind=kind;
+  $("plateKindPlate").setAttribute("aria-selected",kind==="plate");
+  $("plateKindDoor").setAttribute("aria-selected",kind==="door");
+  $("plateLabel").textContent=PLATE_META[kind].label+"号码";
+  $("plateInput").placeholder=PLATE_META[kind].placeholder;
+  $("plateInput").setAttribute("aria-label",PLATE_META[kind].label+"号码");
+  $("plateHint").textContent=PLATE_META[kind].hint
+    +"判读与手机号同一套四法口径：八星（含0/5查变数表）35% · 核心数理25% · 长卦20% · 短卦10% · 全体数理5% · 五行5%。";
+}
+$("plateKindPlate").addEventListener("click",function(){setPlateKind("plate");});
+$("plateKindDoor").addEventListener("click",function(){setPlateKind("door");});
+function convertAlphanumeric(raw){
+  var mapping=[],digits="";
+  raw.toUpperCase().split("").forEach(function(ch){
+    if(ch>="0"&&ch<="9"){digits+=ch;mapping.push({ch:ch,digit:ch});}
+    else if(ch>="A"&&ch<="Z"){
+      var digit=String((ch.charCodeAt(0)-65)%9+1);
+      digits+=digit;mapping.push({ch:ch,digit:digit});
+    }
+  });
+  return {digits:digits,mapping:mapping};
+}
+function runPlate(){
+  var meta=PLATE_META[plateKind];
+  var converted=convertAlphanumeric($("plateInput").value);
+  var err=$("plateErr");
+  if(converted.digits.length<3){
+    err.textContent=meta.label+"至少要有3位数字（字母会换算）才能判读";
+    err.classList.add("on");
+    $("plateResult").classList.remove("on");$("plateResult").innerHTML="";
+    return;
+  }
+  err.classList.remove("on");
+  var raw=$("plateInput").value.trim();
+  var r=analyzePhone(converted.digits,null);
+  var noun=meta.label;
+  var verdict=r.total>=85
+    ?"这个"+noun+"综合"+r.total+"分，属"+r.level+"：八星"+r.lucky+"吉"+r.plain+"平"
+      +r.unlucky+"凶、核心段"+r.coreLucky+"吉"+r.coreUnlucky+"凶，核心数理"
+      +r.shuli.core.num+"「"+r.shuli.core.name+"」、长卦「"+r.hex.long.name+"」"
+      +r.hex.long.level+"，气象顺，值得长期用。"
+    :r.total>=70
+    ?"这个"+noun+"综合"+r.total+"分，属"+r.level+"：八星"+r.lucky+"吉"+r.plain+"平"
+      +r.unlucky+"凶，核心数理"+r.shuli.core.num+"「"+r.shuli.core.name+"」、长卦「"
+      +r.hex.long.name+"」"+r.hex.long.level+"。有可用之处也有消耗点，能换时优先换尾号组合，不能换也不必纠结。"
+    :"这个"+noun+"综合"+r.total+"分，属"+r.level+"：八星"+r.lucky+"吉"+r.plain+"平"
+      +r.unlucky+"凶、核心段"+r.coreLucky+"吉"+r.coreUnlucky+"凶，核心数理"
+      +r.shuli.core.num+"「"+r.shuli.core.name+"」。气象偏弱，若正好能选新的，按全吉尾号的标准挑；改不了的，把它当提醒即可，不必恐慌。";
+  var kw=[].concat(r.dominant.slice(0,2),[r.shuli.core.name,r.hex.long.name]);
+  var hasMapping=converted.mapping.some(function(m){return m.ch!==m.digit;});
+  $("plateResult").innerHTML='<div class="card">'
+    +'<div class="score-hero"><div class="score-ring"><span class="num">'+r.total+'</span>'
+    +'<span class="unit">综合分</span></div>'
+    +'<div class="score-side"><div class="lvl">'+r.level+" · "+r.brief+'</div>'
+    +'<div class="brief">'+noun+"："+esc(raw)+"<br />换算数字："+converted.digits+"</div>"
+    +(hasMapping?'<div class="map-chips">'+converted.mapping.map(function(m){
+        return "<span>"+esc(m.ch)+"→"+m.digit+"</span>";}).join("")+"</div>":"")
+    +'<div class="kw">'+kw.map(function(k){return "<span>"+esc(k)+"</span>";}).join("")+"</div>"
+    +"</div></div>"
+    +miniCardsHtml(r)
+    +'<div class="sub-h">逐对组合（金框为核心段后4位，含0/5查变数表）</div>'
+    +'<div class="pairs">'+r.eight.pairs.map(function(p){
+        var cls=p.nature==="吉"?"good":p.nature==="凶"?"bad":"";
+        return '<div class="pair '+cls+(p.core?" core":"")+'"><div class="pp">'+p.pair+'</div>'
+          +'<div class="ps">'+esc(p.star||p.note)+"</div>"
+          +(p.core?'<span class="core-tag">核心段</span>':"")+"</div>";
+      }).join("")+"</div>"
+    +'<div class="sub-h">五维参考</div>'
+    +'<div class="dims">'+r.dims5.map(function(dm){
+        return '<div class="dim"><div class="dl">'+dm.label+'</div><div class="ds">'
+          +dm.score+"</div></div>";}).join("")+"</div>"
+    +r.dims5.map(function(dm){
+        var t=r.dominant.length
+          ?r.dominant.map(function(s){return s+"："+STAR_DIMS[s][dm.key];}).join("；")+"。"
+          :"变数居多，此项更多随环境与阶段变化。";
+        return '<p class="dim-text"><b>'+dm.label+" "+dm.score+" 分</b> · "+t+"</p>";
+      }).join("")
+    +'<p class="verdict">'+esc(verdict)+"</p>"
+    +'<ul class="fixes">'+meta.advice.map(function(t){
+        return "<li>"+esc(t)+"</li>";}).join("")+"</ul>"
+    +'<div class="quick-row">'
+    +'<button type="button" data-open-tool="phone">再测手机号</button>'
+    +'<button type="button" data-open-tool="tail">选全吉尾号</button>'
+    +"</div></div>";
+  $("plateResult").classList.add("on");
+  $("plateResult").querySelectorAll("[data-open-tool]").forEach(function(b){
+    b.addEventListener("click",function(){showPanel(b.getAttribute("data-open-tool"));});
+  });
+  $("plateResult").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("plateBtn").addEventListener("click",runPlate);
+$("plateInput").addEventListener("keydown",function(e){if(e.key==="Enter")runPlate();});
+
+/* ---------- 八字 ---------- */
+(function fillHours(){
+  var sel=$("bzHour"),html="";
+  for(var h=0;h<24;h++){
+    var br=BRANCHES[mod(Math.floor((h+1)/2),12)];
+    html+='<option value="'+h+'"'+(h===8?" selected":"")+">"
+      +br+"时 · "+h+":00–"+h+":59</option>";
+  }
+  sel.innerHTML=html;
+})();
+function runBazi(){
+  var y=parseInt($("bzYear").value,10),m=parseInt($("bzMonth").value,10),
+      d=parseInt($("bzDay").value,10),hour=parseInt($("bzHour").value,10);
+  var err=$("bzErr");
+  var dt=new Date(y,m-1,d);
+  if(!y||y<1900||y>2100||!m||m<1||m>12||!d||d<1||d>31
+     ||dt.getFullYear()!==y||dt.getMonth()!==m-1||dt.getDate()!==d){
+    err.textContent="请填完整的公历出生年月日（年份 1900–2100，日期要真实存在）。";
+    err.classList.add("on");return;
+  }
+  err.classList.remove("on");
+  var bz=baziOf(y,m,d,hour),xy=xiYongOf(bz);
+  var cols=[
+    {label:"年柱",p:bz.year,god:bz.tenGods.year,hidden:xy.branchHidden[0]},
+    {label:"月柱",p:bz.month,god:bz.tenGods.month,hidden:xy.branchHidden[1]},
+    {label:"日柱",p:bz.day,god:"日主",hidden:xy.branchHidden[2],day:true},
+    {label:"时柱",p:bz.hour,god:bz.tenGods.hour,hidden:xy.branchHidden[3]}
+  ];
+  var pillarsHtml='<div class="pillars">'+cols.map(function(c){
+    return '<div class="pillar'+(c.day?" day":"")+'"><div class="pl">'+c.label+'</div>'
+      +'<div class="pg">'+c.p.label+'</div><div class="pt">'+c.god+"</div>"
+      +'<div class="ph">藏 '+c.hidden.hidden.map(function(h){return h.stem;}).join(" ")+"</div></div>";
+  }).join("")+"</div>";
+  var lacking=WX_LIST.filter(function(w){return bz.wxCount[w]===0;});
+  var strong=WX_LIST.slice().sort(function(a,b){return bz.wxCount[b]-bz.wxCount[a];})[0];
+  var favDigits=xy.favorable.map(function(w){
+    var ds=Object.keys(DIGIT_WX).filter(function(k){return DIGIT_WX[k]===w;}).join("/");
+    return w+"（尾数"+ds+"）";
+  }).join("、");
+  $("bzResult").innerHTML='<div class="card">'
+    +"<h2>"+y+"年"+m+"月"+d+"日 "+hour+"时 · 属"+bz.zodiac+"</h2>"
+    +'<p class="lead">四柱：'+bz.year.label+"年 · "+bz.month.label+"月 · "
+    +bz.day.label+"日 · "+bz.hour.label+"时。日主 <b>"+bz.dayMaster+"</b> 属<b>"
+    +bz.dayMasterWx+"</b>，命局"+xy.strengthLabel+"（同党加权占"
+    +Math.round(xy.supportRatio*100)+"%）。</p>"
+    +pillarsHtml
+    +'<div class="sub-h">五行分布（四柱干支）</div>'
+    +'<div class="wx-bars">'+wxBars(bz.wxCount,8)+"</div>"
+    +'<p class="note">全盘 '+strong+" 最旺"
+    +(lacking.length?"，缺"+lacking.join("、")+"，缺的那一行往往是需要后天补上的功课。":"，五行俱全。")
+    +"加权分（月令藏干×3）："+WX_LIST.map(function(w){
+        return w+Math.round(xy.wxScore[w]*10)/10;}).join("、")+"。</p>"
+    +'<div class="sub-h">喜用神（扶抑简版）</div>'
+    +'<div class="xiyong"><div class="xy fav"><div class="t">喜用</div><div class="v">'
+    +xy.favorable.join(" ")+'</div></div>'
+    +'<div class="xy unfav"><div class="t">忌</div><div class="v">'
+    +xy.unfavorable.join(" ")+"</div></div></div>"
+    +'<p class="verdict">日主'+bz.dayMaster+bz.dayMasterWx+"，命局"+xy.strengthLabel
+    +"，喜"+xy.favorable.join("、")+"（首选"+xy.favorable[0]+"）、忌"
+    +xy.unfavorable.join("、")+"。"
+    +(xy.bodyStrong?"身偏强，宜克、泄、耗来平衡：做事宜主动担责、输出才华、把能量用出去。"
+                   :"身偏弱，宜生、扶来补益：做事先借力、靠团队与贵人，根基稳了再扩张。")
+    +"</p>"
+    +'<p class="verdict">选手机号时，尾数优先选属喜用的：'+favDigits
+    +"；再到「测号码」页看核心段八星与数理，两边都合，才是配你的号码。</p>"
+    +(xy.note?'<p class="note">'+esc(xy.note)+"。</p>":"")
+    +'<details class="more"><summary>推算明细（得令 / 得地 / 得势）</summary>'
+    +"<p>"+esc(xy.deLing)+"；"+esc(xy.deDi)+"；"+esc(xy.deShi)+"。</p>"
+    +"<p>喜用神算法：月令藏干加权扶抑法——天干各10分，地支按藏干本气/中气/余气计分，"
+    +"月令藏干×3、日支×1.5，同党（印+比劫）占比定身强弱，再扶抑取喜忌。"
+    +"格局与大运流年仍需结合生辰详批，本页为简版参考。</p></details>"
+    +"</div>";
+  $("bzResult").classList.add("on");
+  $("bzResult").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("bzBtn").addEventListener("click",runBazi);
+
+/* ---------- 黄历 ---------- */
+function renderHuangli(y,m,d,isToday){
+  var hl=huangliOf(y,m,d);
+  var wd=WEEK[new Date(y,m-1,d).getDay()];
+  $("hlTitle").textContent=isToday?"今日黄历":"黄历查询";
+  var lunarText=hl.lunar?("农历 "+hl.lunar.label):"农历推算暂不可用";
+  $("hlBody").innerHTML='<div class="hl-hero">'
+    +'<div class="solar">'+y+"年"+m+"月"+d+"日 · 星期"+wd+"</div>"
+    +'<div class="lunar">'+esc(lunarText)+"</div>"
+    +'<div class="gz">'+hl.yearP.label+"年（"+hl.zodiac+"年）· "+hl.monthP.label+"月 · "
+    +hl.dayP.label+"日<br />建除十二神：<b>"+hl.jianchu.name+"日</b>"
+    +(hl.isTermDay?" · 今日"+hl.term[0]:" · 节气 "+hl.term[0]+"，下个节气 "+hl.nextTerm[0])
+    +"</div></div>"
+    +'<div class="yiji"><div class="col yi"><div class="t">宜</div><p>'
+    +esc(hl.jianchu.yi)+'</p></div><div class="col ji"><div class="t">忌</div><p>'
+    +esc(hl.jianchu.ji)+"</p></div></div>"
+    +'<div class="hl-facts">'
+    +'<div class="fact"><div class="fl">日干支</div><div class="fv">'+hl.dayP.label
+    +"（"+STEM_WX[hl.dayP.stem]+" / "+BRANCH_WX[hl.dayP.branch]+"）</div></div>"
+    +'<div class="fact"><div class="fl">生肖年</div><div class="fv">'+hl.zodiac+"年 · "
+    +hl.yearP.label+"</div></div>"
+    +'<div class="fact"><div class="fl">月干支</div><div class="fv">'+hl.monthP.label+"月</div></div>"
+    +'<div class="fact"><div class="fl">节气</div><div class="fv">'
+    +(hl.isTermDay?"今日"+hl.term[0]:hl.term[0]+" → "+hl.nextTerm[0])+"</div></div>"
+    +"</div>";
+  return hl;
+}
+function pad2(n){return (n<10?"0":"")+n;}
+function setHuangliToToday(){
+  var now=new Date(),y=now.getFullYear(),m=now.getMonth()+1,d=now.getDate();
+  $("hlDate").value=y+"-"+pad2(m)+"-"+pad2(d);
+  return renderHuangli(y,m,d,true);
+}
+$("hlDate").addEventListener("change",function(){
+  var parts=this.value.split("-").map(Number);
+  if(parts.length!==3||!parts[0])return;
+  var now=new Date();
+  var isToday=parts[0]===now.getFullYear()&&parts[1]===now.getMonth()+1&&parts[2]===now.getDate();
+  renderHuangli(parts[0],parts[1],parts[2],isToday);
+});
+$("hlToday").addEventListener("click",setHuangliToToday);
+
+/* 顶部今日条 */
+(function initToday(){
+  var now=new Date(),y=now.getFullYear(),m=now.getMonth()+1,d=now.getDate();
+  var hl=setHuangliToToday();
+  $("stripDay").textContent=d;
+  $("stripTitle").textContent="今日黄历 · "+m+"月"+d+"日 星期"+WEEK[now.getDay()];
+  $("homeDate").textContent=m+"月"+d+"日 星期"+WEEK[now.getDay()]
+    +(hl.lunar?" · 农历 "+hl.lunar.label:"")+" · "+hl.dayP.label+"日";
+  $("stripMeta").textContent=(hl.lunar?"农历 "+hl.lunar.label+" · ":"")
+    +hl.dayP.label+"日 · "+hl.jianchu.name+"日 · 宜 "+hl.jianchu.yi;
+})();
+</script>
+</body>
+</html>
