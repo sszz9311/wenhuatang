@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="96" fill="#0b0e14"/>
+<rect x="28" y="28" width="456" height="456" rx="84" fill="#131926" stroke="#f0b90b" stroke-width="10"/>
+<g stroke="#e5484d" stroke-width="10"><line x1="110" y1="180" x2="110" y2="370"/><line x1="185" y1="220" x2="185" y2="400"/><line x1="260" y1="130" x2="260" y2="330"/><line x1="335" y1="70" x2="335" y2="270"/></g>
+<g fill="#e5484d"><rect x="84" y="220" width="52" height="110"/><rect x="159" y="260" width="52" height="100"/><rect x="234" y="170" width="52" height="120"/><rect x="309" y="110" width="52" height="120"/></g>
+<polyline points="80,370 190,310 280,330 420,140" fill="none" stroke="#f0b90b" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="256" y="462" text-anchor="middle" font-size="84" font-weight="700" fill="#f0b90b" font-family="serif">文華堂</text>
+</svg>
