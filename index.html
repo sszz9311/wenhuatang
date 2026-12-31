@@ -5,7 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <meta name="description" content="文華堂国学工具网页版：海内外手机号数字能量测算（香港、东南亚、欧美号码都能测）、八字紫微奇门排盘、黄历择吉、运势公司测名开业吉日、数字能量课堂与书局。号码好不好，先测再说。" />
-<link rel="icon" href="data:," />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#f7f1e3" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="文華堂" />
+<link rel="apple-touch-icon" href="icon.svg" />
 <title>文華堂国学工具 · 测号码 / 排盘 / 黄历</title>
 <style>
   :root{
@@ -6295,6 +6302,30 @@ else{
     b.setAttribute("aria-pressed",String(b.getAttribute("data-lang-btn")==="zh"));
   });
 }
+})();
+</script>
+
+<div id="pwa-install" style="display:none;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9999;background:#fffdf7;color:#3a2a22;border:1px solid #e3d5bd;border-radius:14px;padding:12px 14px;box-shadow:0 8px 28px rgba(60,40,20,.18);font-size:14px;line-height:1.5">
+  <div style="display:flex;gap:10px;align-items:center;justify-content:space-between">
+    <div><b>装到手机桌面</b><div id="pwa-install-tip" style="color:#7a6a5c;font-size:13px">点开图标全屏使用，跟APP一样</div></div>
+    <div style="display:flex;gap:8px;flex-shrink:0">
+      <button id="pwa-install-btn" style="display:none;background:#8c2f2f;color:#fff;border:0;border-radius:10px;padding:8px 14px;font-size:14px">安装</button>
+      <button id="pwa-install-close" style="background:transparent;color:#7a6a5c;border:1px solid #e3d5bd;border-radius:10px;padding:8px 10px;font-size:14px">关闭</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
+  var standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+  if(standalone) return;
+  try{if(localStorage.getItem('wht-pwa-dismissed')==='1') return;}catch(e){}
+  var box=document.getElementById('pwa-install'),btn=document.getElementById('pwa-install-btn'),tip=document.getElementById('pwa-install-tip'),deferred=null;
+  var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  if(isIOS){tip.textContent='点浏览器分享按钮，再点「添加到主屏幕」';box.style.display='block';}
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;btn.style.display='block';box.style.display='block';});
+  btn.addEventListener('click',function(){if(!deferred)return;deferred.prompt();deferred.userChoice.then(function(){box.style.display='none';deferred=null;});});
+  document.getElementById('pwa-install-close').addEventListener('click',function(){box.style.display='none';try{localStorage.setItem('wht-pwa-dismissed','1');}catch(e){}});
 })();
 </script>
 </body>
