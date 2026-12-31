@@ -6,7 +6,7 @@
 <title>文華堂欧易智能交易台</title>
 <meta name="description" content="八个AI模拟交易比赛：永续、山寨币永续、简易期权三池排名。模拟·不是真钱。">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0b0e14">
+<meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,27 +14,27 @@
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="icon" href="icon.svg">
 <style>
-*{box-sizing:border-box}html,body{margin:0;padding:0;background:#0b0e14;color:#e8ecf3;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff;color:#111;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
 a{color:#f0b90b}
 header{padding:14px 14px 8px}
 h1{font-size:20px;margin:0}
 .sub{color:#9aa4b2;font-size:12px;margin-top:4px;line-height:1.5}
-.sim{display:inline-block;background:#2a2f3a;color:#c8d0dc;border-radius:4px;padding:1px 6px;font-size:11px;margin-left:6px;vertical-align:2px}
-#installBar{display:none;margin:10px 14px 0;background:#171d29;border:1px solid #f0b90b55;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6}
+.sim{display:inline-block;background:#eef1f5;color:#555;border-radius:4px;padding:1px 6px;font-size:11px;margin-left:6px;vertical-align:2px}
+#installBar{display:none;margin:10px 14px 0;background:#fff8e6;border:1px solid #f0b90b;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6}
 #installBar button{background:#f0b90b;color:#111;border:0;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:700;margin-top:6px}
 #installBar .x{float:right;background:none;color:#9aa4b2;font-size:16px;padding:0;margin:0}
-nav{position:sticky;top:0;z-index:20;background:#0b0e14ee;backdrop-filter:blur(6px);display:flex;gap:6px;padding:8px 10px;overflow-x:auto;scrollbar-width:none}
+nav{position:sticky;top:0;z-index:20;background:#fffffff2;border-bottom:1px solid #eee;backdrop-filter:blur(6px);display:flex;gap:6px;padding:8px 10px;overflow-x:auto;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
-nav button{flex:0 0 auto;background:#171d29;color:#c8d0dc;border:1px solid #2a3345;border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer}
+nav button{flex:0 0 auto;background:#f6f7f9;color:#111;border:1px solid #ddd;border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer}
 nav button.on{background:#f0b90b;color:#111;border-color:#f0b90b;font-weight:700}
 main{padding:6px 12px 40px;max-width:860px;margin:0 auto}
 section{display:none}section.on{display:block}
-.card{background:#131926;border:1px solid #232c3f;border-radius:14px;padding:14px;margin:10px 0}
+.card{background:#fff;border:1px solid #e5e7eb;box-shadow:0 1px 4px #0000000d;border-radius:14px;padding:14px;margin:10px 0}
 h2{font-size:18px;margin:8px 2px}
-.note{color:#9aa4b2;font-size:12px;line-height:1.6}
-.red{color:#e5484d}.green{color:#30a46c}.gold{color:#f0b90b}.mut{color:#9aa4b2}
+.note{color:#666;font-size:12px;line-height:1.6}
+.red{color:#e5484d}.green{color:#30a46c}.gold{color:#f0b90b}.mut{color:#666}
 .row{display:flex;align-items:center;gap:10px}
-.rankrow{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid #232c3f}
+.rankrow{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid #eee}
 .rankrow:last-child{border-bottom:0}
 .medal{width:34px;text-align:center;font-size:18px;flex:0 0 34px}
 .ava{width:38px;height:38px;border-radius:50%;flex:0 0 38px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#111;font-size:15px}
@@ -43,7 +43,7 @@ h2{font-size:18px;margin:8px 2px}
 .right{margin-left:auto;text-align:right}
 .small{font-size:12px}
 .boardbtns{display:flex;gap:6px;margin:10px 0}
-.boardbtns button{background:#171d29;color:#c8d0dc;border:1px solid #2a3345;border-radius:8px;padding:7px 14px;font-size:13px;cursor:pointer}
+.boardbtns button{background:#f6f7f9;color:#111;border:1px solid #ddd;border-radius:8px;padding:7px 14px;font-size:13px;cursor:pointer}
 .boardbtns button.on{background:#f0b90b;color:#111;font-weight:700;border-color:#f0b90b}
 .white{background:#fff;color:#111;border-radius:12px;padding:12px;margin:10px 0}
 .white .mut{color:#666}
@@ -61,17 +61,17 @@ details{margin-top:10px}summary{cursor:pointer;font-size:13px;color:#555;padding
 .hist{font-size:12px;line-height:1.6;border-top:1px solid #eee;padding:8px 0;color:#222;word-break:break-word}
 .strip{display:flex;gap:8px;overflow-x:auto;padding:6px 2px;scrollbar-width:none}
 .strip::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;background:#171d29;border:1px solid #2a3345;border-radius:10px;padding:9px 11px;min-width:118px;cursor:pointer;text-align:left;color:#e8ecf3}
+.chip{flex:0 0 auto;background:#fff;border:1px solid #ddd;border-radius:10px;padding:9px 11px;min-width:118px;cursor:pointer;text-align:left;color:#111}
 .chip.on{border-color:#f0b90b}
 .chip .s{font-weight:800}
 .score{display:inline-block;border-radius:4px;padding:1px 6px;font-size:11px;font-weight:700;margin-top:5px}
-.sc-long{background:#5a1d22;color:#ff8a8f}.sc-short{background:#123d2a;color:#5fd598}.sc-wait{background:#3a3418;color:#e8cf6a}.sc-stale{background:#262c38;color:#8b95a7}
-canvas{width:100%;height:320px;display:block;background:#0e131f;border-radius:10px}
+.sc-long{background:#fde8e9;color:#c62f3b}.sc-short{background:#e3f4ea;color:#1e7d4f}.sc-wait{background:#fff3cd;color:#8a6d00}.sc-stale{background:#eef1f5;color:#888}
+canvas{width:100%;height:540px;display:block;background:#fff;border:1px solid #eee;border-radius:10px}
 .kbtns{display:flex;gap:6px;margin:10px 0}
-.kbtns button{background:#171d29;color:#c8d0dc;border:1px solid #2a3345;border-radius:8px;padding:6px 13px;cursor:pointer}
+.kbtns button{background:#f6f7f9;color:#111;border:1px solid #ddd;border-radius:8px;padding:6px 13px;cursor:pointer}
 .kbtns button.on{background:#f0b90b;color:#111;font-weight:700}
 .agentblock{margin:14px 0}
-.styleline{font-size:13px;color:#c8d0dc;margin-top:2px}
+.styleline{font-size:13px;color:#555;margin-top:2px}
 footer{color:#6b7484;font-size:12px;text-align:center;padding:20px;line-height:1.7}
 @media(max-width:560px){.grid{grid-template-columns:1fr 1fr}.big{font-size:17px}}
 </style>
@@ -87,7 +87,7 @@ footer{color:#6b7484;font-size:12px;text-align:center;padding:20px;line-height:1
 <footer>八个 AI 模拟比赛，公式规则模拟、未真接模型下单<br>模拟·不是真钱 · 不构成投资建议</footer>
 <script>
 const TABS=[['champion','👑 总冠军'],['kline','K线'],['newopen','🔔 新开仓提醒'],['perp','🔥 永续'],['alt','🚀 山寨'],['opt','🎯 期权']];
-const COLORS={GPT:'#10a37f',Claude:'#d97757',Gemini:'#4285f4',DeepSeek:'#4d6bfe',Kimi:'#8b5cf6','豆包':'#f59e0b','千问':'#615ced',Grok:'#e8ecf3'};
+const COLORS={GPT:'#10a37f',Claude:'#d97757',Gemini:'#4285f4',DeepSeek:'#4d6bfe',Kimi:'#8b5cf6','豆包':'#f59e0b','千问':'#615ced',Grok:'#111827'};
 const NAMES={BTC:'比特币',ETH:'以太坊',ZEC:'ZEC',MU:'美光',QQQ:'纳指ETF',SPX:'标普500',NVDA:'英伟达',GOOGL:'谷歌',META:'脸书',AAPL:'苹果',TSLA:'特斯拉',AMD:'AMD',SNDK:'闪迪',SPCX:'马斯克火箭',ANT:'Anthropic'};
 const INST={BTC:'BTC-USDT-SWAP',ETH:'ETH-USDT-SWAP',ZEC:'ZEC-USDT-SWAP',MU:'MU-USDT-SWAP',QQQ:'QQQ-USDT-SWAP',SPX:'US500-USDT-SWAP',NVDA:'NVDA-USDT-SWAP',GOOGL:'GOOGL-USDT-SWAP',META:'META-USDT-SWAP',AAPL:'AAPL-USDT-SWAP',TSLA:'TSLA-USDT-SWAP',AMD:'AMD-USDT-SWAP',SNDK:'SNDK-USDT-SWAP',SPCX:'SPCX-USDT-SWAP',ANT:'ANT-USDT-SWAP'};
 let SNAP=null,curTab='kline',curSym='BTC',curBar='15m',boards={perp:'total',alt:'total',opt:'total'},champSort='roi',live={};
@@ -163,7 +163,7 @@ function renderChampion(){
  const altm={},optm={};SNAP.altBoard.agents.forEach(a=>altm[a.agent]=a);SNAP.options.ranking.forEach(a=>optm[a.agent]=a);
  let rows=SNAP.players.map(a=>{const cap=a.capitalBase+2000,eq=a.equity+altm[a.agent].equity+optm[a.agent].equity;return{name:a.agent,cap,eq,pnl:eq-cap,roi:(eq-cap)/cap*100}});
  rows.sort((x,y)=>champSort==='roi'?y.roi-x.roi:y.pnl-x.pnl);
- return '<h2>👑 总冠军 · 三池综合榜</h2><div class="note">永续+山寨+期权三池合计。本金：永续 $10,000+山寨 $1,000+期权 $1,000=$12,000（Grok 永续追加后三池 $22,000）。</div>'
+ return '<h2>👑 总冠军 · 三池综合榜</h2><div class="note">永续+山寨+期权三池合计。本金：永续 $10,000+山寨 $1,000+期权 $1,000=$12,000。</div>'
  +'<div class="boardbtns"><button data-champ="roi" class="'+(champSort==='roi'?'on':'')+'">按回报率排</button><button data-champ="pnl" class="'+(champSort==='pnl'?'on':'')+'">按总盈亏排</button></div>'
  +'<div class="card">'+rows.map((r,i)=>'<div class="rankrow"><div class="medal">'+medal(i)+'</div>'+ava(r.name)+'<div><div class="nm">'+esc(r.name)+'</div><div class="small mut">三池本金 '+money(r.cap)+'</div></div><div class="right"><div class="big">'+money(r.eq)+'</div><div class="'+cls(r.pnl)+'">'+money(r.pnl)+'（'+pct(r.roi)+'）</div></div></div>').join('')+'</div>';
 }
@@ -181,7 +181,7 @@ function renderNewOpen(){
 }
 function renderPerp(){
  const list=sortAgents(SNAP.players,'perp',a=>a.pnl);
- return '<h2>🔥 永续排名</h2><div class="note">每人 $10,000 独立池（Grok 已追加 $10,000，本金合计 $20,000）。'+esc(SNAP.seasonLabel||'')+'；今日/本周基准 '+bj(SNAP.players[0].todayBaseAt)+'。</div>'
+ return '<h2>🔥 永续排名</h2><div class="note">每人 $10,000 独立池。'+esc(SNAP.seasonLabel||'')+'；今日/本周基准 '+bj(SNAP.players[0].todayBaseAt)+'。</div>'
  +boardBtns('perp')
  +list.map((a,i)=>'<div class="agentblock"><div class="card">'+agentHead(a,i,'perp',x=>x.pnl,'<div class="small mut">胜率 '+fmt(a.winRate,0)+'% · '+a.trades+'笔'+(a.topUpTotal?' · 已追加本金 '+money(a.topUpTotal):'')+'</div>')+'</div>'
  +(a.positions.length?a.positions.map(posCard).join(''):'<div class="white mut">现在空仓，等机会</div>')
@@ -229,7 +229,7 @@ function renderKline(){
  +'<div class="small mut" id="kInfo">'+esc(c.note||'')+'</div></div>'
  +'<div class="right"><div class="big" id="kLast">'+price(lv?lv.last:c.last)+'</div><div id="kChg" class="'+cls(lv?lv.chg:c.chg24)+'">'+pct(lv?lv.chg:c.chg24)+'（24h）</div></div></div>'
  +'<div class="kbtns">'+[['1m','1分'],['15m','15分'],['4H','4时'],['1D','1日']].map(([b,t])=>'<button data-bar="'+b+'" class="'+(curBar===b?'on':'')+'">'+t+'</button>').join('')+'<span class="small mut" id="kState" style="align-self:center"></span></div>'
- +'<canvas id="kCanvas" width="800" height="320"></canvas>'
+ +'<canvas id="kCanvas" width="800" height="540"></canvas>'
  +'<div class="small mut" style="margin-top:6px">支撑 '+price(c.support)+' · 压力 '+price(c.resistance)+' · 最高 '+c.leverage+'倍</div></div>';
 }
 const RENDER={champion:renderChampion,kline:renderKline,newopen:renderNewOpen,perp:renderPerp,alt:renderAlt,opt:renderOpt};
@@ -258,24 +258,64 @@ async function loadCandles(){
  const st=$('#kState');if(st)st.textContent='加载K线…';
  try{
   const r=await fetchOkx('/api/v5/market/candles?instId='+INST[curSym]+'&bar='+curBar+'&limit=160');
-  const j=await r.json();const cs=(j.data||[]).map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4]})).reverse();
+  const j=await r.json();const cs=(j.data||[]).map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]||0})).filter(c=>c.l>0&&c.h>0).reverse();
   if(!cs.length)throw 0;drawK(cs);if(st)st.textContent='欧易实时K线';
  }catch(e){if(st)st.textContent='K线加载失败，稍后刷新';}
 }
+function emaArr(vals,n){const k=2/(n+1);let e=vals[0];return vals.map(v=>e=v*k+e*(1-k))}
 function drawK(cs){
  const cv=$('#kCanvas');if(!cv)return;const ctx=cv.getContext('2d');
- const W=cv.width=cv.clientWidth*2,H=cv.height=640;ctx.scale(1,1);
- const pad=70,hi=Math.max(...cs.map(c=>c.h)),lo=Math.min(...cs.map(c=>c.l)),rg=hi-lo||1;
- const X=i=>pad+(W-pad-16)*i/(cs.length-1),Y=v=>24+(H-70)*(1-(v-lo)/rg);
- ctx.strokeStyle='#232c3f';ctx.fillStyle='#8b95a7';ctx.font='20px sans-serif';
- for(let i=0;i<=4;i++){const v=lo+rg*i/4,y=Y(v);ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-16,y);ctx.stroke();ctx.fillText(price(v),4,y+6)}
- const bw=Math.max(3,(W-pad-16)/cs.length*0.62);
- cs.forEach((c,i)=>{const up=c.c>=c.o;ctx.strokeStyle=ctx.fillStyle=up?'#e5484d':'#30a46c';
+ const W=cv.width=cv.clientWidth*2,H=cv.height=1080,pad=110,right=24;
+ const mainH=600,macdY=640,macdH=180,skdjY=850,skdjH=180;
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+ const coin=SNAP.coins.find(x=>x.symbol===curSym)||{};
+ let hi=Math.max(...cs.map(c=>c.h)),lo=Math.min(...cs.map(c=>c.l));
+ if(coin.resistance&&coin.resistance<hi*1.15)hi=Math.max(hi,coin.resistance);
+ if(coin.support&&coin.support>lo*0.85)lo=Math.min(lo,coin.support);
+ const rg=hi-lo||1,X=i=>pad+(W-pad-right)*i/(cs.length-1),Y=v=>36+(mainH-60)*(1-(v-lo)/rg);
+ ctx.font='21px sans-serif';
+ for(let i=0;i<=4;i++){const v=lo+rg*i/4,y=Y(v);ctx.strokeStyle='#eef0f3';ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-right,y);ctx.stroke();ctx.fillStyle='#666';ctx.fillText(price(v),6,y+7)}
+ const bw=Math.max(3,(W-pad-right)/cs.length*0.62);
+ cs.forEach((c,i)=>{const up=c.c>=c.o;ctx.strokeStyle=ctx.fillStyle=up?'#e5484d':'#159947';
   ctx.beginPath();ctx.moveTo(X(i),Y(c.h));ctx.lineTo(X(i),Y(c.l));ctx.stroke();
   const y1=Y(Math.max(c.o,c.c)),y2=Y(Math.min(c.o,c.c));ctx.fillRect(X(i)-bw/2,y1,bw,Math.max(2,y2-y1))});
- [9,21].forEach((n,idx)=>{ctx.strokeStyle=idx?'#f0b90b':'#4d9fff';ctx.lineWidth=2;ctx.beginPath();
-  cs.forEach((c,i)=>{if(i<n-1)return;const ma=cs.slice(i-n+1,i+1).reduce((s,x)=>s+x.c,0)/n;i===n-1?ctx.moveTo(X(i),Y(ma)):ctx.lineTo(X(i),Y(ma))});ctx.stroke();ctx.lineWidth=1});
- ctx.fillStyle='#8b95a7';ctx.fillText('EMA9',pad+6,30);ctx.fillStyle='#f0b90b';ctx.fillText('EMA21',pad+80,30);
+ const closes=cs.map(c=>c.c),e9=emaArr(closes,9),e21=emaArr(closes,21);
+ const line=(arr,color,y0=0,hh=mainH,top=36)=>{ctx.strokeStyle=color;ctx.lineWidth=2.4;ctx.beginPath();arr.forEach((v,i)=>{if(v==null)return;const y=top+(hh-60)*(1-(v-lo)/rg);i===0?ctx.moveTo(X(i),y):ctx.lineTo(X(i),y)});ctx.stroke();ctx.lineWidth=1};
+ line(e9,'#2563eb');line(e21,'#f59e0b');
+ // VWAP
+ let pv=0,vv=0;const vwap=cs.map(c=>{const tp=(c.h+c.l+c.c)/3;pv+=tp*(c.v||1);vv+=(c.v||1);return pv/vv});line(vwap,'#9333ea');
+ // SAR parabolic
+ let sar=cs[0].l,ep=cs[0].h,af=0.02,up=true;ctx.strokeStyle='#111';cs.forEach((c,i)=>{
+   if(i>0){sar=sar+af*(ep-sar);if(up){if(c.l<sar){up=false;sar=ep;ep=c.l;af=0.02}else if(c.h>ep){ep=c.h;af=Math.min(0.2,af+0.02)}}
+   else{if(c.h>sar){up=true;sar=ep;ep=c.h;af=0.02}else if(c.l<ep){ep=c.l;af=Math.min(0.2,af+0.02)}}}
+   ctx.beginPath();ctx.arc(X(i),Y(sar),4.5,0,7);ctx.stroke()});
+ // support / resistance
+ const dash=(v,color,label)=>{if(!v||v<lo||v>hi)return;ctx.strokeStyle=color;ctx.setLineDash([10,8]);ctx.beginPath();ctx.moveTo(pad,Y(v));ctx.lineTo(W-right,Y(v));ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=color;ctx.fillText(label+' '+price(v),W-300,Y(v)-8)};
+ dash(coin.resistance,'#e5484d','压力');dash(coin.support,'#159947','支撑');
+ // buy/sell EMA cross + TD sequential
+ let tdUp=0,tdDn=0;ctx.font='bold 22px sans-serif';
+ cs.forEach((c,i)=>{
+  if(i>4){tdUp=c.c>cs[i-4].c?tdUp+1:0;tdDn=c.c<cs[i-4].c?tdDn+1:0;
+   const n=Math.max(tdUp,tdDn);if(n>=1&&n<=9&&i%2===0){ctx.fillStyle=tdUp?'#e5484d':'#159947';ctx.fillText(n,X(i)-6,tdUp?Y(c.h)-12:Y(c.l)+28)}}
+  if(i>0&&e9[i-1]<=e21[i-1]&&e9[i]>e21[i]){ctx.fillStyle='#e5484d';ctx.fillText('买',X(i)-11,Y(c.l)+52)}
+  if(i>0&&e9[i-1]>=e21[i-1]&&e9[i]<e21[i]){ctx.fillStyle='#159947';ctx.fillText('卖',X(i)-11,Y(c.h)-34)}
+ });
+ ctx.font='21px sans-serif';ctx.fillStyle='#2563eb';ctx.fillText('EMA9',pad+6,28);ctx.fillStyle='#f59e0b';ctx.fillText('EMA21',pad+95,28);
+ ctx.fillStyle='#9333ea';ctx.fillText('VWAP',pad+200,28);ctx.fillStyle='#111';ctx.fillText('○SAR  红买绿卖  数字=TD九转',pad+290,28);
+ // MACD
+ const e12=emaArr(closes,12),e26=emaArr(closes,26),dif=closes.map((_,i)=>e12[i]-e26[i]),dea=emaArr(dif,9),hist=dif.map((v,i)=>(v-dea[i])*2);
+ const mh=Math.max(...hist.map(Math.abs),...dif.map(Math.abs),1e-9),MY=v=>macdY+macdH/2-(v/mh)*(macdH/2-14);
+ ctx.fillStyle='#111';ctx.fillText('MACD',pad+6,macdY+24);ctx.strokeStyle='#ddd';ctx.beginPath();ctx.moveTo(pad,MY(0));ctx.lineTo(W-right,MY(0));ctx.stroke();
+ hist.forEach((v,i)=>{ctx.fillStyle=v>=0?'#e5484d':'#159947';ctx.fillRect(X(i)-bw/2,Math.min(MY(0),MY(v)),bw,Math.max(2,Math.abs(MY(v)-MY(0))))});
+ const sub=(arr,color,top,hh,mn,mx)=>{ctx.strokeStyle=color;ctx.lineWidth=2.2;ctx.beginPath();arr.forEach((v,i)=>{const y=top+hh-((v-mn)/(mx-mn||1))*hh;i===0?ctx.moveTo(X(i),y):ctx.lineTo(X(i),y)});ctx.stroke();ctx.lineWidth=1};
+ sub(dif,'#2563eb',macdY+10,macdH-20,-mh,mh);sub(dea,'#f59e0b',macdY+10,macdH-20,-mh,mh);
+ // SKDJ (slow KDJ)
+ let K=50,D=50;const ks=[],ds=[],js=[];
+ cs.forEach((c,i)=>{const s=cs.slice(Math.max(0,i-8),i+1),hh=Math.max(...s.map(x=>x.h)),ll=Math.min(...s.map(x=>x.l));
+  const rsv=hh===ll?50:(c.c-ll)/(hh-ll)*100;K=K*2/3+rsv/3;D=D*2/3+K/3;ks.push(K);ds.push(D);js.push(3*K-2*D)});
+ ctx.fillStyle='#111';ctx.fillText('SKDJ',pad+6,skdjY+24);
+ [20,80].forEach(v=>{const y=skdjY+skdjH-(v/100)*skdjH;ctx.strokeStyle='#e5e7eb';ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-right,y);ctx.stroke();ctx.setLineDash([])});
+ sub(ks,'#2563eb',skdjY,skdjH,0,100);sub(ds,'#f59e0b',skdjY,skdjH,0,100);sub(js,'#9333ea',skdjY,skdjH,0,100);
 }
 async function boot(){
  try{
