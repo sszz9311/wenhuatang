@@ -1,5 +1,5 @@
-const CACHE = 'wenhuatang-contest-v20261231-1934';
-const CORE = ['./', 'index.html', 'manifest.json', 'icon.svg'];
+const CACHE = 'wenhuatang-contest-v20270101-0810';
+const CORE = ['./', 'index.html', 'manifest.json', 'icon-v2.svg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
