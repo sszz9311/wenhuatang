@@ -3739,7 +3739,7 @@ bindSheetBody=function(kind){_bindSheetBodyOrig(kind);if(kind!=='settings')retur
    我的赛季小胶囊+分组+个人期权+跑轮规则/设置补注册资料备份提醒注销/签到回页眉 */
 (function(){
 /* --- 页签照空间：顶部横排胶囊、全称 --- */
-TABS.splice(0,TABS.length,['champion','👑 总冠军'],['kline','K线'],['newopen','🔔 新开仓提醒'],['perp','🔥 永续'],['alt','🗡️ 山寨'],['opt','🎯 期权']);
+TABS.splice(0,TABS.length,['champion','👑 总冠军'],['kline','K线'],['newopen','🔔 新开仓提醒'],['perp','🔥 永续'],['alt','🚀 山寨'],['opt','🎯 期权']);
 I18N['新开仓提醒']='New Opens';I18N['赛季币']='Season Coins';I18N['邀请好友赚佣金']='Invite & Earn';
 /* --- 本机资料/账号（原型，正式版邮箱验证码+商店账号） --- */
 function profile(){return LS.get('aiduel_profile',{})||{}}
@@ -3760,7 +3760,7 @@ function headerHtml(){
  +'<button class="langpill" id="hdLang">'+(LANG==='en'?'EN':'中文')+'</button></div>'
  +'<div class="coinbar"><span class="coin">1</span><div style="flex:1;min-width:0"><b>赛季币 '+(s.points||0)+'</b> <span class="small">'+(done?'今天已签到':'今天还没签到')+'</span><div class="small">签到 + 任务得赛季币</div></div>'
  +(claimable?'<span class="claim">'+claimable+' 份可领</span>':'')
- +'<button class="signin" id="hdSignin" '+(done?'disabled':'')+'>'+(done?'已签到':'签到')+'</button></div>'
+ +'<button class="signin" id="hdSignin" '+(done?'disabled':'')+'>'+(done?'已签到':'签到·任务')+'</button></div>'
  +'<div class="invbar"><span style="font-size:22px">🎁</span><div style="flex:1;min-width:0"><b>邀请好友赚佣金</b><div class="small">好友付费开通VIP，你得佣金积分</div></div>'
  +'<button id="hdInvite">去邀请</button></div>'
  +'<div class="hdintro"><div class="t">八大模型模拟交易赛</div>'
@@ -3775,7 +3775,7 @@ function buildHeader(){
  const st=$('#hdSettings');if(st)st.onclick=()=>openSheet('settings');
  const inv=$('#hdInvite');if(inv)inv.onclick=()=>openSheet('invite');
  const lg=$('#hdLang');if(lg)lg.onclick=()=>{LANG=LANG==='en'?'zh':'en';LS.set('aiduel_lang',LANG);document.documentElement.lang=LANG==='en'?'en':'zh-CN';HTMLCACHEClear();buildHeader();if(SNAP){const el=$('#snapInfo');if(el)el.innerHTML=snapInfoHtml()}render()};
- const si=$('#hdSignin');if(si)si.onclick=()=>{doCheckin();buildHeader();if(SNAP){const el=$('#snapInfo');if(el)el.innerHTML=snapInfoHtml()}};
+ const si=$('#hdSignin');if(si)si.onclick=()=>openSheet('checkin');
 }
 /* 数据时间行照空间：推进中 · 数据时间（滞后如实标） */
 snapInfoHtml=function(){
@@ -4147,9 +4147,12 @@ settingsHtml=function(){
  h=h.replace(/<div class="card"><b>📅 每日签到<\/b>[\s\S]*?<\/div><\/div>/,'');
  return accountHtml3()+h;
 };
+const _renderSheetBody3=renderSheetBody;
+renderSheetBody=function(kind){if(kind==='checkin')return '<h2>🪙 每日签到 · 每日任务</h2>'+checkinHtml();return _renderSheetBody3(kind)};
 const _bindSheetBody3=bindSheetBody;
 bindSheetBody=function(kind){
  _bindSheetBody3(kind);
+ if(kind==='checkin'){const cb=$('#checkinBtn');if(cb)cb.onclick=()=>{doCheckin();buildHeader();if(SNAP){const el=$('#snapInfo');if(el)el.innerHTML=snapInfoHtml()}refreshSheet()};return}
  if(kind!=='settings')return;
  const msg=(id,t)=>{const e=$(id);if(e)e.textContent=t};
  const gv=$('#goVip');if(gv)gv.onclick=()=>openSheet('vip');
@@ -4243,7 +4246,7 @@ boot();
 setInterval(()=>{const el=$('#clock');if(el)el.textContent=new Date().toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})},1000);
 const _rb=$('#refreshBtn');if(_rb)_rb.onclick=()=>{loadLive();if(curTab==='kline')loadCandles()};
 const _fb=$('#fsBtn');if(_fb)_fb.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102h',{updateViaCache:'none'}).catch(()=>{}))}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102i',{updateViaCache:'none'}).catch(()=>{}))}
 </script>
 </body>
 </html>
