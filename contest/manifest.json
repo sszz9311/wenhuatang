@@ -7,8 +7,8 @@
   "scope": "/contest/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#03061a",
-  "theme_color": "#03061a",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
     {
       "src": "icon-ai-192.png?v=6",

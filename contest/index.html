@@ -6,7 +6,7 @@
 <title>AI巅峰对决：八大模型模拟交易赛</title>
 <meta name="description" content="八个AI模拟交易比赛：永续、山寨币永续、简易期权三池排名。模拟·不是真钱。">
 <link rel="manifest" href="manifest.json?v=8">
-<meta name="theme-color" content="#03061a">
+<meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -171,6 +171,76 @@ nav button:nth-child(n+7){grid-column:span 2}
 .histreason summary{font-size:13px;color:#8a6d00;font-weight:700;padding:4px 0}
 .histreason div{font-size:13px;line-height:1.65;color:#333;background:#fafafa;border-left:3px solid #f0b90b;padding:8px 10px;border-radius:0 8px 8px 0;word-break:break-word}
 .histstats{font-size:13px;color:#555;margin:6px 0 2px}
+
+/* ===== 2027-01-02 对齐空间版：白底黑字金主题 + 底部6页签 ===== */
+body{background:#fff!important;color:#111!important;background-image:none!important}
+header{padding:12px 12px 4px;max-width:860px;margin:0 auto}
+h1{color:#111!important}
+.sub{color:#666!important}
+.sim{background:#fff3cd!important;color:#8a6d00!important}
+.clock{color:#666!important}
+#refreshBtn{background:#fff!important;border:1px solid #ddd!important;color:#111!important}
+#fsBtn{background:#f0b90b!important;color:#111!important}
+.topactions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.topactions button{flex:1 1 auto;min-height:38px;border-radius:999px;border:1px solid #e8d48a;background:#fffdf4;color:#111;font-size:13px;font-weight:700;cursor:pointer;padding:6px 8px}
+.topactions button.vipbtn2{background:linear-gradient(180deg,#ffd970,#f0b90b);border-color:#f0b90b}
+.disclaimer{background:#fff3cd!important;color:#7a5c00!important;border:1px solid #f0d98c}
+main{padding-bottom:96px!important}
+nav#tabs{position:fixed!important;left:0;right:0;bottom:0;top:auto!important;z-index:50;display:grid!important;grid-template-columns:repeat(6,1fr)!important;gap:2px;margin:0!important;padding:6px 6px calc(6px + env(safe-area-inset-bottom))!important;background:rgba(255,255,255,.97)!important;border:0!important;border-top:1px solid #eee!important;border-radius:0!important;box-shadow:0 -4px 18px rgba(0,0,0,.06)}
+nav#tabs button{background:transparent!important;color:#555!important;border:0!important;border-radius:10px!important;padding:8px 1px!important;font-size:12px!important;font-weight:700;white-space:nowrap}
+nav#tabs button.on{background:linear-gradient(180deg,#ffd970,#f0b90b)!important;color:#111!important}
+h2{color:#111!important}
+.note{color:#8a6d00!important}
+.card{background:#fff!important;border:1px solid #e8eaed!important;color:#111!important;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.agentblock>.card{border-color:#f0d98c!important}
+.rankrow{border-bottom:1px solid #f0f0f0!important}
+.nm{color:#111!important}
+.styleline{color:#555!important}
+.mut{color:#777!important}
+.big{color:#111!important}
+.red{color:#d81f3e!important}.green{color:#0a8a4d!important}
+.boardbtns button{background:#fff!important;color:#111!important;border:1px solid #e8d48a!important}
+.boardbtns button.on{background:linear-gradient(180deg,#ffd970,#f0b90b)!important;color:#111!important;border-color:#f0b90b!important}
+.chip{background:#f7f8fa!important;border:1px solid #e5e7eb!important;color:#111!important}
+.chip .mut{color:#777!important}
+.btn{background:#fff!important;color:#111!important;border:1px solid #e8d48a!important}
+.btn.gold{background:linear-gradient(180deg,#ffd970,#f0b90b)!important;color:#111!important;border-color:#f0b90b!important}
+.btn.danger{border-color:#f3b8c2!important;color:#c62f3b!important}
+.inp{background:#fff!important;color:#111!important;border:1px solid #ddd!important}
+.card label{color:#555!important}
+.statgrid label{color:#888!important}
+.statgrid b{color:#111!important}
+.bigcode{color:#b8860b!important}
+.tiergrid div{background:#fffdf4!important;border:1px solid #f0d98c!important}
+.tiergrid b{color:#b8860b!important}
+.tiergrid span{color:#666!important}
+.vipcard.hot{border-color:#f0b90b!important}
+.vipprice{color:#b8860b!important}
+.vipprice span{color:#888!important}
+footer{color:#888!important;padding-bottom:110px!important}
+.ava{border:0!important}
+.seg{display:flex;gap:6px;margin:10px 0}
+.seg button{flex:1;min-height:40px;border-radius:10px;border:1px solid #e8d48a;background:#fff;color:#111;font-weight:700;font-size:14px;cursor:pointer}
+.seg button.on{background:linear-gradient(180deg,#ffd970,#f0b90b)}
+.sheetmask{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:80;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;color:#111;width:100%;max-width:860px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 14px calc(20px + env(safe-area-inset-bottom))}
+.sheethead{display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:-14px;background:#fff;padding:10px 0;border-bottom:1px solid #eee;z-index:2}
+.sheethead b{font-size:17px}
+.sheethead button{border:1px solid #ddd;background:#fff;border-radius:999px;width:36px;height:36px;font-size:16px;cursor:pointer}
+.chainwrap{overflow-x:auto;max-width:100%}
+table.chain{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}
+table.chain th,table.chain td{border-bottom:1px solid #f0f0f0;padding:7px 6px;text-align:right}
+table.chain th{color:#888;font-weight:600}
+table.chain td:first-child,table.chain th:first-child{text-align:left}
+table.chain tr.sel td{background:#fff3cd}
+table.chain button{border:1px solid #e8d48a;background:#fffdf4;border-radius:8px;padding:5px 9px;font-weight:700;cursor:pointer}
+.guidebox{text-align:center;padding:10px 4px}
+.guidebox .gicon{font-size:44px}
+.taskrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f0f0f0}
+.taskrow:last-child{border-bottom:0}
+.agree{line-height:1.85;font-size:14px;color:#222}
+.agree h3{margin:14px 0 6px;font-size:15px}
+@media(max-width:560px){nav#tabs button{font-size:11px;padding:8px 0!important}.topactions button{font-size:12px}}
 </style>
 </head>
 <body>
@@ -2926,6 +2996,202 @@ async function boot(){
  render();loadLive();setInterval(loadLive,30000);
  setInterval(async()=>{try{const r=await fetch('snapshot.json?t='+Date.now());if(!r.ok)return;const j=await r.json();if(j.syncedAt&&j.syncedAt!==SNAP.syncedAt){SNAP=JSON.parse(JSON.stringify(j).replaceAll('欧易','').replace(/OKX/gi,''));$('#snapInfo').innerHTML='八个AI模拟比赛 · 持仓快照 '+bj(SNAP.syncedAt)+'（北京时间）<br>K线与价格取公开市场数据 · 排名与持仓以快照时间为准';render();}}catch(e){}},60000);
 }
+
+/* ===== 2027-01-02 对齐空间版 batch1: 框架/主题/中英/本地时区/头像/持仓折叠/K线自算分/SPX ===== */
+let LANG=LS.get('aiduel_lang','zh'); if(LANG!=='en')LANG='zh';
+let champView='official'; // official | mine （我的赛季在总冠军内切换，照空间版）
+const TZNAME=(Intl.DateTimeFormat().resolvedOptions().timeZone||'本地时区');
+const I18N={'总冠军':'Champion','K线':'Chart','新开仓':'New Opens','永续':'Perp','山寨':'Altcoins','期权':'Options','我的赛季':'My Season','官方赛季':'Official','邀请':'Invite','设置':'Settings','刷新行情':'Refresh','直播大屏':'Fullscreen','八大模型模拟交易赛':'8 AI Models Simulated Trading Contest','模拟盘·虚拟资金':'Simulated · Virtual Funds','纯模拟 · 虚拟资金 · 不能下单 · 不构成投资建议':'Simulation only · Virtual funds · No real orders · Not investment advice','总榜':'All-time','今日榜':'Today','本周赛季榜':'This Week','按回报率排':'By ROI','按总盈亏排':'By P&L','现在空仓，等机会':'Flat, waiting for a setup','现在没有期权持仓':'No option positions','展开看最近 20 单':'Show latest 20','收起':'Collapse','开仓原因':'Open reason','卖出计划':'Sell plan','平仓说明':'Close note','做多':'Long','做空':'Short','看涨':'Call','看跌':'Put','全仓':'Cross','逐仓':'Isolated','胜率':'Win rate','今日打法':'Today','现在拿着':'Holding','现在空仓':'Flat','今天新开':'Opened today','单':'trades','笔':'trades'};
+function T(s){return LANG==='en'?(I18N[s]||s):s}
+function translateHtml(html){
+ if(LANG!=='en')return html;
+ const keys=Object.keys(I18N).sort((a,b)=>b.length-a.length);
+ for(const k of keys)html=html.split(k).join(I18N[k]);
+ return html;
+}
+/* 本地时区（照空间版：全站用户手机本地时区；期权结算仍标注北京时间16:00并换算本地） */
+bj=function(iso){if(!iso)return'—';const d=new Date(iso);if(isNaN(d))return'—';return d.toLocaleString(LANG==='en'?'en-US':'zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})};
+function bjFull(iso){const d=new Date(iso);return isNaN(d)?'—':d.toLocaleString(LANG==='en'?'en-US':'zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})+' ('+TZNAME+')'}
+/* 头像去彩色边框（空间版同一套头像文件） */
+ava=function(name,size){size=size||44;const m=AVA_META[name]||[name,''];return '<img class="ava" src="'+(AVATARS[name]||'')+'" alt="'+esc(m[0])+'" draggable="false" style="width:'+size+'px;height:'+size+'px">'};
+/* 底部6页签 */
+TABS.splice(0,TABS.length,['champion','👑总冠军'],['kline','📈K线'],['newopen','🔔新开仓'],['perp','🏆永续'],['alt','🚀山寨'],['opt','🎟️期权']);
+/* SPX 无永续口径对齐空间：不取 US500 永续价 */
+delete INST.SPX;
+/* 持仓卡：字段照空间排版、原因折叠、现价有实时价时按实时价重算盈亏 */
+posCard=function(p){
+ const dir=p.side==='LONG';
+ const lv=(typeof live!=='undefined'&&live[p.symbol]&&live[p.symbol].last)?live[p.symbol].last:null;
+ const px=lv||p.price;
+ let pnl=p.pnl;
+ if(lv&&p.avgPrice&&p.margin&&p.leverage)pnl=p.margin*p.leverage*(lv/p.avgPrice-1)*(dir?1:-1);
+ const reason=p.openReason||p.reason||'';
+ return '<div class="white"><div class="poshead"><span class="sym">'+esc(p.symbol)+' '+esc(NAMES[p.symbol]||'')+'</span>'
+ +'<span class="badge '+(dir?'b-long':'b-short')+'">'+(dir?'做多':'做空')+'·'+p.leverage+'倍</span>'
+ +'<span class="badge b-pool">'+(p.marginMode==='CROSS'?'全仓':'逐仓')+'</span>'
+ +(p.crowdSameSide>=4?'<span class="badge" style="background:#f59e0b">⚠️拥挤·'+p.crowdSameSide+'人同向</span>':'')
+ +'</div><div class="pospnl '+cls(pnl)+'">'+money(pnl)+' <span style="font-size:14px">('+pct(p.margin?pnl/p.margin*100:0)+')</span></div>'
+ +'<div class="grid">'
+ +'<div><label>开仓价</label><b>'+price(p.avgPrice)+'</b></div>'
+ +'<div><label>'+(lv?'现价（实时）':'现价（快照）')+'</label><b>'+price(px)+'</b></div>'
+ +'<div><label>保证金</label><b>'+money(p.margin)+'</b></div>'
+ +'<div><label>强平价</label><b>'+price(p.liqPrice)+'</b></div>'
+ +'<div><label>名义仓位</label><b>'+money((p.margin||0)*(p.leverage||0))+'</b></div>'
+ +'<div><label>已持有</label><b>'+held(p.openedAt)+'</b></div>'
+ +'</div><div class="tpsl"><div class="tpbox">🛑 止盈价'+(p.tpMarginPct?'·保证金'+pct(p.tpMarginPct):'')+'<br><b class="red">'+(p.tpPrice?price(p.tpPrice):'未设')+'</b></div>'
+ +'<div class="slbox">🛑 止损价'+(p.slMarginPct?'·保证金'+pct(p.slMarginPct):'')+'<br><b class="green">'+(p.slPrice?price(p.slPrice):'未设')+'</b></div></div>'
+ +'<div class="small mut" style="margin-top:8px">开仓时间 '+bj(p.openedAt)+'（'+TZNAME+'）· '+held(p.openedAt)+'</div>'
+ +(reason?'<details class="histreason"><summary>▶ 开仓原因</summary><div>'+esc(reason)+'</div></details>':'')
+ +'</div>';
+};
+/* 期权持仓卡原因/卖出计划折叠 */
+const _optCardOrig=optCard;
+optCard=function(p,agent){
+ let h=_optCardOrig(p,agent);
+ h=h.replace(/<div class="reason">📌 开仓原因：([\s\S]*?)<\/div>/,'<details class="histreason"><summary>▶ 开仓原因</summary><div>$1</div></details>');
+ h=h.replace(/<div class="reason">🎯 卖出计划：([\s\S]*?)<\/div>/,'<details class="histreason"><summary>▶ 卖出计划</summary><div>$1</div></details>');
+ h=h.replace('到期结算</label><b>'+bj(p.expiryAt)+'（北京时间16:00）','到期结算</label><b>'+bj(p.expiryAt)+'（'+TZNAME+'，北京时间16:00结算）');
+ h=h.replace('开仓时间 '+bj(p.openedAt)+'（北京时间）','开仓时间 '+bj(p.openedAt)+'（'+TZNAME+'）');
+ return h;
+};
+/* K线打分：网页按公式自己算（EMA趋势+RSI+24h动量），与实时价一致 */
+const SCORE={}; // sym -> {score,gate,rsi,at}
+function computeScore(cs,chg24){
+ if(!cs||cs.length<30)return null;
+ const closes=cs.map(c=>c.c),e9=emaArr(closes,9),e21=emaArr(closes,21);
+ const last=closes[closes.length-1];
+ let gains=0,losses=0;const n=14;
+ for(let i=closes.length-n;i<closes.length;i++){const d=closes[i]-closes[i-1];if(d>0)gains+=d;else losses-=d}
+ const rsi=losses===0?100:100-100/(1+(gains/n)/((losses/n)||1e-9));
+ const trend=((e9[e9.length-1]-e21[e21.length-1])/last)*100;      // EMA9-21 偏离%
+ const pos=((last-e21[e21.length-1])/last)*100;                    // 价格相对EMA21%
+ const mom=Math.max(-10,Math.min(10,chg24||0));
+ let score=50+trend*14+pos*9+mom*1.6+(rsi-50)*0.28;
+ score=Math.max(2,Math.min(98,Math.round(score)));
+ return {score:score,gate:score>=60?'LONG':score<=40?'SHORT':'WAIT',rsi:Math.round(rsi),at:Date.now()};
+}
+scoreBadge=function(c){
+ if(c.symbol==='SPX')return '<span class="score sc-stale">无永续合约</span>';
+ const s=SCORE[c.symbol];
+ if(s)return s.gate==='LONG'?'<span class="score sc-long">可开多 '+s.score+'分</span>':s.gate==='SHORT'?'<span class="score sc-short">可开空 '+s.score+'分</span>':'<span class="score sc-wait">观望·多'+s.score+'分</span>';
+ if(c.stale)return '<span class="score sc-stale">旧行情无信号</span>';
+ if(c.gate==='LONG')return '<span class="score sc-long">可开多 '+c.longScore+'分</span>';
+ if(c.gate==='SHORT')return '<span class="score sc-short">可开空 '+c.shortScore+'分</span>';
+ return '<span class="score sc-wait">观望·多'+c.longScore+'分</span>';
+};
+let scoreLoading=false;
+async function loadScores(){
+ if(scoreLoading||!SNAP)return;scoreLoading=true;
+ try{
+  for(const c of SNAP.coins){
+   if(c.symbol==='SPX'||!INST[c.symbol])continue;
+   if(SCORE[c.symbol]&&Date.now()-SCORE[c.symbol].at<60000)continue;
+   try{
+    const r=await fetchMkt('/api/v5/market/candles?instId='+INST[c.symbol]+'&bar=15m&limit=80');
+    const j=await r.json();const cs=(j.data||[]).map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]||0})).filter(x=>x.l>0&&x.h>0).reverse();
+    const chg=(live[c.symbol]&&live[c.symbol].chg!=null)?live[c.symbol].chg:c.chg24;
+    const s=computeScore(cs,chg);if(s)SCORE[c.symbol]=s;
+   }catch(e){}
+  }
+  if(curTab==='kline')render();
+ }finally{scoreLoading=false}
+}
+/* K线页：SPX 无永续说明 + 自算分展示 */
+const _renderKlineOrig=renderKline;
+renderKline=function(){
+ const c=SNAP.coins.find(x=>x.symbol===curSym)||SNAP.coins[0];
+ if(curSym==='SPX'){
+  return '<div class="kcard"><h2>SPX 标普500 <span class="badge" style="background:#eef1f5;color:#555">无永续合约</span></h2>'
+  +'<div class="strip" id="coinStrip">'+SNAP.coins.map(x=>{const l=live[x.symbol];const last=l?l.last:x.last,chg=l?l.chg:x.chg24;
+    return '<button class="chip '+(x.symbol===curSym?'on':'')+'" data-sym="'+x.symbol+'"><div class="s">'+x.symbol+' '+esc(x.name)+'</div><div class="livepx">'+price(last)+' <span class="'+cls(chg)+'">'+pct(chg)+'</span></div>'+scoreBadge(x)+'</button>'}).join('')+'</div>'
+  +'<div class="note" style="line-height:1.8">标普500没有对应永续合约（照空间版口径），这里只显示快照参考价 '+price(c.last)+'（'+pct(c.chg24)+'），不挂多空信号、不画永续K线。八个AI的永续比赛实际交易其余品种。</div></div>';
+ }
+ let h=_renderKlineOrig();
+ const s=SCORE[curSym];
+ const scoreLine=s?('网页按公式自算打分 <b>'+s.score+' 分</b>（EMA趋势+RSI '+s.rsi+'+24h动量，与上方实时价同源；公式评分仅供参考、不是胜率）')
+   :'打分正在按公式自算（EMA趋势+RSI+24h动量，与实时价同源）…';
+ h=h.replace(/<div class="note">打分牌：[\s\S]*?<\/div>/,'<div class="note">打分牌：红=可开多、绿=可开空、黄=观望、灰=旧行情无信号。'+scoreLine+'</div>');
+ h=h.replace('最高 '+c.leverage+'倍','最高 '+(c.leverage||'—')+'倍');
+ return h;
+};
+RENDER.kline=renderKline;
+/* 总冠军内切换：官方赛季 / 我的赛季 */
+const _renderChampionOrig=renderChampion;
+renderChampion=function(){
+ const seg='<div class="seg"><button data-champview="official" class="'+(champView==='official'?'on':'')+'">🏆 官方赛季</button><button data-champview="mine" class="'+(champView==='mine'?'on':'')+'">🎮 我的赛季</button></div>';
+ if(champView==='mine'&&typeof renderMine==='function')return seg+renderMine();
+ return seg+_renderChampionOrig();
+};
+RENDER.champion=renderChampion;
+/* 顶栏：邀请/VIP/设置/语言弹层入口（照空间版） */
+function ensureTopActions(){
+ const header=document.querySelector('header');if(!header||document.querySelector('#topActions'))return;
+ const d=document.createElement('div');d.className='topactions';d.id='topActions';
+ d.innerHTML='<button data-sheet="invite">🎁 '+T('邀请')+'</button><button class="vipbtn2" data-sheet="vip">👑 VIP</button><button data-sheet="settings">⚙️ '+T('设置')+'</button><button id="langBtn">'+(LANG==='en'?'中文':'EN')+'</button>';
+ header.appendChild(d);
+ d.querySelectorAll('[data-sheet]').forEach(b=>b.onclick=()=>openSheet(b.dataset.sheet));
+ d.querySelector('#langBtn').onclick=()=>{LANG=LANG==='en'?'zh':'en';LS.set('aiduel_lang',LANG);document.documentElement.lang=LANG==='en'?'en':'zh-CN';const ta=document.querySelector('#topActions');if(ta)ta.remove();ensureTopActions();applyChromeText();HTMLCACHEClear();render()};
+}
+function HTMLCACHEClear(){for(const k in HTMLCACHE)delete HTMLCACHE[k]}
+function applyChromeText(){
+ const h1=document.querySelector('h1');if(h1)h1.innerHTML=(LANG==='en'?'AI Duel':'AI巅峰对决')+'<span class="sim">'+T('模拟盘·虚拟资金')+'</span>';
+ const subs=document.querySelectorAll('header .sub');
+ if(subs[0])subs[0].textContent=T('八大模型模拟交易赛');
+ const rb=document.querySelector('#refreshBtn');if(rb)rb.textContent='↻ '+T('刷新行情');
+ const fb=document.querySelector('#fsBtn');if(fb)fb.textContent='⛶ '+T('直播大屏');
+ const dis=document.querySelector('.disclaimer');if(dis)dis.textContent=T('纯模拟 · 虚拟资金 · 不能下单 · 不构成投资建议');
+ const ft=document.querySelector('footer');
+ if(ft)ft.innerHTML=LANG==='en'
+  ?'8 AI simulated contest, formula-based simulation, no real model orders, no real accounts connected<br>Simulation · Virtual funds · No real orders · Not investment advice · No return promised, past simulated results do not predict the future<br>AI names only label play styles; avatars are original cartoons, unrelated to vendors, no official endorsement<br><a href="#" data-sheet="privacy">Privacy</a> · <a href="#" data-sheet="terms">Terms</a> · <a href="#" data-sheet="support">Support</a>'
+  :'八个 AI 模拟比赛，公式规则模拟、未真接模型下单，不连真实账户<br>模拟盘 · 虚拟资金 · 不能下单 · 不构成投资建议 · 不承诺收益，过往模拟成绩不代表未来<br>AI 名称仅标识打法风格，头像为原创卡通形象，与各厂商无关、无官方背书<br><a href="#" data-sheet="privacy">隐私政策</a> · <a href="#" data-sheet="terms">用户协议</a> · <a href="#" data-sheet="support">联系客服</a>';
+ if(ft)ft.querySelectorAll('[data-sheet]').forEach(a=>a.onclick=e=>{e.preventDefault();openSheet(a.dataset.sheet)});
+}
+/* 弹层框架（内容在 batch2 填充 renderSheetBody；batch1 先接邀请/VIP 原页） */
+let sheetKind=null;
+function openSheet(kind){
+ sheetKind=kind;closeSheet(true);
+ const titles={invite:'🎁 邀请中心',vip:'👑 VIP会员',settings:'⚙️ 设置',privacy:'隐私政策',terms:'用户协议',support:'联系客服',guide:'新手引导'};
+ const mask=document.createElement('div');mask.className='sheetmask';mask.id='sheetMask';
+ mask.innerHTML='<div class="sheet"><div class="sheethead"><b>'+esc(titles[kind]||kind)+'</b><button id="sheetClose" aria-label="关闭">✕</button></div><div id="sheetBody"></div></div>';
+ document.body.appendChild(mask);
+ mask.onclick=e=>{if(e.target===mask)closeSheet()};
+ mask.querySelector('#sheetClose').onclick=()=>closeSheet();
+ const body=mask.querySelector('#sheetBody');
+ if(typeof renderSheetBody==='function'){body.innerHTML=translateHtml(renderSheetBody(kind));if(typeof bindSheetBody==='function')bindSheetBody(kind)}
+ else if(kind==='invite'){body.innerHTML=renderInvite();bindInvite()}
+ else if(kind==='vip'){body.innerHTML=renderVip();bindVip()}
+ else body.innerHTML='<div class="card mut">即将上线</div>';
+}
+function closeSheet(keep){const m=document.querySelector('#sheetMask');if(m)m.remove();if(!keep)sheetKind=null}
+function refreshSheet(){if(sheetKind)openSheet(sheetKind)}
+/* render 覆盖：底部6页签、总冠军内切换、本地时区文案、中英 */
+const _renderOrig=render;
+render=function(){
+ if(!RENDER[curTab])curTab='champion';
+ const tab=curTab;
+ const noCache=['kline','mine','invite','vip'].includes(tab)||(tab==='champion'&&champView==='mine')||tab==='opt';
+ const cacheKey=tab+':'+boards.perp+boards.alt+boards.opt+champSort+LANG;
+ let html=noCache?RENDER[tab]():(HTMLCACHE[cacheKey]||(HTMLCACHE[cacheKey]=RENDER[tab]()));
+ html=html.split('（北京时间）').join('（'+TZNAME+'）');
+ html=translateHtml(html);
+ $('#tabs').innerHTML=TABS.map(function(x){return '<button data-tab="'+x[0]+'" aria-selected="'+(tab===x[0])+'" class="'+(tab===x[0]?'on':'')+'">'+esc(LANG==='en'?x[1].replace(/[\u4e00-\u9fff]+/,function(m){return T(m)}):x[1])+'</button>'}).join('');
+ $('#main').innerHTML='<section class="on" data-section="'+tab+'">'+html+'</section>';
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(b.dataset.tab===curTab)return;curTab=b.dataset.tab;render();window.scrollTo(0,0);if(typeof markTask==='function')markTask('view_'+curTab)});
+ document.querySelectorAll('[data-board]').forEach(b=>b.onclick=()=>{const p=b.dataset.board.split(':');boards[p[0]]=p[1];render()});
+ document.querySelectorAll('[data-champ]').forEach(b=>b.onclick=()=>{champSort=b.dataset.champ;render()});
+ document.querySelectorAll('[data-champview]').forEach(b=>b.onclick=()=>{champView=b.dataset.champview;render();if(champView==='mine'&&typeof markTask==='function')markTask('view_mine')});
+ document.querySelectorAll('[data-newopen]').forEach(b=>b.onclick=()=>{newOpenAll=!newOpenAll;render()});
+ document.querySelectorAll('[data-sym]').forEach(b=>b.onclick=()=>{curSym=b.dataset.sym;render()});
+ document.querySelectorAll('[data-bar]').forEach(b=>b.onclick=()=>{curBar=b.dataset.bar;render()});
+ document.querySelectorAll('details[data-hist]').forEach(d=>d.ontoggle=()=>{if(d.open&&!d.dataset.filled){d.dataset.filled='1';d.querySelector('.histbody').innerHTML=translateHtml(histHtml(HIST[d.dataset.hist]||[]))}});
+ if(curTab==='kline'&&curSym!=='SPX'){loadCandles();loadScores()}
+ if(curTab==='champion'&&champView==='mine'&&typeof bindMine==='function')bindMine();
+ if(typeof bindExtra==='function')bindExtra();
+};
+/* 时钟改本地时区 */
+setInterval(()=>{const el=$('#clock');if(el)el.textContent=new Date().toLocaleTimeString(LANG==='en'?'en-US':'zh-CN',{hour12:false})+' '+TZNAME},1000);
+ensureTopActions();applyChromeText();
+
 boot();
 setInterval(()=>{const el=$('#clock');if(el)el.textContent=new Date().toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})},1000);
 $('#refreshBtn').onclick=()=>{loadLive();if(curTab==='kline')loadCandles()};
