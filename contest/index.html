@@ -4544,7 +4544,7 @@ boot();
 setInterval(()=>{const el=$('#clock');if(el)el.textContent=new Date().toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})},1000);
 const _rb=$('#refreshBtn');if(_rb)_rb.onclick=()=>{loadLive();if(curTab==='kline')loadCandles()};
 const _fb=$('#fsBtn');if(_fb)_fb.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
-if('serviceWorker' in navigator){var _swHadCtl=!!navigator.serviceWorker.controller,_swReloaded=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!_swHadCtl||_swReloaded)return;try{if(sessionStorage.getItem('aiduel_sw_reloaded32'))return;sessionStorage.setItem('aiduel_sw_reloaded32','1')}catch(e){}_swReloaded=true;location.reload()});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102y',{updateViaCache:'none'}).catch(()=>{}))}
+if('serviceWorker' in navigator){var _swHadCtl=!!navigator.serviceWorker.controller,_swReloaded=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!_swHadCtl||_swReloaded)return;try{if(sessionStorage.getItem('aiduel_sw_reloaded33'))return;sessionStorage.setItem('aiduel_sw_reloaded33','1')}catch(e){}_swReloaded=true;location.reload()});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102z',{updateViaCache:'none'}).catch(()=>{}))}
 
 /* ===== 全扫修复层：缓存/ chips / 加品种中文搜索 / 删除自选 / 任务打卡 ===== */
 const _renderNoCache=render;
@@ -5595,6 +5595,149 @@ setTimeout(async()=>{try{const s=mine8State();await Promise.all((s.custom||[]).m
  document.addEventListener('visibilitychange',function(){if(!document.hidden)kAutoTick()});
 })();
 
+</script>
+<style>#kCanvas{touch-action:pan-y;cursor:grab}#kCanvas:active{cursor:grabbing}</style>
+<script>
+/* ===== 2027-01-02 K线触摸交互（用户真机实测：空间版K线两个手指可以滑动，
+   手机网页版的K线点不了、动不了）：给主K线 canvas 补齐手势——
+   ① 单指/鼠标左右拖动平移看历史K线；② 双指捏合缩放显示根数（桌面滚轮也可缩放）；
+   ③ 点按出十字线看那根K线的开/高/低/收，双点/双击恢复默认（回最新、全部根数）。
+   手指操作期间暂停12秒自动刷新重绘：新数据先存下、不冲掉正在看的位置，松手后
+   用最新数据按原窗口重绘、自动刷新照常恢复。canvas 的 touch-action 设 pan-y：
+   在图上横向拖动由图接管、纵向滑动仍滚页面，两边不打架。
+   实现：包一层 drawK，记住完整序列，只把当前窗口（off=距最新多少根、count=显示
+   根数）切片交给原 drawK 绘制，指标/买卖牌/九转按窗口算，与原版式口径一致。 ===== */
+(function(){
+ const KV={off:0,count:0,hold:false,force:false,crossT:0};
+ let kFull=null;
+ const _drawK=drawK;
+ function visCount(){if(!kFull)return 0;return KV.count>0?Math.min(KV.count,kFull.length):kFull.length}
+ function winOf(){
+  if(!kFull)return[];
+  const n=kFull.length,cnt=visCount();
+  KV.off=Math.max(0,Math.min(KV.off,n-cnt));
+  const end=n-KV.off;return kFull.slice(end-cnt,end);
+ }
+ function redraw(){if(!kFull)return;KV.force=true;try{drawK(kFull)}finally{KV.force=false}}
+ window.__kTouch={kv:KV,redraw:redraw,get full(){return kFull?kFull.length:0},get win(){return winOf().length}};
+ function drawCross(win){
+  const cv=$('#kCanvas');if(!cv||!win.length)return;
+  let ci=-1;for(let i=0;i<win.length;i++)if(win[i].t===KV.crossT){ci=i;break}
+  if(ci<0)return;
+  const ctx=cv.getContext('2d');
+  const W=cv.width,u=W/720,padL=2*u,right=64*u,top=14*u,mainH=276*u,plotW=W-padL-right;
+  const coin=(typeof SNAP!=='undefined'&&SNAP&&SNAP.coins)?(SNAP.coins.find(x=>x.symbol===curSym)||{}):{};
+  let hi=Math.max.apply(null,win.map(c=>c.h)),lo=Math.min.apply(null,win.map(c=>c.l));
+  if(coin.resistance&&coin.resistance<hi*1.15)hi=Math.max(hi,coin.resistance);
+  if(coin.support&&coin.support>lo*0.85)lo=Math.min(lo,coin.support);
+  const rg=hi-lo||1,X=i=>padL+plotW*i/Math.max(1,win.length-1),Y=v=>top+mainH*(1-(v-lo)/rg);
+  const c=win[ci],x=X(ci);
+  ctx.save();
+  ctx.strokeStyle='rgba(17,17,17,.5)';ctx.lineWidth=Math.max(1,0.8*u);ctx.setLineDash([4*u,3*u]);
+  ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,top+mainH);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(padL,Y(c.c));ctx.lineTo(W-right,Y(c.c));ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='#d81f3e';ctx.beginPath();ctx.arc(x,Y(c.c),3*u,0,7);ctx.fill();
+  const d=new Date(c.t),p2=n=>String(n).padStart(2,'0');
+  const txt=(d.getMonth()+1)+'/'+d.getDate()+' '+p2(d.getHours())+':'+p2(d.getMinutes())+' 开'+price(c.o)+' 高'+price(c.h)+' 低'+price(c.l)+' 收'+price(c.c);
+  ctx.font='bold '+(11*u)+'px sans-serif';
+  const tw=ctx.measureText(txt).width+12*u,th=20*u;
+  let bx=Math.max(padL,Math.min(x-tw/2,W-right-tw));
+  ctx.fillStyle='rgba(17,17,17,.85)';ctx.beginPath();ctx.roundRect(bx,top+4*u,tw,th,4*u);ctx.fill();
+  ctx.fillStyle='#fff';ctx.fillText(txt,bx+6*u,top+4*u+14*u);
+  ctx.restore();
+ }
+ drawK=function(cs){
+  const cv=$('#kCanvas');
+  if(!cv||!cs||!cs.length)return _drawK(cs);
+  if(KV.hold&&!KV.force){kFull=cs;return}
+  kFull=cs;
+  const win=winOf();
+  _drawK(win);
+  if(KV.crossT)drawCross(win);
+ };
+ /* 切品种/周期时回到默认视图 */
+ document.addEventListener('click',function(e){
+  const t=e.target&&e.target.closest?e.target.closest('[data-sym],[data-bar]'):null;
+  if(t){KV.off=0;KV.count=0;KV.crossT=0;kFull=null}
+ },true);
+ const ptrs=new Map();let drag=null,pinch=null,lastTapT=0;
+ function geom(cv){const r=cv.getBoundingClientRect();return{left:r.left,width:r.width,plotW:r.width*(1-66/720),padL:r.width*2/720}}
+ function idxFromX(cv,clientX){
+  const g=geom(cv),cnt=visCount();if(cnt<2)return 0;
+  const step=g.plotW/(cnt-1);
+  return Math.max(0,Math.min(cnt-1,Math.round((clientX-g.left-g.padL)/step)));
+ }
+ function onDown(e){
+  const cv=$('#kCanvas');if(!cv||e.target!==cv||!kFull)return;
+  try{cv.setPointerCapture(e.pointerId)}catch(err){}
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  KV.hold=true;
+  if(ptrs.size===1){drag={x0:e.clientX,y0:e.clientY,off0:KV.off,moved:0}}
+  else if(ptrs.size===2){
+   const p=Array.from(ptrs.values());
+   pinch={d:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y),cnt:visCount(),off:KV.off,cx:(p[0].x+p[1].x)/2};
+   drag=null;
+  }
+ }
+ function onMove(e){
+  if(!ptrs.has(e.pointerId))return;
+  const rec=ptrs.get(e.pointerId);rec.x=e.clientX;rec.y=e.clientY;
+  const cv=$('#kCanvas');if(!cv||!kFull)return;
+  if(ptrs.size===2&&pinch){
+   const p=Array.from(ptrs.values());
+   const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+   if(d>10&&pinch.d>10){
+    KV.off=pinch.off;KV.count=pinch.cnt;
+    const ci=idxFromX(cv,pinch.cx);
+    const anchorFromRight=pinch.off+(pinch.cnt-1-ci);
+    let cnt=Math.round(pinch.cnt*pinch.d/d);
+    cnt=Math.max(10,Math.min(kFull.length,cnt));
+    KV.count=cnt;
+    KV.off=Math.max(0,Math.min(kFull.length-cnt,anchorFromRight-(cnt-1-ci)));
+    redraw();
+   }
+  }else if(drag){
+   const dx=e.clientX-drag.x0;
+   drag.moved=Math.max(drag.moved,Math.abs(dx)+Math.abs(e.clientY-drag.y0));
+   const cnt=visCount();if(cnt<2)return;
+   const step=geom(cv).plotW/(cnt-1);
+   const newOff=Math.max(0,Math.min(kFull.length-cnt,drag.off0+Math.round(dx/step)));
+   if(newOff!==KV.off){KV.off=newOff;redraw()}
+  }
+ }
+ function onUp(e){
+  if(!ptrs.has(e.pointerId))return;
+  ptrs.delete(e.pointerId);
+  if(ptrs.size<2)pinch=null;
+  if(ptrs.size===0){
+   const cv=$('#kCanvas');
+   if(drag&&cv&&drag.moved<8&&kFull){
+    const now=Date.now();
+    if(now-lastTapT<350){KV.off=0;KV.count=0;KV.crossT=0;lastTapT=0}
+    else{
+     lastTapT=now;
+     const win=winOf(),ci=idxFromX(cv,drag.x0);
+     if(win[ci])KV.crossT=(KV.crossT===win[ci].t)?0:win[ci].t;
+    }
+   }
+   drag=null;KV.hold=false;
+   redraw();
+  }
+ }
+ document.addEventListener('pointerdown',onDown);
+ document.addEventListener('pointermove',onMove,{passive:true});
+ document.addEventListener('pointerup',onUp);
+ document.addEventListener('pointercancel',onUp);
+ document.addEventListener('wheel',function(e){
+  const cv=$('#kCanvas');if(!cv||e.target!==cv||!kFull)return;
+  e.preventDefault();
+  let cnt=Math.round(visCount()*(e.deltaY>0?1.18:0.85));
+  KV.count=Math.max(10,Math.min(kFull.length,cnt));
+  KV.off=Math.max(0,Math.min(KV.off,kFull.length-KV.count));
+  redraw();
+ },{passive:false});
+})();
 </script>
 
 </body>
