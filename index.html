@@ -670,6 +670,8 @@
   .xj-avatar{flex:0 0 auto;width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;
     background:linear-gradient(160deg,#1aa587,#0d6e5c);color:#ffe9a8;font-family:var(--serif);font-size:26px;font-weight:700;overflow:hidden}
   .xj-avatar img,.xj-avatar svg{width:100%;height:100%;object-fit:cover;display:block}
+  .xj-ava-wrap{position:relative;flex:0 0 auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .xj-ava-wrap .xj-ava-badge{position:absolute;right:-8px;bottom:-4px;background:#0d6e5c;color:#fff;font-size:11px;font-weight:700;line-height:1;padding:4px 7px;border-radius:999px;box-shadow:0 1px 4px rgba(20,35,32,.35);pointer-events:none;white-space:nowrap}
   .xj-post .xj-pava{overflow:hidden}
   .xj-post .xj-pava img,.xj-post .xj-pava svg{width:100%;height:100%;object-fit:cover;display:block}
   .xj-tname{font-size:19px;font-weight:700;margin:0}
@@ -1009,7 +1011,7 @@
     <p class="page-sub">会员、订单、邀请与测算记录</p>
     <div class="card">
       <div class="xj-profile">
-        <span class="xj-avatar" id="xjMyAvatar" aria-label="我的头像"></span>
+        <span class="xj-ava-wrap" id="xjMyAvatarWrap" role="button" tabindex="0" aria-label="点这里换头像" title="点这里换头像"><span class="xj-avatar" id="xjMyAvatar" aria-label="我的头像"></span><span class="xj-ava-badge">换头像</span></span>
         <div style="flex:1;min-width:0">
           <p class="xj-tname" id="xjMyName">玄机阁朋友</p>
           <p class="xj-my-bio" id="xjMyBio">号码好不好，先测再说</p>
@@ -1043,7 +1045,7 @@
         <div class="xj-crow"><label class="xj-btn ghost2" style="display:inline-flex;align-items:center;cursor:pointer">＋ 上传照片到照片墙
           <input type="file" id="xjPhotoFiles" accept="image/*" multiple hidden></label>
           <span class="xj-count" id="xjPhotoCount">0/9</span></div>
-        <label class="fld-label">头像（选一个卡通人物，或上传自己的图片）</label>
+        <label class="fld-label" id="xjAvaLabel">头像（选一个卡通人物，或上传自己的图片）</label>
         <div class="xj-ava-pick" id="xjAvaPick"></div>
         <div class="xj-crow">
           <label class="xj-btn ghost2" style="display:inline-flex;align-items:center;cursor:pointer">📷 上传我的头像
@@ -1132,8 +1134,8 @@
       <button class="ghost" id="histClear" type="button" style="margin-top:14px">清空全部记录</button>
     </div>
     <div class="card"><h2>老师中心</h2>
-      <div class="xj-profile"><span class="xj-avatar" data-teacher-avatar aria-label="老师头像"></span>
-      <p class="lead" style="flex:1;margin:0">这是你老师卡上显示的头像，在上面「改资料」里换头像，这里和「找老师」会一起变。老师入驻先考试、再人工审核；通过后可上传课程、挂服务项目与价格时长。</p></div>
+      <div class="xj-profile"><span class="xj-ava-wrap" id="xjTeacherAvatarWrap" role="button" tabindex="0" aria-label="点这里换头像" title="点这里换头像"><span class="xj-avatar" data-teacher-avatar aria-label="老师头像"></span><span class="xj-ava-badge">换头像</span></span>
+      <p class="lead" style="flex:1;margin:0">这是你老师卡上显示的头像，点头像就能换，这里和「找老师」会一起变。老师入驻先考试、再人工审核；通过后可上传课程、挂服务项目与价格时长。</p></div>
       <label style="display:flex;gap:8px;align-items:center;font-size:14.5px;margin:10px 0"><input type="checkbox" id="xjTeacherOnlineToggle"> 老师在线（关掉后暂停派单，仍可留言）</label>
       <p class="note" id="xjTeacherCloudStatus" style="margin:6px 0">老师资料云端状态：正在连接服务器…</p>
       <div class="xj-crow"><button class="xj-btn" type="button" id="xjTeacherProfileBtn">注册 / 编辑老师资料</button>
@@ -7816,6 +7818,16 @@ function renderProfile(){
 }
 $("xjEditProfileBtn").addEventListener("click",function(){
   $("xjProfileForm").hidden=!$("xjProfileForm").hidden;
+});
+function openAvatarEditor(){
+  $("xjProfileForm").hidden=false;
+  var t=$("xjAvaLabel")||$("xjAvaPick");
+  if(t&&t.scrollIntoView)t.scrollIntoView({behavior:"smooth",block:"center"});
+}
+["xjMyAvatarWrap","xjTeacherAvatarWrap"].forEach(function(id){
+  var el=$(id);if(!el)return;
+  el.addEventListener("click",openAvatarEditor);
+  el.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();openAvatarEditor();}});
 });
 $("xjSaveProfileBtn").addEventListener("click",function(){
   var nick=$("xjNickInput").value.trim();
