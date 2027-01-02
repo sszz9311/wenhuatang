@@ -837,6 +837,26 @@
   @media (max-width:380px){.xj-ava-pick button{width:58px;height:58px}}
   @media (max-width:380px){.xj-plans{grid-template-columns:1fr 1fr}.xj-tstats b{font-size:15px}}
 
+
+  .xj-west-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .xj-west-card{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:16px;font:inherit;color:inherit;cursor:pointer}
+  .xj-west-card .wg{width:44px;height:44px;border-radius:50%;background:var(--paper2);color:var(--red);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:700;font-size:19px}
+  .xj-west-card b{display:block;margin-top:10px;font-size:16px}
+  .xj-west-card span{display:block;color:var(--ink2);font-size:13px;margin-top:3px}
+  .xj-west-card .go{color:var(--red);font-weight:700}
+  .xj-room-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .xj-room-card{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px;font:inherit;color:inherit;cursor:pointer;min-height:118px}
+  .xj-room-card .rg{width:40px;height:40px;border-radius:50%;background:var(--paper2);color:var(--green,#0d6e5c);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:700}
+  .xj-room-card b{display:block;margin-top:8px}
+  .xj-room-card span{display:block;color:var(--ink2);font-size:12.5px;margin-top:3px;line-height:1.5}
+  .xj-topic-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+  .xj-topic-card{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px 8px;font:inherit;color:inherit;cursor:pointer;text-align:center}
+  .xj-topic-card b{display:block}
+  .xj-topic-card span{color:var(--ink2);font-size:12px}
+  .xj-zodiac-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+  .xj-zodiac-grid button{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 2px;font:inherit;cursor:pointer;color:inherit}
+  .xj-zodiac-grid button[aria-pressed="true"]{background:var(--green,#0d6e5c);color:#fff;border-color:transparent}
+  .xj-zodiac-grid small{display:block;font-size:11px;opacity:.75}
 </style>
 <style>
 .xj-acct-row{display:flex;align-items:center;gap:10px;padding:13px 2px;border-top:1px solid var(--line)}
@@ -889,7 +909,7 @@
       </div>
       <span class="slogan2">号码好不好，先测再说</span>
     </div>
-    <input class="tool-search" id="toolSearch" type="search" placeholder="搜索工具，如：八字、手机号" aria-label="搜索工具" />
+    <input class="tool-search" id="toolSearch" type="search" placeholder="搜索工具：八字、手机号、星座…" aria-label="搜索工具" />
     <button class="today-strip" id="todayStrip" type="button" aria-label="查看今日黄历">
       <span class="dnum" id="stripDay">—</span>
       <span class="dmeta"><b id="stripTitle">今日黄历</b><span id="stripMeta">正在推算…</span></span>
@@ -897,25 +917,22 @@
     </button>
     <div id="zodiacCard"></div>
     <button class="phone-banner" id="phoneBanner" type="button">
-      <span><b>手机号四法对照测算</b><span>中国大陆、香港、东南亚、欧美海外号码都能测 · 八星 + 81 数理 + 卦象 + 五行</span></span>
+      <span><b>手机号四法对照测算</b><span>八星主打 + 81 数理 + 易经卦象 + 五行，可结合生辰</span></span>
       <span class="glyph" aria-hidden="true">数</span>
     </button>
+    <div class="sec-head"><h2>西方工具</h2><span style="font-size:13px;color:var(--ink2)">星座 · 塔罗 · 生命灵数</span></div>
+    <div class="xj-west-grid">
+      <button type="button" class="xj-west-card" data-west="xjStarCard"><span class="wg">♈</span><b>星座排盘</b><span>太阳月亮上升星盘</span><span class="go">开始 ›</span></button>
+      <button type="button" class="xj-west-card" data-west="xjTarotCard"><span class="wg">塔</span><b>塔罗抽牌</b><span>单张 / 三牌阵真抽</span><span class="go">开始 ›</span></button>
+      <button type="button" class="xj-west-card" data-west="xjLifeCard"><span class="wg">灵</span><b>生命灵数</b><span>天赋课题与流年</span><span class="go">开始 ›</span></button>
+      <button type="button" class="xj-west-card" data-west="zodiacCard"><span class="wg">星</span><b>每日星座运势</b><span>今日四维与幸运项</span><span class="go">开始 ›</span></button>
+    </div>
+    <div class="sec-head"><h2>东方工具</h2><span style="font-size:13px;color:var(--ink2)">数字能量 · 八字 · 风水择吉</span></div>
     <div class="card"><div class="tool-grid" id="toolGrid"></div>
       <p class="note" id="toolEmpty" style="display:none;text-align:center">没有找到这个工具，换个关键词试试</p>
     </div>
-    <div class="sec-head"><h2>玄机阁课堂</h2><button type="button" data-goto="learn">全部课程 ›</button></div>
-    <button type="button" data-goto="learn" aria-label="查看数字能量课程"
-      style="display:block;width:100%;border:0;background:none;padding:0;margin-top:10px;cursor:pointer;font:inherit;color:inherit;text-align:left">
-      <span class="course-cover" style="display:flex">
-        <svg aria-hidden="true" viewBox="0 0 400 80" preserveAspectRatio="none"><path d="M0 80 L70 30 L140 62 L220 18 L300 55 L400 25 L400 80 Z" fill="#15917b"/><path d="M0 80 L110 45 L200 70 L290 38 L400 65 L400 80 Z" fill="#0d6e5c"/></svg>
-        <span class="ct">数字能量</span><span class="cs">手机号能量系统课</span>
-      </span>
-      <span class="course-bar"><span>数字能量 · 共 15 集，前 5 集免费试看</span><span class="price">¥299</span></span>
-    </button>
-    <p class="en-note" data-en-note hidden>Digital Energy course — all 15 lessons now have English voiceover (open a lesson and choose English above the player); on-screen subtitles and study notes remain in Chinese. The first 5 lessons are free to preview.</p>
 
-    <div class="sec-head"><h2>塔罗 · 生命灵数</h2><span style="font-size:13px;color:var(--ink2)">牌面参考 · 基础分析</span></div>
-    <div class="card">
+    <div class="card" id="xjTarotCard">
       <h2>塔罗抽牌</h2>
       <p class="lead">先选问题类别，心里想着一个问题再抽牌，看牌面参考。</p>
       <label class="fld-label" for="xjTarotCat" style="margin-top:0">问题类别</label>
@@ -928,7 +945,7 @@
       <button class="xj-btn" type="button" id="xjTarotBtn">抽牌</button>
       <div id="xjTarotResult"></div>
     </div>
-    <div class="card">
+    <div class="card" id="xjLifeCard">
       <h2>生命灵数</h2>
       <p class="lead">填出生日期，年份直接打字填，如 1987-05-20。</p>
       <div class="xj-cinput" style="margin-top:0">
@@ -937,7 +954,7 @@
       </div>
       <div id="xjLifeResult"></div>
     </div>
-    <div class="card">
+    <div class="card" id="xjStarCard">
       <h2>西方星盘</h2>
       <p class="lead">只必填生日；出生时间和城市可选填，填了上升星座更准。城市可手输任意城市。</p>
       <label class="fld-label" for="xjStarBirth" style="margin-top:0">出生日期</label>
@@ -956,7 +973,7 @@
       <p class="lead">测星缘人格，按共同兴趣、星座和八字五行即时匹配文字/语音聊天，还能晒瞬间、进派对房间群聊。</p>
       <button class="xj-btn" type="button" data-goto="community">测性格，立即匹配 ›</button></div>
     <div class="xj-guide" id="xjGuide">
-      <div style="flex:1"><b>新手先看这里：</b>先看顶部黄历与每日星座；测号码点「手机号分析」；想找真人细看去「老师」页留言；学方法去「学习」页。</div>
+      <div style="flex:1"><b>第一次来？</b>测手机号 · 今日运势 · 找老师</div>
       <button type="button" id="xjGuideClose" aria-label="关闭新手引导">✕</button>
     </div>
   </section>
@@ -1167,11 +1184,6 @@
     <div class="xj-chips" id="xjTeacherCats" role="group" aria-label="老师分类"></div>
     <p class="note" style="margin:0" id="xjTeacherOnlineNote">总排名按服务人数排序 · 点老师直接私聊留言</p>
     <div id="xjTeacherList"></div>
-    <div class="card">
-      <h2>老师招募中</h2>
-      <p class="lead" style="margin:0">数字能量、八字、星座、塔罗、紫微、奇门、生命灵数方向的老师正在陆续入驻。想入驻玄机阁开课接咨询，点下方留言告诉我们你的专长与从业经历。</p>
-      <div style="margin-top:14px"><button class="xj-btn" type="button" id="xjRecruitBtn">留言申请入驻</button></div>
-    </div>
   </section>
 
   <!-- ============ 社区 ============ -->
@@ -1214,15 +1226,17 @@
       <div id="xjPostList"></div>
     </div>
     <div id="xjComm-topics" hidden>
-      <div class="card"><h2>每日话题投票</h2><p class="lead">选号时你最看重哪一段？</p><div id="xjVoteBox"></div></div>
-      <div class="sec-head"><h2>话题广场</h2></div>
-      <div id="xjTopicList"></div>
+      <div class="card"><h2>每日话题投票</h2><p class="lead">选号时你最看重哪一段？</p><div id="xjVoteBox"></div>
+      <p class="note" style="margin-top:10px">一人一天一票，点选项可改票。</p></div>
+      <div class="card"><h2>话题广场</h2><div id="xjTopicList"></div></div>
+      <div class="card" id="xjHotCard"><h2>热门帖排行</h2><div id="xjHotList"></div></div>
+      <div class="card"><h2>星座圈子</h2><p class="lead">点一个星座进圈子，看同星座朋友晒的运势帖。</p><div id="xjCircleList"></div><div id="xjCirclePosts"></div></div>
     </div>
     <div id="xjComm-dm" hidden>
       <div id="xjDmList"></div>
     </div>
     <div id="xjComm-rooms" hidden>
-      <div class="sec-head"><h2>群聊派对房间</h2><span style="font-size:13px;color:var(--ink2)">按兴趣进房聊天</span></div>
+      <div class="sec-head"><h2>群聊派对房间</h2><span style="font-size:13px;color:var(--ink2)">选个房间进去聊，每房最多100人，满了去其他房间</span></div>
       <div id="xjRoomList"></div>
     </div>
     <div id="xjComm-match" hidden>
@@ -2246,7 +2260,7 @@ $("phoneBanner").addEventListener("click",function(){showPanel("phone");});
 
 /* 首页工具格子：21个入口全部真算或有真实内容 */
 var TOOLS=[
-  {id:"phone",name:"手机号分析",glyph:"数",desc:"含海外号码",real:"phone"},
+  {id:"phone",name:"手机号分析",glyph:"数",desc:"四法对照测算",real:"phone"},
   {id:"plate",name:"车牌门牌",glyph:"牌",desc:"数字能量测算",real:"plate"},
   {id:"fortune",name:"运势查询",glyph:"运",desc:"今日·本月·今年"},
   {id:"company",name:"公司测名",glyph:"企",desc:"多候选打分排名"},
@@ -2265,8 +2279,7 @@ var TOOLS=[
   {id:"compass",name:"电子罗盘",glyph:"盘",desc:"二十四山向"},
   {id:"bazhai",name:"八宅排盘",glyph:"宅",desc:"命卦四吉方"},
   {id:"xuankong",name:"玄空飞星",glyph:"玄",desc:"年飞星九宫"},
-  {id:"hepan",name:"合盘工具",glyph:"合",desc:"属相五行合参"},
-  {id:"contact",name:"关于老师",glyph:"师",desc:"文華堂介绍"}
+  {id:"hepan",name:"合盘工具",glyph:"合",desc:"属相五行合参"}
 ];
 function openTool(t){
   if(t.real){showPanel(t.real);return;}
@@ -2294,6 +2307,12 @@ function renderTools(query){
 }
 renderTools("");
 $("toolSearch").addEventListener("input",function(){renderTools(this.value.trim());});
+document.querySelectorAll("[data-west]").forEach(function(b){
+  b.addEventListener("click",function(){
+    var el=document.getElementById(b.getAttribute("data-west"));
+    if(el)el.scrollIntoView({behavior:"smooth",block:"start"});
+  });
+});
 document.querySelectorAll("[data-open-tool]").forEach(function(el){
   el.addEventListener("click",function(){showPanel(el.getAttribute("data-open-tool"));});
 });
@@ -2541,6 +2560,7 @@ function renderPhone(r){
     +anchors.map(function(a){
       return '<button type="button" data-anchor="'+a[1]+'">'+a[0]+"</button>";}).join("")
     +"</div>"
+    +'<button type="button" id="xjPhoneShareTop" style="display:block;width:100%;margin:12px 0 0;padding:15px;border:0;border-radius:14px;background:linear-gradient(120deg,#8c2f2f,#b8860b);color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer">分享测号结果 · 生成分享卡</button>'
     +'<div class="card" id="sec-total" style="scroll-margin-top:16px">'
     +'<div class="score-hero"><div class="score-ring"><span class="num">'+r.total+'</span>'
     +'<span class="unit">综合分</span></div>'
@@ -2603,6 +2623,16 @@ function renderPhone(r){
   });
   $("phoneResult").querySelectorAll("[data-open-tool]").forEach(function(b){
     b.addEventListener("click",function(){showPanel(b.getAttribute("data-open-tool"));});
+  });
+  var shareTop=$("xjPhoneShareTop");
+  if(shareTop)shareTop.addEventListener("click",function(){
+    var d=String(r.digits||"");
+    var masked=d.length>7?d.slice(0,3)+"****"+d.slice(-4):d.slice(0,2)+"****";
+    var lines=["号码 "+masked+" · 综合分 "+r.total+" 分（"+r.level+"）",
+      r.brief+" · 八星 "+r.lucky+"吉"+r.plain+"平"+r.unlucky+"凶 · 尾号"+(r.eight.tailStar||"变数"),
+      String(r.verdict||"").slice(0,90)];
+    if(typeof openShare2==="function")openShare2("手机号测算",lines);
+    else openShare("手机号测算",lines);
   });
   var again=$("phoneResult").querySelector("[data-birth-again]");
   if(again)again.addEventListener("click",function(){
@@ -3618,9 +3648,9 @@ function renderZodiacCard(){
   var z=zodiacDaily(zodiacSel);
   box.innerHTML='<div class="sec-head"><h2>每日星座运势</h2><span style="font-size:13px;color:var(--ink2)">'
     +esc(z.sign[0])+" · "+esc(z.sign[1])+"</span></div>"
-    +'<div class="card"><div class="zodiac-pills" role="group" aria-label="选择星座">'
+    +'<div class="card"><div class="xj-zodiac-grid" role="group" aria-label="选择星座">'
     +ZODIAC_SIGNS.map(function(s,i){
-      return '<button type="button" data-sign="'+i+'" aria-pressed="'+(i===zodiacSel)+'">'+s[0]+"</button>";
+      return '<button type="button" data-sign="'+i+'" aria-pressed="'+(i===zodiacSel)+'">'+s[0]+"<small>"+s[1]+"</small></button>";
     }).join("")+"</div>"
     +'<div style="margin-top:16px">'+scoreHeroHtml(z.score,z.level,z.headline)+"</div>"
     +'<p class="note" style="margin-top:10px">'+esc(z.sign[3])+" · "+z.sign[2]+"象星座 · 明日综合 "+z.tomorrowScore+" 分</p>"
@@ -7485,7 +7515,7 @@ function renderTeachers(){
   });
 }
 renderTeachers();
-$("xjRecruitBtn").addEventListener("click",function(){
+if($("xjRecruitBtn"))$("xjRecruitBtn").addEventListener("click",function(){
   openChat("xj-chat-recruit","老师入驻留言","写下专长与从业经历，我们看到后回复","female-1");
 });
 
@@ -7606,23 +7636,50 @@ $("xjPostBtn").addEventListener("click",function(){
   $("xjPostThumbs").innerHTML="";$("xjPostImgs").value="";postImgCount=0;
   renderPosts();toast("动态已发布");
 });
-var TOPICS=[
-  ["选号心得","尾号、核心段、行业匹配，大家怎么选？"],
-  ["每日运势打卡","黄历星座对上了吗？来报个到"],
-  ["八字入门","十神、五行喜忌，边学边聊"],
-  ["塔罗牌面","抽到什么牌？一起看牌面参考"],
-  ["开业择吉","开店、签约、搬家挑日子经验"]];
-$("xjTopicList").innerHTML=TOPICS.map(function(t,i){
-  return '<button type="button" class="xj-list-item" data-topic="'+i+'"><span class="xj-pava" style="width:44px;height:44px;border-radius:50%;background:var(--paper2);color:var(--red);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:700;flex:0 0 auto">#</span>'
-    +'<span class="xj-li-main"><b>'+esc(t[0])+"</b><span>"+esc(t[1])+'</span></span><span>›</span></button>';
-}).join("");
+var TOPICS=["今日运势","测号分享","星座话题","塔罗话题","闲聊"];
+function allPostsLocal(){return myPosts().concat(SAMPLE_POSTS);}
+$("xjTopicList").innerHTML='<div class="xj-topic-grid">'+TOPICS.map(function(t,i){
+  var n=allPostsLocal().filter(function(p){return (p.text||"").indexOf(t)>=0;}).length;
+  return '<button type="button" class="xj-topic-card" data-topic="'+i+'"><b>'+esc(t)+'</b><span>'+n+'条帖子</span></button>';
+}).join("")+"</div>";
 $("xjTopicList").querySelectorAll("[data-topic]").forEach(function(b){
   b.addEventListener("click",function(){
     switchComm("square");
-    var ta=$("xjPostText");ta.value="#"+TOPICS[Number(b.getAttribute("data-topic"))][0]+"# ";
+    var ta=$("xjPostText");ta.value="#"+TOPICS[Number(b.getAttribute("data-topic"))]+"# ";
     ta.focus();
   });
 });
+(function(){
+  var posts=allPostsLocal().slice().sort(function(x,y){
+    return ((y.likes||0)+(y.comments||[]).length*2)-((x.likes||0)+(x.comments||[]).length*2);
+  }).slice(0,5);
+  if(!posts.length){$("xjHotCard").style.display="none";return;}
+  $("xjHotList").innerHTML=posts.map(function(p,i){
+    return '<button type="button" class="xj-list-item" data-hot="1"><span class="xj-pava" style="width:36px;height:36px;border-radius:50%;background:'+(i===0?"#b8860b":"var(--paper2)")+';color:'+(i===0?"#fff":"var(--ink2)")+';display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 auto">'+(i+1)+'</span>'
+      +'<span class="xj-li-main"><b>'+esc(String(p.text||"").slice(0,28))+'</b><span>'+esc(p.name)+'</span></span>'
+      +'<span>♥ '+(p.likes||0)+' · 评论 '+(p.comments||[]).length+'</span></button>';
+  }).join("");
+  $("xjHotList").querySelectorAll("[data-hot]").forEach(function(b){
+    b.addEventListener("click",function(){switchComm("square");});
+  });
+  var SIGNS=["白羊座","金牛座","双子座","巨蟹座","狮子座","处女座","天秤座","天蝎座","射手座","摩羯座","水瓶座","双鱼座"];
+  var SYM=["♈","♉","♊","♋","♌","♍","♎","♏","♐","♑","♒","♓"];
+  $("xjCircleList").innerHTML='<div class="xj-zodiac-grid">'+SIGNS.map(function(n,i){
+    var cnt=allPostsLocal().filter(function(p){return (p.text||"").indexOf(n)>=0;}).length;
+    return '<button type="button" data-circle="'+i+'" aria-pressed="false">'+SYM[i]+" "+n+"<small>"+cnt+"帖</small></button>";
+  }).join("")+"</div>";
+  $("xjCircleList").querySelectorAll("[data-circle]").forEach(function(b){
+    b.addEventListener("click",function(){
+      $("xjCircleList").querySelectorAll("[data-circle]").forEach(function(x){x.setAttribute("aria-pressed","false");});
+      b.setAttribute("aria-pressed","true");
+      var name=SIGNS[Number(b.getAttribute("data-circle"))];
+      var list=allPostsLocal().filter(function(p){return (p.text||"").indexOf(name)>=0;}).slice(0,10);
+      $("xjCirclePosts").innerHTML=list.length?list.map(function(p){
+        return '<div class="xj-list-item"><span class="xj-li-main"><b>'+esc(String(p.text||"").slice(0,36))+'</b><span>'+esc(p.name)+'</span></span><span>♥ '+(p.likes||0)+'</span></div>';
+      }).join(""):'<p class="note" style="margin-top:12px">'+name+'圈子还安静，发帖带上「今日运势」或「星座话题」就来这里报到。</p>';
+    });
+  });
+})();
 $("xjDmList").innerHTML=
   '<button type="button" class="xj-list-item" id="xjDmTeacher"><span class="xj-avatar" data-teacher-avatar style="width:46px;height:46px;font-size:19px">'+avatarValueHtml(myAvatarValue())+'</span>'
   +'<span class="xj-li-main"><b>文華堂老师</b><span>留言咨询号码、生辰与换号方向</span></span><span>›</span></button>'
@@ -7630,11 +7687,12 @@ $("xjDmList").innerHTML=
 $("xjDmTeacher").addEventListener("click",function(){
   openChat("xj-chat-teacher","文華堂老师",(store("xj-teacher-online")==="0"?"不在线 · 留言后回复":"在线 · 可文字 / 语音连麦"),myAvatarValue());
 });
-var ROOMS=[["闲聊大厅","随便聊聊，认识新朋友"],["星座夜话","每日星座与星盘话题"],["塔罗开牌局","抽到什么牌，一起看牌面"],["数字能量局","聊号码组合与换号心得"],["八字五行局","排盘练习，互相切磋"],["新人派对","新朋友先来这里打招呼"],["深夜语音电台","夜里语音聊聊心事"]];
-$("xjRoomList").innerHTML=ROOMS.map(function(r,i){
-  return '<button type="button" class="xj-list-item" data-room="'+i+'">'
-    +'<span class="xj-li-main"><b>'+esc(r[0])+"</b><span>"+esc(r[1])+'</span><span class="xj-room-meta">群聊房间 · 文明交流，勿发联系方式</span></span><span>进入 ›</span></button>';
-}).join("");
+var ROOMS=[["闲聊大厅","聊","随便聊聊，今天过得怎么样"],["星座夜话","星","聊聊星座、星盘和今日运势"],["塔罗开牌局","牌","抽到什么牌？一起解解看"],["数字能量局","数","聊聊号码磁场（别发完整号码）"],["八字五行局","命","聊日主、喜用五行和大运流年"],["新人派对","新","刚来玄机阁？报个到，认识新朋友"],["深夜语音电台","音","按住说话发语音，夜里慢慢聊"]];
+$("xjRoomList").innerHTML='<div class="xj-room-grid">'+ROOMS.map(function(r,i){
+  return '<button type="button" class="xj-room-card" data-room="'+i+'">'
+    +'<span class="rg">'+esc(r[1])+'</span><b>'+esc(r[0])+'</b>'
+    +'<span>群聊房间 · 每房最多100人</span><span>'+esc(r[2])+'</span></button>';
+}).join("")+"</div>";
 $("xjRoomList").querySelectorAll("[data-room]").forEach(function(b){
   b.addEventListener("click",function(){
     var r=ROOMS[Number(b.getAttribute("data-room"))];
@@ -7674,13 +7732,30 @@ $("xjMatchBtn").addEventListener("click",function(){
     :"属相相冲，节奏差异大，相处要留空间，重要决定慢慢商量。";
   function westernSign(m,d){var z=["摩羯座","水瓶座","双鱼座","白羊座","金牛座","双子座","巨蟹座","狮子座","处女座","天秤座","天蝎座","射手座","摩羯座"],cut=[19,18,20,19,20,20,22,22,22,22,21,21];return d<cut[m-1]?z[m-1]:z[m];}
   function lifeNum(x){var n=(String(x.y)+String(x.m)+String(x.d)).split("").reduce(function(t,c){return t+Number(c);},0);while(n>9)n=String(n).split("").reduce(function(t,c){return t+Number(c);},0);return n;}
-  var dims="属相 "+score+" 分 · 星座 "+westernSign(a.m,a.d)+" × "+westernSign(b.m,b.d)+" · 生命灵数 "+lifeNum(a)+" × "+lifeNum(b);
+  var signA=westernSign(a.m,a.d),signB=westernSign(b.m,b.d);
+  var ELEM={"白羊座":"火","狮子座":"火","射手座":"火","金牛座":"土","处女座":"土","摩羯座":"土",
+    "双子座":"风","天秤座":"风","水瓶座":"风","巨蟹座":"水","天蝎座":"水","双鱼座":"水"};
+  var ea=ELEM[signA],eb=ELEM[signB];
+  var signScore,signText;
+  if(signA===signB){signScore=84;signText="同星座，性情节奏相近，懂彼此的点，也容易在同一处较劲。";}
+  else if(ea===eb){signScore=90;signText="同属"+ea+"象星座，气场同频，相处自然不费力。";}
+  else if((ea==="火"&&eb==="风")||(ea==="风"&&eb==="火")){signScore=88;signText="火象与风象相生，一个点火一个助燃，互相激发。";}
+  else if((ea==="土"&&eb==="水")||(ea==="水"&&eb==="土")){signScore=87;signText="土象与水象相滋，一个稳根基一个给滋养，踏实长久。";}
+  else if((ea==="火"&&eb==="水")||(ea==="水"&&eb==="火")){signScore=62;signText="火象与水象一热一凉，吸引力强但节奏要磨合，少用情绪说话。";}
+  else if((ea==="土"&&eb==="风")||(ea==="风"&&eb==="土")){signScore=66;signText="土象重实际、风象重想法，互补也易互相嫌慢嫌飘，多换位。";}
+  else{signScore=72;signText="元素不同，性格互补，差异正是彼此学习的地方。";}
+  var la=lifeNum(a),lb=lifeNum(b);
+  var lifeScore=la===lb?86:Math.abs(la-lb)<=2?80:70;
+  var compat=Math.round(score*0.45+signScore*0.35+lifeScore*0.20);
+  var compatLevel=compat>=88?"天作之合":compat>=78?"相当合拍":compat>=68?"互补磨合":"差异较大";
+  var dims="属相 "+score+" 分 · 星座匹配 "+signScore+" 分 · 生命灵数 "+la+" × "+lb;
   $("xjMatchResult").innerHTML='<div style="margin-top:16px;text-align:center">'
-    +'<div style="font-size:40px;font-weight:800;color:var(--red)">'+score+' 分</div>'
-    +'<p class="lead" style="margin:6px 0 0">属'+za+" × 属"+zb+"<br>"+dims+"<br>"+verdict+"</p>"
+    +'<div style="font-size:15px;color:var(--ink2)">兼容度 · '+compatLevel+'</div>'
+    +'<div style="font-size:44px;font-weight:800;color:var(--red)">'+compat+' 分</div>'
+    +'<p class="lead" style="margin:6px 0 0">属'+za+" × 属"+zb+"<br>"+signA+"（"+ea+"象） × "+signB+"（"+eb+"象）<br>"+dims+"<br>"+signText+"<br>"+verdict+"</p>"
     +'<div class="xj-share-row" style="justify-content:center"><button class="xj-share-btn" type="button" id="xjMatchShare">分享合盘</button></div></div>';
   $("xjMatchShare").addEventListener("click",function(){
-    openShare("好友合盘",["属"+za+" × 属"+zb+"，合盘 "+score+" 分",verdict]);
+    openShare("好友合盘",["属"+za+" × 属"+zb+"，"+signA+" × "+signB+"，兼容度 "+compat+" 分（"+compatLevel+"）",signText]);
   });
 });
 renderPosts();
@@ -8019,7 +8094,7 @@ $("xjStarBtn").addEventListener("click",function(){
   function renderVote(){
     $("xjVoteBox").innerHTML=opts.map(function(o,i){
       return '<button type="button" class="xj-list-item" data-vote="'+i+'"><span class="xj-li-main"><b>'+o+'</b>'
-        +(vote?(vote.idx===i?'<span>你选的这一项 · 已记录</span>':'<span>已投票，可改选</span>'):'<span>点一下投票</span>')
+        +(vote?(vote.idx===i?'<span>✓ 你选的这一项 · 已记录</span>':'<span>已投票，可改选</span>'):'<span>点一下投票</span>')
         +'</span><span>›</span></button>';
     }).join("");
     $("xjVoteBox").querySelectorAll("[data-vote]").forEach(function(b){
@@ -8598,7 +8673,7 @@ if(typeof window.renderZodiacCard==="function"){
 }
 var phoneObs=new MutationObserver(function(){
   var box=$("phoneResult");
-  if(!box||!box.innerHTML.trim()||box.querySelector("#xjPhoneShare"))return;
+  if(!box||!box.innerHTML.trim()||box.querySelector("#xjPhoneShare")||box.querySelector("#xjPhoneShareTop"))return;
   var row=document.createElement("div");row.className="xj-share-row";
   row.innerHTML='<button class="xj-share-btn" type="button" id="xjPhoneShare">分享测号结果</button>';
   box.appendChild(row);
@@ -8780,7 +8855,11 @@ function goPanel(name){if(typeof window.showPanel==="function")window.showPanel(
   card.className="card xj-hl-home";card.id="xjHlHome";
   card.innerHTML='<div class="sec-head" style="margin-top:0"><h2>今日黄历</h2>'
     +'<button type="button" id="xjHlMore">查其他日期 ›</button></div>'
-    +'<div id="xjHlHomeBody"></div>';
+    +'<div id="xjHlHomeBody"></div>'
+    +'<div class="xj-crow" style="margin-top:12px">'
+    +'<button class="xj-btn ghost2" type="button" data-hl-go="phone">测我的手机号</button>'
+    +'<button class="xj-btn ghost2" type="button" data-hl-go="fortune">看我的运势</button>'
+    +'<button class="xj-btn ghost2" type="button" data-hl-go="opening">开业吉日</button></div>';
   strip.parentNode.insertBefore(card,strip.nextSibling);
   strip.style.display="none";
   function sync(){var b=$("xjHlHomeBody");if(b&&hl.innerHTML){b.innerHTML=hl.innerHTML;var dup=b.querySelector(".xj-auto-share");if(dup)dup.remove();}}
@@ -8793,6 +8872,14 @@ function goPanel(name){if(typeof window.showPanel==="function")window.showPanel(
     if(d&&d.value===today&&hl.innerHTML!==todayHtml){todayHtml=hl.innerHTML;sync();}
   }).observe(hl,{childList:true});
   $("xjHlMore").addEventListener("click",function(){goPanel("huangli");});
+  card.querySelectorAll("[data-hl-go]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var id=b.getAttribute("data-hl-go");
+      if(id==="phone"){goPanel("phone");return;}
+      var t=document.querySelector('[data-tool="'+id+'"]');
+      if(t)t.click();
+    });
+  });
 })();
 
 /* ---- 签到提醒横幅 ---- */
@@ -9383,7 +9470,7 @@ function openShare2(title,lines){
 /* ---- 补齐各工具分享入口 ---- */
 (function(){
   var TARGETS=[
-    ["phoneResult","手机号测算"],["batchResult","批量测号"],["tailResult","选全吉尾号"],
+    ["batchResult","批量测号"],["tailResult","选全吉尾号"],
     ["plateResult","车牌门牌测算"],["bzResult","八字排盘"],["hlBody","今日黄历"],
     ["xjHlHomeBody","今日黄历"]
   ];
