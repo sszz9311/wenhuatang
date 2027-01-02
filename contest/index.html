@@ -60,7 +60,7 @@ details{margin-top:10px}summary{cursor:pointer;font-size:13px;color:#555;padding
 .hist{font-size:12px;line-height:1.6;border-top:1px solid #eee;padding:8px 0;color:#222;word-break:break-word}
 .strip{display:flex;gap:8px;overflow-x:auto;max-width:100%;padding:6px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .strip::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;background:#fff;border:1px solid #ddd;border-radius:10px;padding:9px 11px;min-width:118px;cursor:pointer;text-align:left;color:#111}
+.chip{flex:0 0 auto;background:#fff;border:1px solid #ddd;border-radius:16px;padding:12px;min-width:118px;cursor:pointer;text-align:left;color:#111}
 .chip.on{border-color:#f0b90b}
 .chip .s{font-weight:800}
 .score{display:inline-block;border-radius:4px;padding:1px 6px;font-size:11px;font-weight:700;margin-top:5px}
@@ -113,16 +113,19 @@ h2{color:#fff;font-size:18px}
 .hist{color:#222;border-top:1px solid #eee}
 summary{color:#444}
 footer{color:#8b96c9}
-.kcard{background:#fff;color:#111;border-radius:16px;padding:14px;margin:10px 0;max-width:100%}
+.kcard{background:#fff;color:#111;border:1px solid #e5e7eb;border-radius:16px;padding:12px;margin:10px 0;max-width:100%}
 .kcard h2{color:#111;font-size:20px;margin:0}
 .kcard .note{color:#666}
-.kcard .chip{background:#f2f3f5;border:1px solid #e5e7eb;color:#111;min-width:104px}
-.kcard .chip.on{background:#d81f3e;border-color:#d81f3e;color:#fff}
+.kcard .chip{background:#f2f3f5;border:1px solid #e5e7eb;color:#111;min-width:132px}
+.kcard .chip.on{background:#fffbeb!important;border-color:#f0b90b!important;color:#111!important}
 .kcard .chip.on .red,.kcard .chip.on .green{color:#fff}
 .kprice{font-size:40px;font-weight:800;color:#d81f3e;font-family:ui-monospace,Menlo,monospace;line-height:1.15}
+.kpricerow{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;font-size:12.5px;font-weight:700;color:#333;margin:8px 0 2px}
+.kpricerow #kLast{font-size:15px;font-weight:900}
+.chip .score{margin-top:0}
 .kbtns button{background:#fff;color:#666;border:1px solid #ddd;border-radius:999px;padding:7px 16px}
-.kbtns button.on{background:#111;color:#fff;font-weight:700}
-.indline{font-size:13px;font-family:ui-monospace,Menlo,monospace;margin:8px 0;display:flex;flex-wrap:wrap;gap:10px}
+.kbtns button.on{background:#f0b90b;color:#3a2a00;border-color:#f0b90b;font-weight:800}
+.indline{font-size:12px;color:#555;margin:8px 0;line-height:1.7}
 .pospnl{text-align:center;font-size:20px;font-weight:800;margin:8px 0 2px;font-variant-numeric:tabular-nums}
 .tpsl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .tpsl div{border-radius:8px;padding:7px 9px;font-size:13px;min-width:0;overflow-wrap:anywhere}
@@ -201,7 +204,7 @@ h2{color:#111!important}
 .red{color:#d81f3e!important}.green{color:#0a8a4d!important}
 .boardbtns button{background:#fff!important;color:#111!important;border:1px solid #e8d48a!important}
 .boardbtns button.on{background:linear-gradient(180deg,#ffd970,#f0b90b)!important;color:#111!important;border-color:#f0b90b!important}
-.chip{background:#f7f8fa!important;border:1px solid #e5e7eb!important;color:#111!important}
+.chip{background:#fff!important;border:1px solid #e5e7eb!important;color:#111!important}
 .chip .mut{color:#777!important}
 .btn{background:#fff!important;color:#111!important;border:1px solid #e8d48a!important}
 .btn.gold{background:linear-gradient(180deg,#ffd970,#f0b90b)!important;color:#111!important;border-color:#f0b90b!important}
@@ -2803,15 +2806,16 @@ function renderOpt(){
 function renderKline(){
  const c=SNAP.coins.find(x=>x.symbol===curSym)||SNAP.coins[0];
  const lv=live[curSym];
- return '<h2>📈 K线 · 15 品种打分牌 <span class="sim">模拟·不是真钱</span></h2><div class="note">这里是官方比赛固定15品种，打分每10秒与K线同源同步（公开市场1时K线公式分），仅供参考；现价与K线取自公开市场数据。行情超过90秒没更新的品种会变灰。点品种看它的K线。</div><div class="note">想加自己感兴趣的品种，去「总冠军」页签的「我的赛季」点「＋加品种」。自选只存你手机、只进你的赛季，不影响官方比赛和排名。</div><div class="kcard"><h2>'+c.symbol+' '+esc(c.name)+' <span class="badge" style="background:#fff3cd;color:#8a6d00">永续</span></h2>'
+ return '<h2>📈 K线 · 15 品种打分牌 <span class="sim">模拟·不是真钱</span></h2><div class="note">这里是官方比赛固定15品种，打分每10秒与K线同源同步（公开市场1时K线公式分），仅供参考；现价与K线取自公开市场数据。行情超过90秒没更新的品种会变灰。点品种看它的K线。</div><div class="note">想加自己感兴趣的品种，去「总冠军」页签的「我的赛季」点「＋加品种」。自选只存你手机、只进你的赛季，不影响官方比赛和排名。</div><div class="kcard"><h2>'+c.symbol+' '+esc(c.name)+' <span class="badge" style="background:#fff3cd;color:#8a6d00">永续</span> '+scoreBadge(c)+'</h2>'
  +'<div class="strip" id="coinStrip">'+SNAP.coins.map(x=>{const l=live[x.symbol];const last=l?l.last:x.last,chg=l?l.chg:x.chg24;
-   return '<button class="chip '+(x.symbol===curSym?'on':'')+'" data-sym="'+x.symbol+'"><div class="s">'+x.symbol+' '+esc(x.name)+'</div><div class="livepx">'+price(last)+' <span class="'+cls(chg)+'">'+pct(chg)+'</span></div>'+scoreBadge(x)+'</button>'}).join('')+'</div>'
+   return '<button class="chip '+(x.symbol===curSym?'on':'')+'" data-sym="'+x.symbol+'"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px"><span class="s">'+x.symbol+'</span>'+scoreBadge(x)+'</div><div class="small mut">'+esc(x.name)+'</div><div class="livepx">'+price(last)+' <span class="'+cls(chg)+'">'+pct(chg)+'</span></div></button>'}).join('')+'</div>'
  +'<div class="note">打分牌：红=可开多、绿=可开空、黄=观望、灰=旧行情无信号。公式评分仅供参考、不是胜率。行情数据时间 '+bj(new Date(c.quoteTs).toISOString())+'（北京时间）'+(c.stale?' · '+esc(c.staleReason||''):'')+'</div>'
- +'<div class="kprice" id="kLast">'+price(lv?lv.last:c.last)+'</div>'
- +'<div id="kChg" class="'+cls(lv?lv.chg:c.chg24)+'" style="font-weight:700">'+pct(lv?lv.chg:c.chg24)+'（24h）</div>'
- +'<div class="small mut" id="kInfo">'+esc(c.note||'')+'</div>'
+ +'<div class="kpricerow"><span>最新价 <b id="kLast">'+price(lv?lv.last:c.last)+'</b></span>'
+ +'<span id="kChg" class="'+cls(lv?lv.chg:c.chg24)+'">'+pct(lv?lv.chg:c.chg24)+'（24h）</span>'
+ +'<span class="mut">压力 '+price(c.resistance)+' · 支撑 '+price(c.support)+'</span>'
+ +'<span class="small mut" id="kInfo">'+esc(c.note||'')+'</span></div>'
  +'<div class="kbtns">'+[['1m','1分'],['15m','15分'],['4H','4时'],['1D','1日']].map(([b,t])=>'<button data-bar="'+b+'" class="'+(curBar===b?'on':'')+'">'+t+'</button>').join('')+'<span class="small mut" id="kState" style="align-self:center"></span></div>'
- +'<div class="indline"><span style="color:#0891b2">VWAP</span><span style="color:#d81f3e">SAR</span><span style="color:#d81f3e">压力 '+price(c.resistance)+'</span><span style="color:#0a8a4d">支撑 '+price(c.support)+'</span><span style="color:#2563eb">EMA9</span><span style="color:#f59e0b">EMA21</span><span style="color:#0a8a4d">九转</span><span class="mut">最高 '+c.leverage+'倍</span></div>'
+ +'<div class="indline">指标：<span style="color:#f59e0b">橙线 EMA9</span>、<span style="color:#3b82c4">蓝线 EMA21</span>、<span style="color:#8b6cff">紫虚线 VWAP</span>、黑空心圈 SAR、<span style="color:#d81f3e">红虚线压力 '+price(c.resistance)+'</span>、<span style="color:#0a8a4d">绿虚线支撑 '+price(c.support)+'</span>、红「买」绿「卖」为 EMA 金叉死叉标记、数字为 TD 九转，下方 MACD 与 SKDJ。<span class="mut">最高 '+c.leverage+'倍</span></div>'
  +'<canvas id="kCanvas" width="800" height="540"></canvas></div>';
 }
 /* ===== 我的赛季 / 邀请中心 / VIP ===== */
@@ -3011,7 +3015,7 @@ async function loadCandles(){
 function emaArr(vals,n){const k=2/(n+1);let e=vals[0];return vals.map(v=>e=v*k+e*(1-k))}
 function drawK(cs){
  const cv=$('#kCanvas');if(!cv)return;const ctx=cv.getContext('2d');
- const W=cv.width=cv.clientWidth*2,H=cv.height=1080,pad=110,right=24;
+ const W=cv.width=cv.clientWidth*2,H=cv.height=1080,pad=24,right=110;
  const mainH=600,macdY=640,macdH=180,skdjY=850,skdjH=180;
  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
  const coin=SNAP.coins.find(x=>x.symbol===curSym)||{};
@@ -3020,48 +3024,53 @@ function drawK(cs){
  if(coin.support&&coin.support>lo*0.85)lo=Math.min(lo,coin.support);
  const rg=hi-lo||1,X=i=>pad+(W-pad-right)*i/(cs.length-1),Y=v=>36+(mainH-60)*(1-(v-lo)/rg);
  ctx.font='21px sans-serif';
- for(let i=0;i<=4;i++){const v=lo+rg*i/4,y=Y(v);ctx.strokeStyle='#eef0f3';ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-right,y);ctx.stroke();ctx.fillStyle='#666';ctx.fillText(price(v),6,y+7)}
+ for(let i=0;i<=4;i++){const v=lo+rg*i/4,y=Y(v);ctx.strokeStyle='#eef0f3';ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-right,y);ctx.stroke();ctx.fillStyle='#8a8f98';ctx.fillText(price(v),W-right+10,y+7)}
  const bw=Math.max(3,(W-pad-right)/cs.length*0.62);
- cs.forEach((c,i)=>{const up=c.c>=c.o;ctx.strokeStyle=ctx.fillStyle=up?'#e5484d':'#159947';
+ cs.forEach((c,i)=>{const up=c.c>=c.o;ctx.strokeStyle=ctx.fillStyle=up?'#d81f3e':'#0a8a4d';
   ctx.beginPath();ctx.moveTo(X(i),Y(c.h));ctx.lineTo(X(i),Y(c.l));ctx.stroke();
   const y1=Y(Math.max(c.o,c.c)),y2=Y(Math.min(c.o,c.c));ctx.fillRect(X(i)-bw/2,y1,bw,Math.max(2,y2-y1))});
  const closes=cs.map(c=>c.c),e9=emaArr(closes,9),e21=emaArr(closes,21);
  const line=(arr,color,y0=0,hh=mainH,top=36)=>{ctx.strokeStyle=color;ctx.lineWidth=2.4;ctx.beginPath();arr.forEach((v,i)=>{if(v==null)return;const y=top+(hh-60)*(1-(v-lo)/rg);i===0?ctx.moveTo(X(i),y):ctx.lineTo(X(i),y)});ctx.stroke();ctx.lineWidth=1};
- line(e9,'#2563eb');line(e21,'#f59e0b');
+ line(e9,'#f59e0b');line(e21,'#3b82c4');
  // VWAP
- let pv=0,vv=0;const vwap=cs.map(c=>{const tp=(c.h+c.l+c.c)/3;pv+=tp*(c.v||1);vv+=(c.v||1);return pv/vv});line(vwap,'#9333ea');
+ let pv=0,vv=0;const vwap=cs.map(c=>{const tp=(c.h+c.l+c.c)/3;pv+=tp*(c.v||1);vv+=(c.v||1);return pv/vv});ctx.setLineDash([8,6]);line(vwap,'#8b6cff');ctx.setLineDash([]);
  // SAR parabolic
  let sar=cs[0].l,ep=cs[0].h,af=0.02,up=true;ctx.strokeStyle='#111';cs.forEach((c,i)=>{
    if(i>0){sar=sar+af*(ep-sar);if(up){if(c.l<sar){up=false;sar=ep;ep=c.l;af=0.02}else if(c.h>ep){ep=c.h;af=Math.min(0.2,af+0.02)}}
    else{if(c.h>sar){up=true;sar=ep;ep=c.h;af=0.02}else if(c.l<ep){ep=c.l;af=Math.min(0.2,af+0.02)}}}
    ctx.beginPath();ctx.arc(X(i),Y(sar),4.5,0,7);ctx.stroke()});
  // support / resistance
- const dash=(v,color,label)=>{if(!v||v<lo||v>hi)return;ctx.strokeStyle=color;ctx.setLineDash([10,8]);ctx.beginPath();ctx.moveTo(pad,Y(v));ctx.lineTo(W-right,Y(v));ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=color;ctx.fillText(label+' '+price(v),W-300,Y(v)-8)};
- dash(coin.resistance,'#e5484d','压力');dash(coin.support,'#159947','支撑');
+ const dash=(v,color,label)=>{if(!v||v<lo||v>hi)return;ctx.strokeStyle=color;ctx.setLineDash([10,8]);ctx.beginPath();ctx.moveTo(pad,Y(v));ctx.lineTo(W-right,Y(v));ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=color;ctx.fillText(label+' '+price(v),pad+8,Y(v)-8)};
+ dash(coin.resistance,'#d81f3e','压力');dash(coin.support,'#0a8a4d','支撑');
  // buy/sell EMA cross + TD sequential
  let tdUp=0,tdDn=0;ctx.font='bold 22px sans-serif';
  cs.forEach((c,i)=>{
   if(i>4){tdUp=c.c>cs[i-4].c?tdUp+1:0;tdDn=c.c<cs[i-4].c?tdDn+1:0;
-   const n=Math.max(tdUp,tdDn);if(n>=1&&n<=9&&i%2===0){ctx.fillStyle=tdUp?'#e5484d':'#159947';ctx.fillText(n,X(i)-6,tdUp?Y(c.h)-12:Y(c.l)+28)}}
-  if(i>0&&e9[i-1]<=e21[i-1]&&e9[i]>e21[i]){ctx.fillStyle='#e5484d';ctx.fillText('买',X(i)-11,Y(c.l)+52)}
-  if(i>0&&e9[i-1]>=e21[i-1]&&e9[i]<e21[i]){ctx.fillStyle='#159947';ctx.fillText('卖',X(i)-11,Y(c.h)-34)}
+   const n=Math.max(tdUp,tdDn);if(n>=5&&n<=9){ctx.fillStyle=tdUp?'#d81f3e':'#0a8a4d';ctx.fillText(n,X(i)-6,tdUp?Y(c.h)-12:Y(c.l)+28)}}
+  if(i>0&&e9[i-1]<=e21[i-1]&&e9[i]>e21[i]){ctx.fillStyle='#d81f3e';ctx.beginPath();ctx.roundRect(X(i)-22,Y(c.l)+10,44,30,6);ctx.fill();ctx.fillStyle='#fff';ctx.fillText('买',X(i)-11,Y(c.l)+32)}
+  if(i>0&&e9[i-1]>=e21[i-1]&&e9[i]<e21[i]){ctx.fillStyle='#0a8a4d';ctx.beginPath();ctx.roundRect(X(i)-22,Y(c.h)-40,44,30,6);ctx.fill();ctx.fillStyle='#fff';ctx.fillText('卖',X(i)-11,Y(c.h)-18)}
  });
- ctx.font='21px sans-serif';ctx.fillStyle='#2563eb';ctx.fillText('EMA9',pad+6,28);ctx.fillStyle='#f59e0b';ctx.fillText('EMA21',pad+95,28);
- ctx.fillStyle='#9333ea';ctx.fillText('VWAP',pad+200,28);ctx.fillStyle='#111';ctx.fillText('○SAR  红买绿卖  数字=TD九转',pad+290,28);
+ ctx.font='21px sans-serif';ctx.fillStyle='#f59e0b';ctx.fillText('EMA9',pad+6,28);ctx.fillStyle='#3b82c4';ctx.fillText('EMA21',pad+95,28);
+ ctx.fillStyle='#8b6cff';ctx.fillText('VWAP',pad+200,28);ctx.fillStyle='#111';ctx.fillText('○SAR  红买绿卖  数字=TD九转',pad+290,28);
+ // 最新价虚线 + 右侧黑牌（照空间版）
+ const lastC=cs[cs.length-1];
+ if(lastC){ctx.strokeStyle='rgba(17,17,17,.45)';ctx.setLineDash([4,6]);ctx.beginPath();ctx.moveTo(pad,Y(lastC.c));ctx.lineTo(W-right,Y(lastC.c));ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#111';ctx.beginPath();ctx.roundRect(W-right+4,Y(lastC.c)-15,right-12,30,5);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='bold 20px sans-serif';ctx.fillText(price(lastC.c),W-right+12,Y(lastC.c)+7);ctx.font='21px sans-serif'}
  // MACD
  const e12=emaArr(closes,12),e26=emaArr(closes,26),dif=closes.map((_,i)=>e12[i]-e26[i]),dea=emaArr(dif,9),hist=dif.map((v,i)=>(v-dea[i])*2);
  const mh=Math.max(...hist.map(Math.abs),...dif.map(Math.abs),1e-9),MY=v=>macdY+macdH/2-(v/mh)*(macdH/2-14);
  ctx.fillStyle='#111';ctx.fillText('MACD',pad+6,macdY+24);ctx.strokeStyle='#ddd';ctx.beginPath();ctx.moveTo(pad,MY(0));ctx.lineTo(W-right,MY(0));ctx.stroke();
- hist.forEach((v,i)=>{ctx.fillStyle=v>=0?'#e5484d':'#159947';ctx.fillRect(X(i)-bw/2,Math.min(MY(0),MY(v)),bw,Math.max(2,Math.abs(MY(v)-MY(0))))});
+ hist.forEach((v,i)=>{ctx.fillStyle=v>=0?'#d81f3e':'#0a8a4d';ctx.fillRect(X(i)-bw/2,Math.min(MY(0),MY(v)),bw,Math.max(2,Math.abs(MY(v)-MY(0))))});
  const sub=(arr,color,top,hh,mn,mx)=>{ctx.strokeStyle=color;ctx.lineWidth=2.2;ctx.beginPath();arr.forEach((v,i)=>{const y=top+hh-((v-mn)/(mx-mn||1))*hh;i===0?ctx.moveTo(X(i),y):ctx.lineTo(X(i),y)});ctx.stroke();ctx.lineWidth=1};
- sub(dif,'#2563eb',macdY+10,macdH-20,-mh,mh);sub(dea,'#f59e0b',macdY+10,macdH-20,-mh,mh);
+ sub(dif,'#3b82c4',macdY+10,macdH-20,-mh,mh);sub(dea,'#f59e0b',macdY+10,macdH-20,-mh,mh);
  // SKDJ (slow KDJ)
  let K=50,D=50;const ks=[],ds=[],js=[];
  cs.forEach((c,i)=>{const s=cs.slice(Math.max(0,i-8),i+1),hh=Math.max(...s.map(x=>x.h)),ll=Math.min(...s.map(x=>x.l));
   const rsv=hh===ll?50:(c.c-ll)/(hh-ll)*100;K=K*2/3+rsv/3;D=D*2/3+K/3;ks.push(K);ds.push(D);js.push(3*K-2*D)});
  ctx.fillStyle='#111';ctx.fillText('SKDJ',pad+6,skdjY+24);
- [20,80].forEach(v=>{const y=skdjY+skdjH-(v/100)*skdjH;ctx.strokeStyle='#e5e7eb';ctx.setLineDash([6,6]);ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-right,y);ctx.stroke();ctx.setLineDash([])});
- sub(ks,'#2563eb',skdjY,skdjH,0,100);sub(ds,'#f59e0b',skdjY,skdjH,0,100);sub(js,'#9333ea',skdjY,skdjH,0,100);
+ [20,50,80].forEach(v=>{const y=skdjY+skdjH-(v/100)*skdjH;ctx.strokeStyle='#eef0f3';ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-right,y);ctx.stroke();ctx.setLineDash([])});
+ sub(ks,'#3b82c4',skdjY,skdjH,0,100);sub(ds,'#f59e0b',skdjY,skdjH,0,100);
 }
 async function boot(){
  try{
@@ -3178,7 +3187,7 @@ renderKline=function(){
  if(curSym==='SPX'){
   return '<div class="kcard"><h2>SPX 标普500 <span class="badge" style="background:#eef1f5;color:#555">无永续合约</span></h2>'
   +'<div class="strip" id="coinStrip">'+SNAP.coins.map(x=>{const l=live[x.symbol];const last=l?l.last:x.last,chg=l?l.chg:x.chg24;
-    return '<button class="chip '+(x.symbol===curSym?'on':'')+'" data-sym="'+x.symbol+'"><div class="s">'+x.symbol+' '+esc(x.name)+'</div><div class="livepx">'+price(last)+' <span class="'+cls(chg)+'">'+pct(chg)+'</span></div>'+scoreBadge(x)+'</button>'}).join('')+'</div>'
+    return '<button class="chip '+(x.symbol===curSym?'on':'')+'" data-sym="'+x.symbol+'"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px"><span class="s">'+x.symbol+'</span>'+scoreBadge(x)+'</div><div class="small mut">'+esc(x.name)+'</div><div class="livepx">'+price(last)+' <span class="'+cls(chg)+'">'+pct(chg)+'</span></div></button>'}).join('')+'</div>'
   +'<div class="note" style="line-height:1.8">标普500没有对应永续合约（照空间版口径），这里只显示快照参考价 '+price(c.last)+'（'+pct(c.chg24)+'），不挂多空信号、不画永续K线。八个AI的永续比赛实际交易其余品种。</div></div>';
  }
  let h=_renderKlineOrig();
@@ -3521,7 +3530,7 @@ function renderUsOpt(){
 const _renderOptOrig=renderOpt;
 renderOpt=function(){
  const seg='<div class="seg"><button data-optview="simple" class="'+(optView==='simple'?'on':'')+'">🎟️ 简易期权</button><button data-optview="us" class="'+(optView==='us'?'on':'')+'">🇺🇸 美股期权</button></div>';
- return seg+(optView==='us'?'<h2>🇺🇸 美股期权 · 标准期权模拟赛 <span class="sim">模拟·不是真钱</span></h2>'+renderUsOpt():_renderOptOrig());
+ return seg+(optView==='us'?'<h2>🇺🇸 美股期权 · 标准期权模拟赛 <span class="sim">模拟·不是真钱</span></h2>'+renderUsOpt()+personalOptHtml():_renderOptOrig());
 };
 RENDER.opt=renderOpt;
 function bindUsOpt(){
@@ -3989,6 +3998,64 @@ renderUsOpt=function(){
  h+='<div class="card"><b>重置美股期权池</b><div class="small mut" style="margin:6px 0 10px">八人回到每人 $5,000 重新开始，只影响本机。我的账户不动。</div><button class="btn danger" id="usReset">重置美股期权</button></div>';
  return h;
 };
+/* 2027-01-02 18:31 个人期权链整块从我的赛季搬来期权页·美股期权（用户定版：它本来就是美股期权）；
+   必须定义在本作用域内（usUserState/saveUsUser/bsPrice 都是这里的局部函数），
+   字段/口径与原来一致，买入仍进我的美股期权账户（aiduel_usopt_user） */
+window.personalOptHtml=function(){
+ const u=usUserState();
+ return '<div class="card" id="mineOptCard"><h3 style="margin:2px 0 6px">🎯 我的期权（个人期权链）</h3>'
+ +'<div class="small mut" style="margin:6px 0;line-height:1.7">美股标准期权模拟估算，不是券商报价；买入进我的美股期权账户（可用 '+money(u.cash)+'），持仓就在本页上方看。</div>'
+ +'<div class="formgrid"><label>标的<select id="mineOptSym" class="inp">'+US_SYMS.map(x=>'<option value="'+x+'">'+x+' '+esc(NAMES[x]||'')+'</option>').join('')+'</select></label>'
+ +'<label>方向<select id="mineOptKind" class="inp"><option value="CALL">看涨</option><option value="PUT">看跌</option></select></label>'
+ +'<label>行权价（留空=平值附近）<input id="mineOptStrike" class="inp" type="number" inputmode="decimal" placeholder="自动"></label>'
+ +'<label>张数<input id="mineOptN" class="inp" type="number" inputmode="numeric" value="1" min="1" max="50"></label>'
+ +'<label>选AI<select id="mineOptAi" class="inp">'+AGENTS8.map(a=>'<option value="'+esc(a)+'">'+esc(a)+' · '+esc(AI_STYLES[a]||'')+'</option>').join('')+'</select></label></div>'
+ +'<button class="btn" id="mineOptAnalyze">让AI分析</button> <button class="btn gold" id="mineOptBuy">模拟买入期权</button>'
+ +'<div class="small" id="mineOptMsg" style="margin-top:8px;line-height:1.8"></div></div>';
+};
+const _busOpt2=bindUsOpt;
+bindUsOpt=function(){_busOpt2();
+/* 2027-01-02 18:05 我的期权补挑AI分析（和永续那边同款）：按现价/打分/波动率评这张合约值不值得买 */
+ const oa=$('#mineOptAnalyze');if(oa)oa.onclick=()=>{
+  const msg=t=>{const e=$('#mineOptMsg');if(e)e.innerHTML=t};
+  const sym=$('#mineOptSym').value,kind=$('#mineOptKind').value,ai=$('#mineOptAi').value;
+  const spot=spotOf(sym);
+  if(!spot)return msg(sym+' 暂时取不到行情，先换一个。');
+  if(!canAnalyze())return msg(vipGateMsg('AI 分析不限次'));
+  useAnalysis();
+  let strike=parseFloat($('#mineOptStrike').value);
+  if(!(strike>0)){const step=spot>=500?25:spot>=200?10:spot>=100?5:2.5;strike=Math.round(spot*(kind==='CALL'?1.03:0.97)/step)*step}
+  const exp=nextFridays(4)[1],days=Math.max(0.5,(exp-Date.now())/86400000);
+  const q=bsPrice(sym,spot,strike,days,kind);
+  const n=Math.max(1,Math.min(50,parseInt($('#mineOptN').value)||1));
+  const cost=q.price*100*n,sc=mineScore(sym),otm=(strike/spot-1)*100;
+  const dirOk=(kind==='CALL'&&sc>=55)||(kind==='PUT'&&sc<=45);
+  let verdict;
+  if(q.iv>=0.55)verdict='现在波动率（IV '+(q.iv*100).toFixed(0)+'%）偏高，权利金被抬贵了，追买容易买在高点，'+esc(ai)+'建议等波动率回落，或者换一张更远到期/更虚一点的。';
+  else if(dirOk)verdict='打分方向和这张期权顺路，权利金也不算贵，'+esc(ai)+'觉得可以小仓试；买完盯现价和打分，方向反了早点平，别扛到到期。';
+  else verdict='打分方向跟这张期权不顺路，'+esc(ai)+'建议先别买：要么换个方向，要么等打分走顺了再下手。';
+  msg('<b>'+esc(ai)+'（'+esc(AI_STYLES[ai]||'')+'）分析 '+esc(sym)+' 期权：</b>现价 '+price(spot)+'，打分 '+sc+' 分。这张是'+(kind==='CALL'?'看涨':'看跌')+'、行权价 '+price(strike)+'（离现价 '+(otm>=0?'+':'')+otm.toFixed(1)+'%）、到期 '+bj(exp.toISOString())+'（约 '+days.toFixed(1)+' 天）。'
+   +'权利金估算 '+money(q.price)+'/股，一张 '+money(q.price*100)+'，'+n+' 张共 '+money(cost)+'（模拟估算、非券商报价）；Delta '+q.delta.toFixed(2)+'、IV '+(q.iv*100).toFixed(0)+'%、Theta 每天约损 '+money(Math.abs(q.theta))+'/股。'
+   +verdict+'<br><span class="mut">风险提示：买期权最大亏损就是全部权利金 '+money(cost)+'，到期可能归零；波动率高时权利金贵。公式分析仅供参考、不是胜率，未接实时新闻。觉得行就点「模拟买入期权」。</span>');
+ };
+ const ob=$('#mineOptBuy');if(ob)ob.onclick=()=>{
+  const sym=$('#mineOptSym').value,kind=$('#mineOptKind').value;
+  const spot=spotOf(sym),msg=t=>{const e=$('#mineOptMsg');if(e)e.innerHTML=t};
+  if(!spot)return msg(sym+' 暂时取不到行情，先换一个。');
+  let strike=parseFloat($('#mineOptStrike').value);
+  if(!(strike>0)){const step=spot>=500?25:spot>=200?10:spot>=100?5:2.5;strike=Math.round(spot*(kind==='CALL'?1.03:0.97)/step)*step}
+  const exp=nextFridays(4)[1],days=Math.max(0.5,(exp-Date.now())/86400000);
+  const q=bsPrice(sym,spot,strike,days,kind);
+  const n=Math.max(1,Math.min(50,parseInt($('#mineOptN').value)||1));
+  const u=usUserState(),cost=q.price*100*n;
+  if(cost>u.cash)return msg('我的账户可用资金不够（'+money(u.cash)+'），减少张数或换一张便宜的。');
+  u.cash-=cost;
+  u.positions.unshift({sym:sym,kind:kind,strike:strike,expiryAt:exp.toISOString(),contracts:n,entryPremium:q.price,openedAt:Date.now(),
+   reason:'我的赛季个人期权链模拟买入，权利金为模拟估算'});
+  saveUsUser(u);render();
+  const _m=$('#mineOptMsg');if(_m)_m.innerHTML='已模拟买入 '+sym+' '+(kind==='CALL'?'看涨':'看跌')+' '+price(strike)+' '+n+'张，权利金 '+money(q.price)+'/股（模拟估算），到期 '+bj(exp.toISOString())+'。持仓就在本页上方「我的美股期权账户」里。';
+ };
+};
 bindUsOpt=function(){
  document.querySelectorAll('[data-optview]').forEach(b=>b.onclick=()=>{optView=b.dataset.optview;render()});
  document.querySelectorAll('[data-ussym]').forEach(b=>b.onclick=()=>{usSym=b.dataset.ussym;usSel=null;render()});
@@ -4068,17 +4135,6 @@ renderMine=function(){
   +(s.custom.length?'<optgroup label="我加的品种">'+s.custom.filter(x=>!INST[x]).map(opt).join('')+'</optgroup>':'');
  h=h.replace(/<label>品种<select id="mySym" class="inp">[\s\S]*?<\/select><\/label>/,
   '<label>品种<select id="mySym" class="inp">'+grouped+'</select></label>');
- /* 个人期权链 */
- const u=usUserState();
- h+='<details class="card" id="mineOptCard"><summary style="cursor:pointer;font-weight:700">🎯 我的期权（个人期权链）<span class="small mut" style="font-weight:400"> · 点开买期权</span></summary>'
- +'<div class="small mut" style="margin:6px 0;line-height:1.7">美股标准期权模拟估算，不是券商报价；买入进我的美股期权账户（可用 '+money(u.cash)+'），在期权页「美股期权」里看持仓。</div>'
- +'<div class="formgrid"><label>标的<select id="mineOptSym" class="inp">'+US_SYMS.map(x=>'<option value="'+x+'">'+x+' '+esc(NAMES[x]||'')+'</option>').join('')+'</select></label>'
- +'<label>方向<select id="mineOptKind" class="inp"><option value="CALL">看涨</option><option value="PUT">看跌</option></select></label>'
- +'<label>行权价（留空=平值附近）<input id="mineOptStrike" class="inp" type="number" inputmode="decimal" placeholder="自动"></label>'
- +'<label>张数<input id="mineOptN" class="inp" type="number" inputmode="numeric" value="1" min="1" max="50"></label>'
- +'<label>选AI<select id="mineOptAi" class="inp">'+AGENTS8.map(a=>'<option value="'+esc(a)+'">'+esc(a)+' · '+esc(AI_STYLES[a]||'')+'</option>').join('')+'</select></label></div>'
- +'<button class="btn" id="mineOptAnalyze">让AI分析</button> <button class="btn gold" id="mineOptBuy">模拟买入期权</button> <button class="btn" id="mineOptGo">去期权页看完整期权链</button>'
- +'<div class="small" id="mineOptMsg" style="margin-top:8px;line-height:1.8"></div></details>';
  return h;
 };
 RENDER.mine=renderMine;
@@ -4088,47 +4144,6 @@ bindMine=function(){
  const go=id=>{const el=$(id);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})};
  const ps=$('#pillAddSym');if(ps)ps.onclick=()=>go('#myNewSym');
  const pt=$('#pillTopUp');if(pt)pt.onclick=()=>go('#myTopUp');
- const og=$('#mineOptGo');if(og)og.onclick=()=>{curTab='opt';optView='us';render();window.scrollTo(0,0)};
- /* 2027-01-02 18:05 我的期权补挑AI分析（和永续那边同款）：按现价/打分/波动率评这张合约值不值得买 */
- const oa=$('#mineOptAnalyze');if(oa)oa.onclick=()=>{
-  const msg=t=>{const e=$('#mineOptMsg');if(e)e.innerHTML=t};
-  const sym=$('#mineOptSym').value,kind=$('#mineOptKind').value,ai=$('#mineOptAi').value;
-  const spot=spotOf(sym);
-  if(!spot)return msg(sym+' 暂时取不到行情，先换一个。');
-  if(!canAnalyze())return msg(vipGateMsg('AI 分析不限次'));
-  useAnalysis();
-  let strike=parseFloat($('#mineOptStrike').value);
-  if(!(strike>0)){const step=spot>=500?25:spot>=200?10:spot>=100?5:2.5;strike=Math.round(spot*(kind==='CALL'?1.03:0.97)/step)*step}
-  const exp=nextFridays(4)[1],days=Math.max(0.5,(exp-Date.now())/86400000);
-  const q=bsPrice(sym,spot,strike,days,kind);
-  const n=Math.max(1,Math.min(50,parseInt($('#mineOptN').value)||1));
-  const cost=q.price*100*n,sc=mineScore(sym),otm=(strike/spot-1)*100;
-  const dirOk=(kind==='CALL'&&sc>=55)||(kind==='PUT'&&sc<=45);
-  let verdict;
-  if(q.iv>=0.55)verdict='现在波动率（IV '+(q.iv*100).toFixed(0)+'%）偏高，权利金被抬贵了，追买容易买在高点，'+esc(ai)+'建议等波动率回落，或者换一张更远到期/更虚一点的。';
-  else if(dirOk)verdict='打分方向和这张期权顺路，权利金也不算贵，'+esc(ai)+'觉得可以小仓试；买完盯现价和打分，方向反了早点平，别扛到到期。';
-  else verdict='打分方向跟这张期权不顺路，'+esc(ai)+'建议先别买：要么换个方向，要么等打分走顺了再下手。';
-  msg('<b>'+esc(ai)+'（'+esc(AI_STYLES[ai]||'')+'）分析 '+esc(sym)+' 期权：</b>现价 '+price(spot)+'，打分 '+sc+' 分。这张是'+(kind==='CALL'?'看涨':'看跌')+'、行权价 '+price(strike)+'（离现价 '+(otm>=0?'+':'')+otm.toFixed(1)+'%）、到期 '+bj(exp.toISOString())+'（约 '+days.toFixed(1)+' 天）。'
-   +'权利金估算 '+money(q.price)+'/股，一张 '+money(q.price*100)+'，'+n+' 张共 '+money(cost)+'（模拟估算、非券商报价）；Delta '+q.delta.toFixed(2)+'、IV '+(q.iv*100).toFixed(0)+'%、Theta 每天约损 '+money(Math.abs(q.theta))+'/股。'
-   +verdict+'<br><span class="mut">风险提示：买期权最大亏损就是全部权利金 '+money(cost)+'，到期可能归零；波动率高时权利金贵。公式分析仅供参考、不是胜率，未接实时新闻。觉得行就点「模拟买入期权」。</span>');
- };
- const ob=$('#mineOptBuy');if(ob)ob.onclick=()=>{
-  const sym=$('#mineOptSym').value,kind=$('#mineOptKind').value;
-  const spot=spotOf(sym),msg=t=>{const e=$('#mineOptMsg');if(e)e.innerHTML=t};
-  if(!spot)return msg(sym+' 暂时取不到行情，先换一个。');
-  let strike=parseFloat($('#mineOptStrike').value);
-  if(!(strike>0)){const step=spot>=500?25:spot>=200?10:spot>=100?5:2.5;strike=Math.round(spot*(kind==='CALL'?1.03:0.97)/step)*step}
-  const exp=nextFridays(4)[1],days=Math.max(0.5,(exp-Date.now())/86400000);
-  const q=bsPrice(sym,spot,strike,days,kind);
-  const n=Math.max(1,Math.min(50,parseInt($('#mineOptN').value)||1));
-  const u=usUserState(),cost=q.price*100*n;
-  if(cost>u.cash)return msg('我的账户可用资金不够（'+money(u.cash)+'），减少张数或换一张便宜的。');
-  u.cash-=cost;
-  u.positions.unshift({sym:sym,kind:kind,strike:strike,expiryAt:exp.toISOString(),contracts:n,entryPremium:q.price,openedAt:Date.now(),
-   reason:'我的赛季个人期权链模拟买入，权利金为模拟估算'});
-  saveUsUser(u);render();
-  const _m=$('#mineOptMsg');if(_m)_m.innerHTML='已模拟买入 '+sym+' '+(kind==='CALL'?'看涨':'看跌')+' '+price(strike)+' '+n+'张，权利金 '+money(q.price)+'/股（模拟估算），到期 '+bj(exp.toISOString())+'。去期权页「美股期权」看持仓。';
- };
 };
 /* --- 设置照空间补：注册/登录、资料、备份、提醒双开关、注销 --- */
 function hashPw(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return 'h'+h.toString(36)}
@@ -4512,7 +4527,7 @@ boot();
 setInterval(()=>{const el=$('#clock');if(el)el.textContent=new Date().toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})},1000);
 const _rb=$('#refreshBtn');if(_rb)_rb.onclick=()=>{loadLive();if(curTab==='kline')loadCandles()};
 const _fb=$('#fsBtn');if(_fb)_fb.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102u',{updateViaCache:'none'}).catch(()=>{}))}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102v',{updateViaCache:'none'}).catch(()=>{}))}
 
 /* ===== 全扫修复层：缓存/ chips / 加品种中文搜索 / 删除自选 / 任务打卡 ===== */
 const _renderNoCache=render;
@@ -5085,11 +5100,19 @@ async function binanceCandles(code,bar,limit){
  throw lastErr||new Error('币安取数失败');
 }
 async function yahooDaily(code){
- const url='https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(code)+'?range=3mo&interval=1d';
+ const url='https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(code)+'?range=6mo&interval=1d';
  try{
-  const r=await fetchT('https://api.allorigins.win/raw?url='+encodeURIComponent(url),12000);
-  if(!r.ok)throw new Error('代理 http '+r.status);
-  const j=await r.json();
+  /* allorigins 偶发 408/522 超时（沙箱实测三次里一次成功给 128 根），raw 重试两次再走 /get 兜底 */
+  let j=null;
+  for(let att=0;att<2&&!j;att++){
+   try{const r=await fetchT('https://api.allorigins.win/raw?url='+encodeURIComponent(url),10000);
+    if(!r.ok)throw new Error('代理 http '+r.status);
+    j=await r.json()}catch(e1){}
+  }
+  if(!j){
+   const r2=await fetchT('https://api.allorigins.win/get?url='+encodeURIComponent(url),10000);
+   if(!r2.ok)throw new Error('代理 http '+r2.status);
+   const w=await r2.json();j=JSON.parse(w.contents)}
   const res=j&&j.chart&&j.chart.result&&j.chart.result[0];
   const q=res&&res.indicators&&res.indicators.quote&&res.indicators.quote[0];
   if(!res||!res.timestamp||!q)throw new Error('Yahoo 返回格式不对');
@@ -5107,11 +5130,16 @@ async function fetchCandlesSmart(code,bar,limit,instId){
   try{const rows=await binanceCandles(code,bar,limit);return{rows:rows,label:barLabelOf(bar),src:'binance',srcName:'币安'}}
   catch(e){klog('smart:binance:'+code+':'+bar,e)}
  }
- const td=await tencentDaily(code);
- if(td&&td.length>=10)return{rows:td.slice(-96),label:'日K线',src:'tencent',srcName:'腾讯'};
- klog('smart:tencent:'+code,'日K根数 '+(td?td.length:0)+'（不足10不用）');
- const yd=await yahooDaily(code);
- if(yd&&yd.length>=10)return{rows:yd.slice(-96),label:'日K线',src:'yahoo',srcName:'Yahoo'};
+ /* 美股日K：腾讯与 Yahoo(allorigins代理，沙箱实测 SOXL 6个月日K 128 根) 并行竞速，谁先给够≥10根用谁，
+      不再串行干等（此前串行链在用户手机上总超时，自选展开一直出不来图） */
+ const usPick=await new Promise(res=>{
+  let done=false,pend=2;
+  const tryR=(src,rows,srcName)=>{if(done)return;if(rows&&rows.length>=10){done=true;res({rows:rows.slice(-96),label:'日K线',src:src,srcName:srcName})}else if(--pend===0)res(null)};
+  tencentDaily(code).then(r=>tryR('tencent',r,'腾讯')).catch(()=>tryR('tencent',null,'腾讯'));
+  yahooDaily(code).then(r=>tryR('yahoo',r,'Yahoo')).catch(()=>tryR('yahoo',null,'Yahoo'));
+ });
+ if(usPick)return usPick;
+ klog('smart:usdaily:'+code,'腾讯/Yahoo 日K都没拿到≥10根');
  const sd=await stooqDaily(code);
  if(sd&&sd.length>=10)return{rows:sd.slice(-96),label:'日K线',src:'stooq',srcName:'Stooq'};
  klog('smart:stooq:'+code,'日K根数 '+(sd?sd.length:0)+'（不足10不用）');
@@ -5125,6 +5153,7 @@ async function okxCandles(code,bar,limit){
 async function customKlines(code){
  const kk=await fetchCandlesSmart(code,'15m',96);
  if(kk)return kk;
+ if(typeof US_GROUP!=='undefined'&&US_GROUP.includes(code)){klog('fail:'+code,'自选K线全部源取不到');return null}
  const kd=await fetchCandlesSmart(code,'1D',60);
  if(kd)return kd;
  klog('fail:'+code,'自选K线全部源取不到');
@@ -5372,10 +5401,9 @@ setTimeout(async()=>{try{const s=mine8State();await Promise.all((s.custom||[]).m
   box.innerHTML='<canvas width="680" height="240" style="width:100%;height:auto;background:#fff;border:1px solid #eee;border-radius:10px"></canvas>'
    +'<div class="small mut" style="margin:6px 0">'+esc(code)+' '+barLabel+' · 最新价 '+price(lastPx)+' · 公开市场数据'+(srcName?'（'+srcName+'）':'')+'</div>'
    +'<div class="formgrid"><label>选AI<select class="inp" data-cai>'+aiOpts+'</select></label>'
-   +'<label>方向<select class="inp" data-cside><option value="1">做多</option><option value="-1">做空</option></select></label>'
    +'<label>杠杆<select class="inp" data-clev><option>1</option><option>3</option><option>5</option><option selected>10</option><option>20</option><option>50</option></select></label>'
    +'<label>保证金（虚拟$）<input class="inp" data-cmargin type="number" inputmode="decimal" value="500" min="10"></label></div>'
-   +'<button class="btn" data-canalyze>让AI分析</button> <button class="btn gold" data-copen>模拟开仓</button>'
+   +'<button class="btn" data-canalyze>让AI分析</button> <span data-corder></span>'
    +'<div class="small" data-cmsg style="margin-top:8px;line-height:1.8"></div>';
   const cv=box.querySelector('canvas'),ctx=cv.getContext('2d');
   const hi=Math.max.apply(null,rows.map(x=>x.h)),lo=Math.min.apply(null,rows.map(x=>x.l)),rg=(hi-lo)||1;
@@ -5388,25 +5416,39 @@ setTimeout(async()=>{try{const s=mine8State();await Promise.all((s.custom||[]).m
    ctx.fillRect(i*bw+1,t,Math.max(2,bw-2),Math.max(2,bt-t));
   });
   const msgEl=box.querySelector('[data-cmsg]');
+  /* 2027-01-02 18:28 照空间版：方向由AI分析定，不让用户自己选方向；
+     分析出方向后只给一个「模拟下单（做多/做空）」按钮（颜色随方向），保证金/杠杆可改，
+     点了记入所选AI的我的赛季账户；AI说观望就不给下单按钮 */
+  const orderBox=box.querySelector('[data-corder]');
+  let ana=null;
+  box.querySelector('[data-cai]').onchange=()=>{ana=null;orderBox.innerHTML='';msgEl.innerHTML='换了AI，重新点「让AI分析」。'};
   box.querySelector('[data-canalyze]').onclick=()=>{
    if(!canAnalyze()){msgEl.textContent=vipGateMsg('AI 分析不限次');return}
    useAnalysis();
    const ai=box.querySelector('[data-cai]').value;
    const chg=(closes[closes.length-1]/closes[0]-1)*100,sc=mineScore(code);
+   const dir=sc>=55?1:sc<=45?-1:(chg>3?1:chg<-3?-1:0);
+   const risk=(typeof STYLE_RISK!=='undefined'&&STYLE_RISK[ai])||{};
+   if(risk.lev){const opts=[1,3,5,10,20,50];let pick=10;opts.forEach(o=>{if(o<=Math.min(risk.lev,50))pick=o});box.querySelector('[data-clev]').value=String(pick)}
+   ana=dir?{ai:ai,dir:dir}:null;
    msgEl.innerHTML='<b>'+esc(ai)+'（'+esc(AI_STYLES[ai]||'')+'）分析 '+esc(code)+'：</b>近'+(barLabel==='日K线'?rows.length+' 个交易日':'24小时')+'K线涨跌 '+pct(chg)+'，最新价 '+price(lastPx)+'，打分 '+sc+' 分。'
-    +(chg>3?'短线偏强，顺势做多占优，注意别追太满。':chg<-3?'短线偏弱，做空占优或等反弹。':'方向不明显，先观望等突破。')
+    +(chg>3?'短线偏强。':chg<-3?'短线偏弱。':'方向不明显。')
+    +(dir>0?'<b style="color:#d81f3e">AI 定方向：做多。</b>':dir<0?'<b style="color:#0a8a4d">AI 定方向：做空。</b>':'<b>AI 建议先观望，这次不开仓，可以换个AI看看。</b>')
     +' 公式分析仅供参考、不是胜率，未接实时新闻。'+(isVip()?'':'（免费版今天已用 '+analysisQuota()+'/3 次）');
-  };
-  box.querySelector('[data-copen]').onclick=()=>{
-   const s=mine8State(),ai=box.querySelector('[data-cai]').value,dir=+box.querySelector('[data-cside]').value,lev=+box.querySelector('[data-clev]').value,margin=+box.querySelector('[data-cmargin]').value;
-   const px=(live[code]&&live[code].last)||lastPx;
-   if(!px){msgEl.textContent='这个品种暂时取不到行情，先换一个。';return}
-   if(!(margin>=10)){msgEl.textContent='保证金至少填 10。';return}
-   const ag=s.agents[ai];
-   if(margin>ag.cash){msgEl.textContent=ai+' 可用资金不够，先追加本金或减小保证金。';return}
-   const fee=margin*lev*0.0005;ag.cash-=margin+fee;
-   ag.positions.unshift({sym:code,dir:dir,lev:lev,margin:margin,entry:px,openedAt:Date.now(),reason:ai+'（'+(AI_STYLES[ai]||'')+'）在自选品种里分析后手动模拟开仓，当时打分 '+mineScore(code)+' 分'});
-   saveMine8(s);render();
+   orderBox.innerHTML=dir?'<button class="btn" data-copen style="background:'+(dir>0?'#d81f3e':'#0a8a4d')+';border-color:transparent;color:#fff;font-weight:800">模拟下单（'+(dir>0?'做多':'做空')+'）</button>':'';
+   if(dir){
+    orderBox.querySelector('[data-copen]').onclick=()=>{
+     const s=mine8State(),lev=+box.querySelector('[data-clev]').value,margin=+box.querySelector('[data-cmargin]').value;
+     const px=(live[code]&&live[code].last)||lastPx;
+     if(!px){msgEl.textContent='这个品种暂时取不到行情，先换一个。';return}
+     if(!(margin>=10)){msgEl.textContent='保证金至少填 10。';return}
+     const ag=s.agents[ana.ai];
+     if(margin>ag.cash){msgEl.textContent=ana.ai+' 可用资金不够，先追加本金或减小保证金。';return}
+     const fee=margin*lev*0.0005;ag.cash-=margin+fee;
+     ag.positions.unshift({sym:code,dir:ana.dir,lev:lev,margin:margin,entry:px,openedAt:Date.now(),reason:ana.ai+'（'+(AI_STYLES[ana.ai]||'')+'）分析后按AI定的方向模拟下单（'+(ana.dir>0?'做多':'做空')+'），当时打分 '+mineScore(code)+' 分'});
+     saveMine8(s);render();
+    };
+   }
   };
  }
  /* 页面瘦身：收起平铺的分类面板与热门点选块（都进弹框）；自选展开换成上面的就地布局 */
@@ -5487,5 +5529,6 @@ setTimeout(async()=>{try{const s=mine8State();await Promise.all((s.custom||[]).m
 })();
 
 </script>
+
 </body>
 </html>
