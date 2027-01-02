@@ -2635,7 +2635,37 @@ let inviteNotice='';
 const AI_STYLES={GPT:'均衡双看',Claude:'趋势稳健',Gemini:'事件驱动',DeepSeek:'量化均值回归',Kimi:'期权与反转',豆包:'山寨涨幅',千问:'大票趋势',Grok:'动量激进'};
 function myInviteCode(){let c=LS.get('aiduel_my_invite_code','');if(!c){const ch='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';c='';const a=new Uint32Array(8);crypto.getRandomValues(a);a.forEach(n=>c+=ch[n%ch.length]);LS.set('aiduel_my_invite_code',c)}return c}
 function inviteLink(){return location.origin+location.pathname+'?invite='+myInviteCode()}
-function handleInviteParam(){try{const p=new URLSearchParams(location.search).get('invite');if(!p)return;const code=p.trim().toUpperCase();if(!/^[A-Z0-9]{4,16}$/.test(code)){inviteNotice='邀请码格式不正确，未绑定。';return}if(code===myInviteCode()){inviteNotice='这是你自己的邀请链接，不能绑定自己。';return}const b=LS.get('aiduel_bound_invite',null);if(b&&b.code){inviteNotice=b.code===code?'你已绑定邀请人 '+code+'。':'你已绑定邀请人 '+b.code+'，绑定后不可更改。';return}LS.set('aiduel_bound_invite',{code:code,at:new Date().toISOString()});inviteNotice='已通过邀请码 '+code+' 加入，邀请关系已绑定。'}catch(e){}}
+const CLOUD_URL="https://mgvvinzzpqyoufisizbb.supabase.co",CLOUD_KEY="sb_publishable_DyLmOwOeYRX6vCqVLx0mLw_2HbMEysd";let cloudOk=null;
+function myUid(){let u=LS.get('aiduel_uid','');if(!u||!/^[0-9a-f-]{36}$/i.test(u)){u=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0,v=c==='x'?r:(r&0x3|0x8);return v.toString(16)});LS.set('aiduel_uid',u)}return u}
+async function rpc(name,body){const ctl=('AbortController' in window)?new AbortController():null;const t=ctl?setTimeout(()=>ctl.abort(),8000):null;
+ try{const r=await fetch(CLOUD_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:{'apikey':CLOUD_KEY,'Authorization':'Bearer '+CLOUD_KEY,'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl?ctl.signal:undefined});
+ const tx=await r.text();let j=null;try{j=JSON.parse(tx)}catch(e){}if(!r.ok)throw new Error((j&&(j.message||j.hint))||('HTTP '+r.status));return j}
+ finally{if(t)clearTimeout(t)}}
+async function ensureCloudProfile(){try{const code=await rpc('ensure_profile',{p_app:'aiduel',p_id:myUid(),p_code:myInviteCode(),p_nickname:null});cloudOk=true;
+ if(code&&typeof code==='string'&&code!==myInviteCode())LS.set('aiduel_my_invite_code',code);return code}
+ catch(e){if(String(e&&e.message).indexOf('code_taken')>=0){LS.set('aiduel_my_invite_code','');return ensureCloudProfile()}cloudOk=false;throw e}}
+async function cloudBind(code){code=String(code||'').trim().toUpperCase();
+ if(!/^[A-Z0-9]{4,16}$/.test(code)){inviteNotice='邀请码格式不正确，未绑定。';return false}
+ if(code===myInviteCode()){inviteNotice='这是你自己的邀请链接，不能绑定自己。';return false}
+ const b=LS.get('aiduel_bound_invite',null);
+ if(b&&b.code&&!b.pending){inviteNotice=b.code===code?'你已绑定邀请人 '+code+'（关系已存服务器）。':'你已绑定邀请人 '+b.code+'，绑定后不可更改。';return b.code===code}
+ try{await ensureCloudProfile();const res=String(await rpc('bind_invite',{p_app:'aiduel',p_invitee:myUid(),p_code:code})||'');
+  if(res.indexOf('bound:')===0||res.indexOf('already_bound:')===0){const fc=res.split(':')[1]||code;
+   LS.set('aiduel_bound_invite',{code:fc,at:new Date().toISOString(),pending:false});
+   inviteNotice=fc===code?'已通过邀请码 '+fc+' 加入，邀请关系已存服务器。':'你已绑定邀请人 '+fc+'，绑定后不可更改。';return fc===code}
+  if(res==='self_invite_rejected'){inviteNotice='不能绑定自己的邀请码。';return false}
+  LS.set('aiduel_bound_invite',{code:code,at:new Date().toISOString(),pending:true});
+  inviteNotice='这个邀请码服务器上暂时没找到，已先记在本机，稍后自动重试同步。';return true}
+ catch(e){cloudOk=false;LS.set('aiduel_bound_invite',{code:code,at:new Date().toISOString(),pending:true});
+  inviteNotice='网络暂时连不上，已先记在本机，联网后自动同步到服务器。';return true}}
+function handleInviteParam(){try{const p=new URLSearchParams(location.search).get('invite');
+ ensureCloudProfile().then(async()=>{const b=LS.get('aiduel_bound_invite',null);
+  if(b&&b.code&&b.pending&&(!p||p.trim().toUpperCase()===b.code))await cloudBind(b.code)}).catch(()=>{});
+ if(!p)return;cloudBind(p).then(()=>{const el=document.querySelector('#snapInfo');if(el&&inviteNotice&&el.innerHTML.indexOf(inviteNotice)<0)el.innerHTML+='<br><b style="color:#ffc94d">'+esc(inviteNotice)+'</b>';if(curTab==='invite')render()})}catch(e){}}
+async function loadMyInvites(){const el=document.querySelector('#invList');if(!el)return;
+ try{await ensureCloudProfile();const rows=await rpc('my_invites',{p_app:'aiduel',p_code:myInviteCode()});const list=Array.isArray(rows)?rows:[];
+  el.innerHTML='<b>我邀请的好友：'+list.length+' 人</b>（已存服务器，换手机也能看到）'+(list.length?'<div style="margin-top:8px;line-height:1.9">'+list.map(r=>{const d=r.bound_at?new Date(r.bound_at):null;return '好友 '+esc(r.invitee_masked||'')+(d&&!isNaN(d)?' · '+d.toLocaleDateString()+' 绑定':'')}).join('<br>')+'</div>':'<div class="small mut" style="margin-top:6px">还没有好友通过你的链接进来，把链接发出去吧。</div>')}
+ catch(e){el.innerHTML='<b>我邀请的好友</b><div class="small mut" style="margin-top:6px">网络暂时连不上服务器，先看不到名单，联网后刷新即可。邀请关系仍会先记在本机。</div>'}}
 async function copyText(t,el){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(e2){}ta.remove()}if(el)el.textContent=ok?'已复制 ✓':'复制没成功，请长按手动复制';return ok}
 function drawQR(cv,text,size){try{const qr=qrcode(0,'M');qr.addData(text);qr.make();const n=qr.getModuleCount(),quiet=2,cell=size/(n+quiet*2);cv.width=size;cv.height=size;const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,size,size);ctx.fillStyle='#111';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c))ctx.fillRect((c+quiet)*cell,(r+quiet)*cell,Math.ceil(cell),Math.ceil(cell));return true}catch(e){return false}}
 function mineState(){let s=LS.get('aiduel_mine_v1',null);if(!s||typeof s.cash!=='number'){s={capital:10000,invested:10000,cash:10000,positions:[],history:[],custom:[],startedAt:Date.now()};LS.set('aiduel_mine_v1',s)}return s}
@@ -2685,12 +2715,13 @@ function bindMine(){
 function renderInvite(){
  const code=myInviteCode(),link=inviteLink(),b=LS.get('aiduel_bound_invite',null);
  return '<h2>🎁 邀请中心</h2>'+(inviteNotice?'<div class="card" style="border-color:#ffc94d">'+esc(inviteNotice)+'</div>':'')
- +(b&&b.code?'<div class="card small">你已绑定邀请人：<b>'+esc(b.code)+'</b>（绑定后不可更改）</div>':'')
+ +(b&&b.code?'<div class="card small">你已绑定邀请人：<b>'+esc(b.code)+'</b>（绑定后不可更改'+(b.pending?'，待联网同步到服务器':'，关系已存服务器')+'）</div>':'')
  +'<div class="card"><div class="small mut">我的邀请码</div><div class="bigcode">'+esc(code)+'</div>'
  +'<label class="small mut">我的专属邀请链接</label><input id="invLink" class="inp" readonly value="'+esc(link)+'">'
  +'<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn gold" id="copyLink">一键复制链接</button><button class="btn" id="copyCode">复制邀请码</button><button class="btn" id="copyShare">复制分享文案</button></div>'
  +'<div class="small" id="invMsg" style="margin-top:8px"></div>'
  +'<div style="text-align:center;margin-top:14px"><canvas id="invQR" width="220" height="220" style="width:220px;height:220px;max-width:80vw"></canvas><div class="small mut">扫码打开我的邀请链接</div></div></div>'
+ +'<div class="card" id="invList"><b>我邀请的好友</b><div class="small mut" style="margin-top:6px">正在同步…</div></div>'
  +'<div class="card"><b>邀请奖励规则</b><div class="tiergrid"><div><b>20%</b><span>邀请 1 位好友开通VIP</span></div><div><b>30%</b><span>邀请满 5 位</span></div><div><b>50%</b><span>邀请满 10 位</span></div></div>'
  +'<div class="small" style="line-height:1.8">按好友实际付费扣除商店渠道费后的净收入计佣，好友持续付费、持续有佣金；只算一级邀请。免费体验期不计佣，好友退款的佣金会扣回。结算与提现功能开放后，可在此页查看明细并申请（满 US$20 可申请，每月集中处理）。</div></div>'
  +'<div class="card"><b>分享海报</b><div style="text-align:center;margin-top:10px"><canvas id="poster" width="750" height="1000" style="width:min(320px,86vw);height:auto;border-radius:12px"></canvas></div>'
@@ -2714,7 +2745,7 @@ function drawPoster(){
  ctx.font='20px sans-serif';ctx.fillText('纯模拟 · 虚拟资金 · 不能下单 · 不构成投资建议',375,925);
 }
 function bindInvite(){
- const code=myInviteCode(),link=inviteLink(),msgEl=$('#invMsg');
+ const code=myInviteCode(),link=inviteLink(),msgEl=$('#invMsg');loadMyInvites();
  drawQR($('#invQR'),link,440);drawPoster();
  $('#copyLink').onclick=()=>copyText(link,msgEl);
  $('#copyCode').onclick=()=>copyText(code,msgEl);
