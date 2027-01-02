@@ -733,6 +733,13 @@
   .xj-profile-form textarea.xj-input{min-height:84px;resize:vertical;line-height:1.6}
   .xj-profile-form select.xj-input{appearance:auto}
   .xj-form-note{color:var(--ink2);font-size:12.5px;line-height:1.6;margin:6px 0 0}
+  .xj-member-compact{padding:14px 16px}
+  .xj-member-row{display:flex;align-items:center;gap:12px}
+  .xj-member-row h2{margin:0;font-size:17px;white-space:nowrap}
+  .xj-member-row p{margin:0;color:var(--ink2);font-size:13px;line-height:1.5;flex:1;min-width:0}
+  .xj-member-row .xj-btn{flex:0 0 auto;padding:8px 18px;min-height:38px}
+  .xj-member-details{margin-top:10px}
+  .xj-member-details summary{color:var(--red);font-size:13.5px;cursor:pointer}
   .xj-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
   .xj-quick button{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 4px;font:inherit;color:inherit;cursor:pointer}
   .xj-quick b{display:block;font-size:17px;color:var(--red)}
@@ -999,9 +1006,12 @@
       <button class="xj-btn" type="button" id="xjSignBtn">今日签到</button>
       <label style="display:flex;gap:8px;align-items:center;margin-top:14px;font-size:14.5px"><input type="checkbox" id="xjRemindToggle"> 每日运势提醒</label>
     </div>
-    <div class="card" id="xjMemberCard">
-      <h2>会员中心</h2>
-      <p class="lead">会员解锁全部工具深度解读、社区长帖与老师优先回复。</p>
+    <div class="card xj-member-compact" id="xjMemberCard">
+      <div class="xj-member-row"><h2>会员中心</h2>
+        <p>月卡 ¥29.9 · 年卡 ¥199<br>深度解读不限次 · 老师优先回复</p>
+        <button class="xj-btn" type="button" id="xjOpenMemberBtn">开通</button>
+      </div>
+      <details class="xj-member-details"><summary>查看套餐与会员权益</summary>
       <div class="xj-plans">
         <button type="button" class="xj-plan" data-plan="month" aria-pressed="true">
           <span class="xj-per">月卡</span>
@@ -1021,7 +1031,7 @@
         <li>老师咨询优先回复</li>
         <li>课堂新课抢先看</li>
       </ul>
-      <button class="xj-btn" type="button" id="xjOpenMemberBtn" style="width:100%;margin-top:14px">开通会员</button>
+      </details>
     </div>
     <div class="card" id="xjInviteCard">
       <h2>邀请好友 · 返佣 20%</h2>
@@ -1109,7 +1119,6 @@
         <div class="xj-crow">
           <label class="xj-btn ghost2" style="display:inline-flex;align-items:center;cursor:pointer">＋ 图片
             <input type="file" id="xjPostImgs" accept="image/*" multiple hidden></label>
-          <span class="xj-count"><span id="xjPostCount">0</span>/500 字（会员 2000 字）· 图片最多 9 张</span>
           <button class="xj-btn" type="button" id="xjPostBtn">发动态</button>
         </div>
       </div>
@@ -7291,7 +7300,7 @@ function renderPosts(){
   });
 }
 var postImgCount=0;
-$("xjPostText").addEventListener("input",function(){$("xjPostCount").textContent=String(this.value.length);});
+
 $("xjPostImgs").addEventListener("change",function(){
   var files=Array.prototype.slice.call(this.files||[]);
   if(files.length>9){toast("图片最多 9 张，已取前 9 张");files=files.slice(0,9);}
@@ -7309,7 +7318,7 @@ $("xjPostBtn").addEventListener("click",function(){
   posts.unshift({id:"me"+Date.now(),name:profile().nick,avatarId:profile().avatarId,
     time:"刚刚",mine:true,text:text,likes:0,comments:[],imgCount:postImgCount});
   saveJson("xj-my-posts",posts);
-  $("xjPostText").value="";$("xjPostCount").textContent="0";
+  $("xjPostText").value="";
   $("xjPostThumbs").innerHTML="";$("xjPostImgs").value="";postImgCount=0;
   renderPosts();toast("动态已发布");
 });
@@ -7327,7 +7336,7 @@ $("xjTopicList").querySelectorAll("[data-topic]").forEach(function(b){
   b.addEventListener("click",function(){
     switchComm("square");
     var ta=$("xjPostText");ta.value="#"+TOPICS[Number(b.getAttribute("data-topic"))][0]+"# ";
-    $("xjPostCount").textContent=String(ta.value.length);ta.focus();
+    ta.focus();
   });
 });
 $("xjDmList").innerHTML=
