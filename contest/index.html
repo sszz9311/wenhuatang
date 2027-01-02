@@ -2990,11 +2990,11 @@ function drawK(cs){
 }
 async function boot(){
  try{
-  const r=await fetch('snapshot.json?t='+Date.now());if(!r.ok)throw 0;SNAP=JSON.parse(JSON.stringify(await r.json()).replaceAll('欧易','').replace(/OKX/gi,''));
+  SNAP=await fetchSnapCloudFirst();
  }catch(e){$('#main').innerHTML='<div class="card">快照加载失败，请刷新页面。</div>';return}
- handleInviteParam();const ageH=Math.max(0,Math.round((Date.now()-new Date(SNAP.syncedAt))/3600000));$('#snapInfo').innerHTML='八个AI模拟比赛 · 持仓快照 '+bj(SNAP.syncedAt)+'（北京时间）'+(ageH>=2?' · <b style="color:#ffc94d">快照已更新于约 '+ageH+' 小时前，非实时成绩</b>':'')+'<br>K线与价格取公开市场数据 · 排名与持仓以快照时间为准'+(inviteNotice?'<br><b style="color:#ffc94d">'+esc(inviteNotice)+'</b>':'');
+ handleInviteParam();$('#snapInfo').innerHTML=snapInfoHtml()+(inviteNotice?'<br><b style="color:#ffc94d">'+esc(inviteNotice)+'</b>':'');cloudSyncInit();
  render();loadLive();setInterval(loadLive,30000);
- setInterval(async()=>{try{const r=await fetch('snapshot.json?t='+Date.now());if(!r.ok)return;const j=await r.json();if(j.syncedAt&&j.syncedAt!==SNAP.syncedAt){SNAP=JSON.parse(JSON.stringify(j).replaceAll('欧易','').replace(/OKX/gi,''));$('#snapInfo').innerHTML='八个AI模拟比赛 · 持仓快照 '+bj(SNAP.syncedAt)+'（北京时间）<br>K线与价格取公开市场数据 · 排名与持仓以快照时间为准';render();}}catch(e){}},60000);
+ setInterval(async()=>{try{const j=await fetchSnapCloudFirst();if(j.syncedAt&&j.syncedAt!==SNAP.syncedAt){SNAP=j;$('#snapInfo').innerHTML=snapInfoHtml();render();}}catch(e){}},60000);
 }
 
 /* ===== 2027-01-02 对齐空间版 batch1: 框架/主题/中英/本地时区/头像/持仓折叠/K线自算分/SPX ===== */
@@ -3601,11 +3601,75 @@ function bindExtra(){if(curTab==='opt')bindUsOpt()}
 /* 首次新手引导 */
 setTimeout(()=>{if(SNAP&&!LS.get('aiduel_guide_done',0))openSheet('guide')},900);
 
+/* ===== 云端：官方快照优先读 Supabase，用户状态存云端（2027-01-02） ===== */
+function snapInfoHtml(){const ageH=Math.max(0,Math.round((Date.now()-new Date(SNAP.syncedAt))/3600000));
+ return '八个AI模拟比赛 · 持仓快照 '+bj(SNAP.syncedAt)+'（'+TZNAME+'）'+(SNAP._src?' · '+SNAP._src:'')+(ageH>=2?' · <b style="color:#ffc94d">数据更新于约 '+ageH+' 小时前，非实时成绩</b>':'')+'<br>K线与价格取公开市场数据 · 排名与持仓以数据时间为准'}
+function cleanSnap(j,src){const o=JSON.parse(JSON.stringify(j).replaceAll('欧易','').replace(/OKX/gi,''));o._src=src;return o}
+async function fetchSnapCloudFirst(){
+ try{const ctl=('AbortController' in window)?new AbortController():null;const t=ctl?setTimeout(()=>ctl.abort(),6000):null;
+  const r=await fetch(CLOUD_URL+'/rest/v1/official_snapshot?select=synced_at,payload&order=synced_at.desc&limit=1',
+   {headers:{'apikey':CLOUD_KEY,'Authorization':'Bearer '+CLOUD_KEY},signal:ctl?ctl.signal:undefined});
+  if(t)clearTimeout(t);
+  if(r.ok){const rows=await r.json();if(rows&&rows[0]&&rows[0].payload&&rows[0].payload.syncedAt)return cleanSnap(rows[0].payload,'云端数据')}}
+ catch(e){}
+ const r2=await fetch('snapshot.json?t='+Date.now());if(!r2.ok)throw 0;
+ return cleanSnap(await r2.json(),'网页快照');
+}
+const CLOUD_KEYS=['aiduel_mine_v1','aiduel_mine8_v1','aiduel_usopt_v1','aiduel_account_links','aiduel_checkin','aiduel_vip','aiduel_lang','aiduel_remind','aiduel_my_invite_code','aiduel_bound_invite'];
+let cloudSyncState='未同步',cloudPushTimer=null,cloudApplying=false;
+function cloudSecret(){let x=LS.get('aiduel_cloud_secret','');
+ if(!x||x.length<32){const a=new Uint8Array(24);crypto.getRandomValues(a);x=[...a].map(b=>b.toString(16).padStart(2,'0')).join('');LS.set('aiduel_cloud_secret',x)}return x}
+function recoveryCode(){return myUid()+'.'+cloudSecret()}
+function collectCloudState(){const o={};CLOUD_KEYS.forEach(k=>{const v=LS.get(k,null);if(v!==null)o[k]=v});return o}
+async function cloudPush(){if(cloudApplying)return;
+ try{await ensureCloudProfile();const at=await rpc('aiduel_save_state',{p_uid:myUid(),p_secret:cloudSecret(),p_state:collectCloudState()});
+  LS.set('aiduel_cloud_meta',{updatedAt:at});cloudSyncState='已存云端 '+bj(at)}
+ catch(e){cloudSyncState='云端暂未连通，先存本机，联网自动重试'}}
+function scheduleCloudPush(){if(cloudApplying)return;clearTimeout(cloudPushTimer);cloudPushTimer=setTimeout(cloudPush,1500)}
+const _lsSetOrig=LS.set.bind(LS);
+LS.set=function(k,v){_lsSetOrig(k,v);if(CLOUD_KEYS.indexOf(k)>=0)scheduleCloudPush()};
+async function cloudSyncInit(){
+ try{const rows=await rpc('aiduel_load_state',{p_uid:myUid(),p_secret:cloudSecret()});
+  const row=Array.isArray(rows)?rows[0]:null;const meta=LS.get('aiduel_cloud_meta',null);
+  if(row&&row.state&&(!meta||new Date(row.updated_at)>new Date(meta.updatedAt))){
+   cloudApplying=true;Object.keys(row.state).forEach(k=>{if(CLOUD_KEYS.indexOf(k)>=0)_lsSetOrig(k,row.state[k])});
+   _lsSetOrig('aiduel_cloud_meta',{updatedAt:row.updated_at});cloudApplying=false;
+   cloudSyncState='已从云端恢复 '+bj(row.updated_at);render();
+  }else{await cloudPush()}
+ }catch(e){cloudSyncState='云端暂未连通，先存本机，联网自动重试'}
+ const el=$('#cloudSyncState');if(el)el.textContent=cloudSyncState;
+}
+function cloudCardHtml(){return '<div class="card"><b>☁️ 云端同步</b>'
+ +'<div class="small mut" style="line-height:1.8;margin:6px 0">我的赛季、美股期权模拟、账号登记、签到与邀请资料会存到云服务器。换手机时在新手机设置里填恢复码即可恢复。恢复码等于账号钥匙，不要发给别人。VIP与佣金仍以正式版商店内购结算为准，网页版不产生真付费。</div>'
+ +'<div class="small">状态：<b id="cloudSyncState">'+esc(cloudSyncState)+'</b></div>'
+ +'<label class="small mut">我的恢复码</label><input id="cloudCode" class="inp" readonly value="'+esc(recoveryCode())+'">'
+ +'<button class="btn" id="cloudCopyBtn">复制恢复码</button> <button class="btn" id="cloudPushBtn">立即同步</button>'
+ +'<div class="formgrid" style="margin-top:10px"><label>在新手机恢复<input id="cloudRestoreInp" class="inp" placeholder="粘贴恢复码"></label>'
+ +'<div style="align-self:end"><button class="btn gold" id="cloudRestoreBtn">恢复到这台手机</button></div></div>'
+ +'<div class="small" id="cloudMsg" style="margin-top:8px"></div></div>'}
+const _settingsHtmlOrig=settingsHtml;
+settingsHtml=function(){return _settingsHtmlOrig()+cloudCardHtml()};
+const _bindSheetBodyOrig=bindSheetBody;
+bindSheetBody=function(kind){_bindSheetBodyOrig(kind);if(kind!=='settings')return;
+ const cp=$('#cloudCopyBtn');if(cp)cp.onclick=async()=>{cp.textContent=await copyText(recoveryCode())?'已复制 ✓':'复制没成功，请长按手动复制'};
+ const pb=$('#cloudPushBtn');if(pb)pb.onclick=async()=>{pb.textContent='同步中…';await cloudPush();pb.textContent='立即同步';const el=$('#cloudSyncState');if(el)el.textContent=cloudSyncState};
+ const rb=$('#cloudRestoreBtn');if(rb)rb.onclick=async()=>{const code=($('#cloudRestoreInp').value||'').trim();const m=code.match(/^([0-9a-f-]{36})\.([0-9a-f]{32,})$/i);
+  const msg=$('#cloudMsg');if(!m){msg.textContent='恢复码格式不正确，请完整粘贴。';return}
+  msg.textContent='正在从云端恢复…';
+  try{const rows=await rpc('aiduel_load_state',{p_uid:m[1],p_secret:m[2]});const row=Array.isArray(rows)?rows[0]:null;
+   if(!row||!row.state){msg.textContent='没找到这份云端资料，请核对恢复码。';return}
+   cloudApplying=true;_lsSetOrig('aiduel_uid',m[1]);_lsSetOrig('aiduel_cloud_secret',m[2]);
+   Object.keys(row.state).forEach(k=>{if(CLOUD_KEYS.indexOf(k)>=0)_lsSetOrig(k,row.state[k])});
+   _lsSetOrig('aiduel_cloud_meta',{updatedAt:row.updated_at});cloudApplying=false;
+   msg.textContent='恢复成功，正在刷新…';setTimeout(()=>location.reload(),600);
+  }catch(e){msg.textContent='云端暂未连通，稍后再试。'}};
+};
+
 boot();
 setInterval(()=>{const el=$('#clock');if(el)el.textContent=new Date().toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})},1000);
 $('#refreshBtn').onclick=()=>{loadLive();if(curTab==='kline')loadCandles()};
 $('#fsBtn').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102f',{updateViaCache:'none'}).catch(()=>{}))}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102g',{updateViaCache:'none'}).catch(()=>{}))}
 </script>
 </body>
 </html>
