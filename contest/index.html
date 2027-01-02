@@ -4484,7 +4484,7 @@ boot();
 setInterval(()=>{const el=$('#clock');if(el)el.textContent=new Date().toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})},1000);
 const _rb=$('#refreshBtn');if(_rb)_rb.onclick=()=>{loadLive();if(curTab==='kline')loadCandles()};
 const _fb=$('#fsBtn');if(_fb)_fb.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102r',{updateViaCache:'none'}).catch(()=>{}))}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102s',{updateViaCache:'none'}).catch(()=>{}))}
 
 /* ===== 全扫修复层：缓存/ chips / 加品种中文搜索 / 删除自选 / 任务打卡 ===== */
 const _renderNoCache=render;
@@ -5343,6 +5343,23 @@ setTimeout(async()=>{try{const s=mine8State();await Promise.all((s.custom||[]).m
   if(!t)return;
   e.preventDefault();e.stopPropagation();
   open();
+ },true);
+})();
+
+/* ===== 2027-01-02 17:55 「🏆用户排名」胶囊一点直达排行榜：原 onclick 绑定在 bindMine 链里
+   容易被后续重绑/重渲染冲掉，改用与加品种/加本金同款的捕获阶段委托监听（真人点击必达）；
+   排行榜加 scroll-margin-top，平滑滚到标题处且不被顶部 sticky 页签遮住 ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent='#userBoard{scroll-margin-top:118px}';
+ document.head.appendChild(st);
+ window.addEventListener('click',e=>{
+  if(!e.isTrusted)return;
+  const t=e.target&&e.target.closest?e.target.closest('#pillBoard'):null;
+  if(!t)return;
+  e.preventDefault();e.stopPropagation();
+  const el=document.getElementById('userBoard');
+  if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
  },true);
 })();
 
