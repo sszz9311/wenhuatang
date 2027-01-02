@@ -758,6 +758,19 @@
   .xj-photo-edit{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
   .xj-photo-edit figure{position:relative;margin:0;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--paper2)}
   .xj-photo-edit img{width:100%;height:100%;object-fit:cover;display:block}
+  .xj-soul-hero{background:linear-gradient(150deg,#123f36,#0d6e5c 55%,#8c2f2f);color:#fff;border-radius:18px;padding:18px;margin-top:12px}
+  .xj-soul-hero h2{margin:0;font-size:21px}.xj-soul-hero p{margin:7px 0 0;line-height:1.65;color:#e8f3ee;font-size:14px}
+  .xj-soul-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .xj-soul-actions button{border:0;border-radius:14px;padding:13px 8px;font:inherit;font-weight:700;cursor:pointer;background:#fff;color:#0d6e5c}
+  .xj-soul-actions button:last-child{background:#f3c969;color:#4a2b12}
+  .xj-moments{display:flex;gap:10px;overflow-x:auto;padding:12px 2px 4px;scrollbar-width:none}
+  .xj-moment{flex:0 0 148px;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:13px;min-height:132px}
+  .xj-moment .xj-avatar{width:42px;height:42px}.xj-moment b{display:block;margin-top:8px;font-size:14px}
+  .xj-moment p{color:var(--ink2);font-size:13px;line-height:1.55;margin:5px 0}
+  .xj-moment button{border:0;background:none;color:var(--red);font:inherit;font-size:13px;cursor:pointer;padding:2px}
+  .xj-match-card{text-align:center}.xj-match-card .xj-avatar{width:84px;height:84px;margin:4px auto}
+  .xj-match-score{font-size:38px;font-weight:800;color:var(--red);line-height:1.1}
+  .xj-quiz-q{margin-top:16px}.xj-quiz-q b{display:block;margin-bottom:8px}
   .xj-photo-edit button{position:absolute;top:6px;right:6px;border:0;border-radius:999px;background:rgba(20,35,32,.82);color:#fff;font:inherit;font-size:12px;padding:5px 10px;cursor:pointer}
   .xj-plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
   .xj-plan{border:1.5px solid var(--line);border-radius:14px;padding:16px 12px;text-align:center;background:var(--card);cursor:pointer;font:inherit;color:inherit;width:100%}
@@ -1112,6 +1125,17 @@
       <button type="button" role="tab" data-comm="rooms" aria-pressed="false">聊天室</button>
       <button type="button" role="tab" data-comm="match" aria-pressed="false">好友合盘</button>
     </div>
+    <div class="xj-soul-hero">
+      <h2>遇见同频的人</h2>
+      <p>做性格兴趣测试，按星座、八字与兴趣匹配陌生人，聊得来再加好友。先看广场瞬间，再进群聊房间。</p>
+      <div class="xj-soul-actions">
+        <button type="button" id="xjSoulTestBtn">性格兴趣测试</button>
+        <button type="button" id="xjSoulMatchBtn">陌生人匹配聊天</button>
+      </div>
+      <div id="xjSoulResult"></div>
+    </div>
+    <div class="sec-head"><h2>广场瞬间</h2><button type="button" id="xjMomentBtn">发瞬间 ›</button></div>
+    <div class="xj-moments" id="xjMoments"></div>
     <div id="xjComm-square">
       <div class="xj-composer">
         <textarea id="xjPostText" maxlength="500" placeholder="分享你的测号心得、今日运势，或想问大家的问题…" aria-label="发动态"></textarea>
@@ -1133,6 +1157,7 @@
       <div id="xjDmList"></div>
     </div>
     <div id="xjComm-rooms" hidden>
+      <div class="sec-head"><h2>群聊房间</h2><span style="font-size:13px;color:var(--ink2)">按兴趣进房聊天</span></div>
       <div id="xjRoomList"></div>
     </div>
     <div id="xjComm-match" hidden>
@@ -7850,6 +7875,133 @@ $("xjCourseUploadBtn").addEventListener("click",function(){
     closeInfo();toast("课程草稿已保存，入驻审核后提交");
   });
 });
+
+/* ---------- 社区社交：性格测试 / 陌生人匹配 / 广场瞬间 ---------- */
+(function(){
+  var QUESTIONS=[
+    ["周末你更想？",["宅家看书","约朋友逛街","去山里走走","研究新爱好"]],
+    ["朋友眼中的你？",["安静靠谱","热情开朗","想法很多","温柔细腻"]],
+    ["你最感兴趣？",["八字命理","星座塔罗","数字能量","养生家居"]],
+    ["聊天时你喜欢？",["深度长聊","轻松玩梗","分享日常","互相请教"]],
+    ["遇到烦心事？",["自己想通","找人倾诉","出门散心","看运势参考"]],
+    ["理想关系是？",["细水长流","热闹陪伴","灵魂共鸣","互相成长"]]
+  ];
+  var TYPES=[
+    {name:"沉静思考型",desc:"安静、靠谱，喜欢深度交流，适合聊八字与人生课题。",tags:["八字","阅读","深度聊天"]},
+    {name:"阳光社交型",desc:"热情开朗，朋友多，适合广场互动与群聊热场。",tags:["星座","旅行","美食"]},
+    {name:"灵感探索型",desc:"好奇心强，喜欢塔罗、星盘与新事物，聊得来的人会很投缘。",tags:["塔罗","星盘","探索"]},
+    {name:"温柔治愈型",desc:"细腻重情，善于倾听，适合慢慢认识、互相陪伴。",tags:["治愈","家居","每日运势"]}
+  ];
+  var PEOPLE=[
+    {name:"示例 · 小满",avatarId:"female-3",zodiac:"狮子座",city:"广州",tags:["星座","旅行","美食"],bio:"喜欢看每日星座，周末爱探店。",type:1},
+    {name:"示例 · 阿青",avatarId:"female-1",zodiac:"双鱼座",city:"成都",tags:["塔罗","治愈","阅读"],bio:"塔罗新手，想找人一起看牌面。",type:2},
+    {name:"示例 · 老周",avatarId:"male-2",zodiac:"摩羯座",city:"深圳",tags:["八字","数字能量","深度聊天"],bio:"研究八字多年，聊号码也聊人生。",type:0},
+    {name:"示例 · 晴天",avatarId:"female-2",zodiac:"天秤座",city:"杭州",tags:["家居","每日运势","美食"],bio:"喜欢布置家里，关注黄历宜忌。",type:3},
+    {name:"示例 · 阿哲",avatarId:"male-3",zodiac:"射手座",city:"上海",tags:["星盘","探索","旅行"],bio:"对星盘好奇，想认识同频朋友。",type:2},
+    {name:"示例 · 文文",avatarId:"female-4",zodiac:"巨蟹座",city:"武汉",tags:["阅读","治愈","八字"],bio:"安静型，喜欢慢慢聊天。",type:0}
+  ];
+  function myType(){var t=storeJson("xj-soul-test",null);return t&&TYPES[t.type]?t:null;}
+  function renderSoulResult(){
+    var t=myType();
+    $("xjSoulResult").innerHTML=t?'<p style="margin-top:12px">你的性格类型：<b>'+TYPES[t.type].name+'</b> · '+TYPES[t.type].tags.map(function(x){return "#"+x;}).join(" ")+'</p>'
+      :'<p style="margin-top:12px">还没做测试，先测一下，匹配会更准。</p>';
+  }
+  renderSoulResult();
+  $("xjSoulTestBtn").addEventListener("click",function(){
+    openInfo("性格兴趣测试",QUESTIONS.map(function(q,i){
+      return '<div class="xj-quiz-q"><b>'+(i+1)+'. '+q[0]+'</b><div class="xj-chips">'
+        +q[1].map(function(o,j){return '<button type="button" class="xj-chip" data-quiz="'+i+':'+j+'" aria-pressed="false">'+o+'</button>';}).join("")
+        +'</div></div>';
+    }).join("")+'<button class="xj-btn" type="button" id="xjQuizDone" style="margin-top:18px;width:100%">看我的性格类型</button>');
+    var answers={};
+    document.querySelectorAll("[data-quiz]").forEach(function(b){
+      b.addEventListener("click",function(){
+        var parts=b.getAttribute("data-quiz").split(":");
+        answers[parts[0]]=Number(parts[1]);
+        document.querySelectorAll('[data-quiz^="'+parts[0]+':"]').forEach(function(x){
+          x.setAttribute("aria-pressed",String(x===b));});
+      });
+    });
+    $("xjQuizDone").addEventListener("click",function(){
+      if(Object.keys(answers).length<QUESTIONS.length){toast("还有题目没选，选完再看结果");return;}
+      var counts=[0,0,0,0];
+      Object.keys(answers).forEach(function(k){counts[answers[k]]++;});
+      var type=counts.indexOf(Math.max.apply(null,counts));
+      saveJson("xj-soul-test",{type:type,answers:answers,at:Date.now()});
+      closeInfo();renderSoulResult();
+      openInfo("你的性格类型",'<div style="text-align:center"><div class="xj-match-score">'+TYPES[type].name+'</div>'
+        +'<p>'+TYPES[type].desc+'</p><p>'+TYPES[type].tags.map(function(x){return "#"+x;}).join(" ")+'</p>'
+        +'<button class="xj-btn" type="button" id="xjQuizMatch" style="margin-top:12px">按这个类型匹配陌生人</button></div>');
+      $("xjQuizMatch").addEventListener("click",function(){closeInfo();startMatch();});
+    });
+  });
+  var matchIdx=Math.floor(Math.random()*PEOPLE.length);
+  function matchScore(person){
+    var t=myType(),score=72+((person.name.length*7+matchIdx*5)%16);
+    if(t&&t.type===person.type)score+=8;
+    var p=profile();
+    if(p.zodiac&&p.zodiac===person.zodiac)score+=4;
+    var myTags=String(p.tags||"").split(/[、,，]/).map(function(x){return x.trim();});
+    person.tags.forEach(function(tag){if(myTags.indexOf(tag)>=0)score+=3;});
+    return Math.min(98,score);
+  }
+  function startMatch(){
+    openInfo("陌生人匹配",'<div class="xj-match-card"><p>正在按性格、兴趣、星座为你匹配同频的人…</p></div>');
+    setTimeout(function(){
+      var person=PEOPLE[matchIdx%PEOPLE.length],score=matchScore(person);
+      openInfo("匹配成功",'<div class="xj-match-card"><span class="xj-avatar">'+cartoonAvatarSvg(person.avatarId)+'</span>'
+        +'<h3 style="margin:8px 0 2px">'+esc(person.name)+'</h3>'
+        +'<p style="margin:0">'+person.zodiac+' · '+person.city+' · '+person.tags.map(function(x){return "#"+x;}).join(" ")+'</p>'
+        +'<div class="xj-match-score">'+score+'%</div><p style="margin:0">性格兴趣匹配度</p>'
+        +'<p>'+esc(person.bio)+'</p>'
+        +'<p class="note">示例朋友卡，正式版匹配真实在线用户；聊天请勿发联系方式。</p>'
+        +'<div class="xj-crow" style="justify-content:center"><button class="xj-btn" type="button" id="xjMatchChat">打招呼聊天</button>'
+        +'<button class="xj-btn ghost2" type="button" id="xjMatchNext">换一个</button></div></div>');
+      $("xjMatchNext").addEventListener("click",function(){matchIdx++;startMatch();});
+      $("xjMatchChat").addEventListener("click",function(){
+        closeInfo();
+        openChat("xj-match-"+matchIdx,person.name,person.zodiac+" · "+person.city+" · 匹配度 "+score+"%",person.avatarId);
+        $("xjChatInput").value="你好呀，我们匹配度 "+score+"%，想和你聊聊"+person.tags[0]+"。";
+      });
+    },700);
+  }
+  $("xjSoulMatchBtn").addEventListener("click",startMatch);
+  /* 广场瞬间 */
+  var SAMPLE_MOMENTS=[
+    {name:"示例 · 小满",avatarId:"female-3",text:"今日狮子座运势不错，出门捡到好心情。",likes:18},
+    {name:"示例 · 老周",avatarId:"male-2",text:"新号码尾号天医加延年，测完踏实了。",likes:12},
+    {name:"示例 · 阿青",avatarId:"female-1",text:"抽到星星牌，今天适合慢慢来。",likes:21},
+    {name:"示例 · 晴天",avatarId:"female-2",text:"黄历宜整理房间，家里亮堂多了。",likes:9}
+  ];
+  function renderMoments(){
+    var mine=storeJson("xj-my-moments",[]),liked=storeJson("xj-moment-likes",{});
+    var all=mine.concat(SAMPLE_MOMENTS);
+    $("xjMoments").innerHTML=all.map(function(m,i){
+      return '<div class="xj-moment"><span class="xj-avatar">'+(m.mine?profileAvatarHtml(profile()):cartoonAvatarSvg(m.avatarId))+'</span>'
+        +'<b>'+esc(m.name)+'</b><p>'+esc(m.text)+'</p>'
+        +'<button type="button" data-moment-like="'+i+'">♥ '+(m.likes+(liked[i]?1:0))+'</button></div>';
+    }).join("");
+    $("xjMoments").querySelectorAll("[data-moment-like]").forEach(function(b){
+      b.addEventListener("click",function(){
+        var i=b.getAttribute("data-moment-like"),l=storeJson("xj-moment-likes",{});
+        l[i]=!l[i];saveJson("xj-moment-likes",l);renderMoments();
+      });
+    });
+  }
+  renderMoments();
+  $("xjMomentBtn").addEventListener("click",function(){
+    openInfo("发广场瞬间",'<label class="fld-label" for="xjMomentText" style="margin-top:0">这一刻想分享什么？</label>'
+      +'<textarea class="xj-input" id="xjMomentText" maxlength="120" placeholder="如：今天测了新号码，心里踏实多了"></textarea>'
+      +'<button class="xj-btn" type="button" id="xjMomentSave" style="margin-top:14px;width:100%">发布瞬间</button>');
+    $("xjMomentSave").addEventListener("click",function(){
+      var v=$("xjMomentText").value.trim();if(!v){toast("先写一句再发布");return;}
+      if(profileHasContact(v)){toast("瞬间里不能留微信、电话等联系方式");return;}
+      var mine=storeJson("xj-my-moments",[]);
+      mine.unshift({name:profile().nick,text:v,likes:0,mine:true,at:Date.now()});
+      saveJson("xj-my-moments",mine.slice(0,20));closeInfo();renderMoments();toast("瞬间已发布");
+    });
+  });
+})();
 
 /* ---------- 分享入口：每日星座 / 测号结果 ---------- */
 function addZodiacShare(){
