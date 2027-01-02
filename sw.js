@@ -1,4 +1,4 @@
-const CACHE = 'wenhuatang-guoxue-v20261231-2322';
+const CACHE = 'xuanjige-v20270102-1';
 const CORE = ['./', 'index.html', 'manifest.json', 'icon.svg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

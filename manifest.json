@@ -1,1 +1,32 @@
-{"background_color":"#f7f1e3","description":"文華堂国学工具：手机号数字能量测算、八字排盘、黄历择吉、数字能量课堂与书局。号码好不好，先测再说。","display":"standalone","icons":[{"purpose":"any","sizes":"any","src":"icon.svg","type":"image/svg+xml"},{"purpose":"any","sizes":"192x192","src":"icon.svg","type":"image/svg+xml"},{"purpose":"maskable","sizes":"512x512","src":"icon.svg","type":"image/svg+xml"}],"lang":"zh-CN","name":"文華堂国学工具","orientation":"portrait","scope":"./","short_name":"文華堂","start_url":"./","theme_color":"#f7f1e3"}
+{
+  "name": "玄机阁 Xuanji Pavilion",
+  "short_name": "玄机阁",
+  "description": "玄机阁：今日黄历、每日星座、手机号数字能量测算、八字排盘、塔罗与生命灵数，真人老师留言咨询。号码好不好，先测再说。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f1e3",
+  "theme_color": "#f7f1e3",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
