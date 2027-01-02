@@ -4348,8 +4348,10 @@ loadCandles=async function(){
  if(KFLY[key])return KFLY[key];
  const job=(async function(){
   try{
-   /* 2027-01-02 18:10 改走统一取数层：OKX 短超时快试→币安（币类）→腾讯/Stooq/Yahoo 日K（美股） */
-   const kk=await fetchCandlesSmart(sym,bar,160,INST[sym]);
+   /* 2027-01-02 18:10 改走统一取数层：OKX 短超时快试→币安（币类）→腾讯/Stooq/Yahoo 日K（美股）。
+      21:xx 拉 300 根（原 160）：手势层默认只显示最近 160 根，多出的 140 根是可拖看的历史，
+      否则默认视图恰好占满全部根数、横拖没有可平移的余地。 */
+   const kk=await fetchCandlesSmart(sym,bar,300,INST[sym]);
    if(!kk||!kk.rows.length)throw new Error('empty');
    const cs=kk.rows;
    KCACHE[key]={cs:cs,at:Date.now(),srcName:kk.srcName};
@@ -4547,7 +4549,7 @@ boot();
 setInterval(()=>{const el=$('#clock');if(el)el.textContent=new Date().toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})},1000);
 const _rb=$('#refreshBtn');if(_rb)_rb.onclick=()=>{loadLive();if(curTab==='kline')loadCandles()};
 const _fb=$('#fsBtn');if(_fb)_fb.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
-if('serviceWorker' in navigator){var _swHadCtl=!!navigator.serviceWorker.controller,_swReloaded=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!_swHadCtl||_swReloaded)return;try{if(sessionStorage.getItem('aiduel_sw_reloaded34'))return;sessionStorage.setItem('aiduel_sw_reloaded34','1')}catch(e){}_swReloaded=true;location.reload()});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102z1',{updateViaCache:'none'}).catch(()=>{}))}
+if('serviceWorker' in navigator){var _swHadCtl=!!navigator.serviceWorker.controller,_swReloaded=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!_swHadCtl||_swReloaded)return;try{if(sessionStorage.getItem('aiduel_sw_reloaded35'))return;sessionStorage.setItem('aiduel_sw_reloaded35','1')}catch(e){}_swReloaded=true;location.reload()});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102z2',{updateViaCache:'none'}).catch(()=>{}))}
 
 /* ===== 全扫修复层：缓存/ chips / 加品种中文搜索 / 删除自选 / 任务打卡 ===== */
 const _renderNoCache=render;
@@ -5100,22 +5102,28 @@ async function fetchOkxCandles(code,bar,limit,instId){
  if(rows.length<10)throw new Error('根数不足：'+rows.length+' 根（'+bar+'）');
  return rows;
 }
+let prefBnHost=null;
 async function binanceCandles(code,bar,limit){
  const iv={'1m':'1m','15m':'15m','1H':'1h','4H':'4h','1D':'1d','1W':'1w'}[bar]||'15m';
  const path='/api/v3/klines?symbol='+code+'USDT&interval='+iv+'&limit='+limit;
- /* 沙箱实测 BTC 偶发 http 418（IP 被临时限流）：换域名/稍等重试一轮 */
- const hosts=['https://data-api.binance.vision','https://api.binance.com','https://data-api.binance.vision'];
+ /* 2027-01-02 21:xx 提速（用户实测刷新慢）：原每域名超时 5 秒、失败还睡 700ms、三次
+    串行最坏约 16 秒，且每轮刷新都从第一个域名重新试。改：单次超时 2.5 秒、不睡觉，
+    记住上次成功的域名下轮先试（哪条通走哪条），最坏约 7.5 秒、稳态一轮一个往返。
+    沙箱实测 BTC 偶发 http 418（IP 被临时限流）：序列末尾仍保留一次 vision 重试。 */
+ const allHosts=['https://data-api.binance.vision','https://api.binance.com'];
+ const hosts=prefBnHost?[prefBnHost].concat(allHosts.filter(h=>h!==prefBnHost)):[allHosts[0],allHosts[1],allHosts[0]];
  let lastErr=null;
  for(let i=0;i<hosts.length;i++){
   try{
-   const r=await fetchT(hosts[i]+path,5000);
+   const r=await fetchT(hosts[i]+path,2500);
    if(!r.ok)throw new Error('币安 http '+r.status);
    const j=await r.json();
    if(!Array.isArray(j))throw new Error('币安返回：'+((j&&j.msg)||'格式不对'));
    const rows=j.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]||0})).filter(c=>c.l>0&&c.h>0);
    if(rows.length<10)throw new Error('币安根数不足：'+rows.length);
+   prefBnHost=hosts[i];
    return rows;
-  }catch(e){lastErr=e;if(i<hosts.length-1)await new Promise(r=>setTimeout(r,700))}
+  }catch(e){lastErr=e;if(prefBnHost===hosts[i])prefBnHost=null}
  }
  throw lastErr||new Error('币安取数失败');
 }
@@ -5143,9 +5151,17 @@ async function yahooDaily(code){
   return out;
  }catch(e){klog('yahoo:'+code,e);return null}
 }
+let okxDeadUntil=0;
 async function fetchCandlesSmart(code,bar,limit,instId){
- try{const rows=await fetchOkxCandles(code,bar,limit,instId);return{rows:rows,label:barLabelOf(bar),src:'okx',srcName:'OKX'}}
- catch(e){klog('smart:okx:'+code+':'+bar,e)}
+ /* 2027-01-02 21:xx 提速：OKX 若是网络层连不上（fetchMkt 抛错），记 60 秒内不再
+    每个品种、每轮刷新都先交 1.8 秒「快试税」；60 秒后自动重试 OKX。OKX 能连上但
+    某个品种返回异常（code 非 0/根数不足）不算断网，不触发跳过。 */
+ if(Date.now()>=okxDeadUntil){
+  try{const rows=await fetchOkxCandles(code,bar,limit,instId);return{rows:rows,label:barLabelOf(bar),src:'okx',srcName:'OKX'}}
+  catch(e){klog('smart:okx:'+code+':'+bar,e);if(String(e&&e.message||'').indexOf('fetchMkt')===0)okxDeadUntil=Date.now()+60000}
+ }else{
+  klog('smart:okx-skip:'+code+':'+bar,'OKX 刚连不上（60秒内），直接走备用源');
+ }
  if(code!=='SPX'&&!(typeof US_GROUP!=='undefined'&&US_GROUP.includes(code))){
   try{const rows=await binanceCandles(code,bar,limit);return{rows:rows,label:barLabelOf(bar),src:'binance',srcName:'币安'}}
   catch(e){klog('smart:binance:'+code+':'+bar,e)}
@@ -5599,22 +5615,31 @@ setTimeout(async()=>{try{const s=mine8State();await Promise.all((s.custom||[]).m
 })();
 
 </script>
-<style>#kCanvas{touch-action:pan-y;cursor:grab}#kCanvas:active{cursor:grabbing}</style>
+<style>#kCanvas{touch-action:none;cursor:grab}#kCanvas:active{cursor:grabbing}</style>
 <script>
 /* ===== 2027-01-02 K线触摸交互（用户真机实测：空间版K线两个手指可以滑动，
    手机网页版的K线点不了、动不了）：给主K线 canvas 补齐手势——
    ① 单指/鼠标左右拖动平移看历史K线；② 双指捏合缩放显示根数（桌面滚轮也可缩放）；
    ③ 点按出十字线看那根K线的开/高/低/收，双点/双击恢复默认（回最新、全部根数）。
    手指操作期间暂停12秒自动刷新重绘：新数据先存下、不冲掉正在看的位置，松手后
-   用最新数据按原窗口重绘、自动刷新照常恢复。canvas 的 touch-action 设 pan-y：
-   在图上横向拖动由图接管、纵向滑动仍滚页面，两边不打架。
+   用最新数据按原窗口重绘、自动刷新照常恢复。
+   2027-01-02 21:xx 真机复诊修正（用户实测：单指拖没反应或整页滚、双指一滑整页动）：
+   ① 原 touch-action:pan-y 只禁了横向接管，真机手指拖动带纵向分量时浏览器仍按
+      pan-y 接管成页面滚动（pointercancel），双指时更会把手势当页面捏合缩放。
+      改 touch-action:none——手指落在图上时滚动/缩放全由图自己处理，页面纹丝不动，
+      页面滚动用图外区域不受影响；另在 document 上对「落在 canvas 上的」touchstart/
+      touchmove 做 preventDefault 兜底（不信任 touch-action 的安卓 WebView 也不许
+      接管），落在图外不拦。
+   ② 原默认视图恰好显示全部已拉根数（160/160），off 被钳在 0，横拖在数学上就是
+      无效操作——用户拖了当然没反应。改成拉 300 根、默认只显示最近 160 根，
+      一打开就能左右拖看历史，初始画面与原来一致（仍是最近 160 根）。
    实现：包一层 drawK，记住完整序列，只把当前窗口（off=距最新多少根、count=显示
    根数）切片交给原 drawK 绘制，指标/买卖牌/九转按窗口算，与原版式口径一致。 ===== */
 (function(){
  const KV={off:0,count:0,hold:false,force:false,crossT:0};
  let kFull=null;
  const _drawK=drawK;
- function visCount(){if(!kFull)return 0;return KV.count>0?Math.min(KV.count,kFull.length):kFull.length}
+ function visCount(){if(!kFull)return 0;return KV.count>0?Math.min(KV.count,kFull.length):Math.min(160,kFull.length)}
  function winOf(){
   if(!kFull)return[];
   const n=kFull.length,cnt=visCount();
@@ -5731,7 +5756,26 @@ setTimeout(async()=>{try{const s=mine8State();await Promise.all((s.custom||[]).m
  document.addEventListener('pointerdown',onDown);
  document.addEventListener('pointermove',onMove,{passive:true});
  document.addEventListener('pointerup',onUp);
- document.addEventListener('pointercancel',onUp);
+ /* pointercancel 是浏览器打断（来电/通知/手势被抢），只清状态，不能当点按触发十字线 */
+ function onCancel(e){
+  if(!ptrs.has(e.pointerId))return;
+  ptrs.delete(e.pointerId);
+  if(ptrs.size<2)pinch=null;
+  if(ptrs.size===0){drag=null;KV.hold=false;redraw()}
+ }
+ document.addEventListener('pointercancel',onCancel);
+ /* 兜底：落在 K 线图上的触摸一律拦下浏览器默认手势（滚动/页面缩放/下拉刷新），
+    只拦 target 是 canvas 的，页面其他区域滚动照旧 */
+ ['touchstart','touchmove'].forEach(function(t){
+  document.addEventListener(t,function(e){
+   const cv=$('#kCanvas');
+   if(cv&&e.target===cv)e.preventDefault();
+  },{passive:false});
+ });
+ document.addEventListener('gesturestart',function(e){
+  const cv=$('#kCanvas');
+  if(cv&&e.target===cv)e.preventDefault();
+ });
  document.addEventListener('wheel',function(e){
   const cv=$('#kCanvas');if(!cv||e.target!==cv||!kFull)return;
   e.preventDefault();
