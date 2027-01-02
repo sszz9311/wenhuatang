@@ -5346,9 +5346,11 @@ renderShop();
 
 /* ================= 历史记录（我的） ================= */
 var HIST=[];
+try{HIST=JSON.parse(localStorage.getItem("xj-hist")||"[]");if(!Array.isArray(HIST))HIST=[];}catch(e){HIST=[];}
+function saveHist(){try{localStorage.setItem("xj-hist",JSON.stringify(HIST.slice(0,100)));}catch(e){}}
 function addHistory(tool,title,summary){
   HIST.unshift({tool:tool,title:title,summary:summary,at:Date.now()});
-  HIST=HIST.slice(0,100);
+  HIST=HIST.slice(0,100);saveHist();
   renderMineHistory();
 }
 function histEntries(){
@@ -5416,7 +5418,7 @@ renderMineHistory=function(){
         phoneHistory.splice(e.phoneIdx,1);
         if(typeof renderHistory==="function")renderHistory();
       }else{
-        HIST.splice(e.histIdx,1);
+        HIST.splice(e.histIdx,1);saveHist();
       }
       renderMineHistory();
     });
@@ -5427,7 +5429,7 @@ renderMineHistory=function(){
   if(searchEl)searchEl.addEventListener("input",renderMineHistory);
   if(filterEl)filterEl.addEventListener("change",renderMineHistory);
   if(clearBtn)clearBtn.addEventListener("click",function(){
-    HIST=[];
+    HIST=[];saveHist();
     if(typeof phoneHistory!=="undefined")phoneHistory.length=0;
     if(typeof renderHistory==="function")renderHistory();
     renderMineHistory();
@@ -6904,7 +6906,7 @@ function bindInvite(code,quiet){
     if(res.indexOf("bound:")===0||res.indexOf("already_bound:")===0){
       var finalCode=res.split(":")[1]||code;
       store("xj-invited-by",finalCode);store("xj-invited-at",String(Date.now()));try{localStorage.removeItem("xj-invited-pending");}catch(e){}
-      toast(finalCode===code?"已绑定邀请码 "+finalCode+"，关系已存服务器":"已绑定邀请人 "+finalCode+"，邀请码不可更改");
+      toast(finalCode===code?"已绑定邀请码 "+finalCode+"，换手机也能看到":"已绑定邀请人 "+finalCode+"，邀请码不可更改");
       renderBoundBox();loadMyInvites();return finalCode===code;
     }
     if(res==="self_invite_rejected"){toast("不能绑定自己的邀请码");return false;}
@@ -6915,14 +6917,14 @@ function bindInvite(code,quiet){
   }).catch(function(){
     cloudOk=false;
     store("xj-invited-by",code);store("xj-invited-at",String(Date.now()));store("xj-invited-pending","1");
-    toast("网络暂时连不上，已先记在本机，联网后自动同步到服务器");
+    toast("网络暂时连不上，已先记下，联网后自动确认");
     renderBoundBox();loadMyInvites();return true;
   });
 }
 function renderBoundBox(){
   var box=$("xjBoundBox");if(!box)return;
   var bound=store("xj-invited-by");
-  if(bound){box.innerHTML='<p class="note" style="margin:0">你已绑定邀请码 <b>'+esc(bound)+'</b>，邀请码不可更改。'+(store("xj-invited-pending")?'（待联网同步到服务器）':'（关系已存服务器）')+'</p>';return;}
+  if(bound){box.innerHTML='<p class="note" style="margin:0">你已绑定邀请码 <b>'+esc(bound)+'</b>，邀请码不可更改。'+(store("xj-invited-pending")?'（联网后自动确认）':'（换手机也能看到）')+'</p>';return;}
   box.innerHTML='<label class="fld-label" for="xjBindInput" style="margin-top:0">好友给了你邀请码？填在这里绑定</label>'
     +'<div class="xj-cinput" style="margin-top:0"><input id="xjBindInput" type="text" maxlength="16" placeholder="如 XJABC123" aria-label="邀请码">'
     +'<button class="xj-btn ghost2" type="button" id="xjBindBtn">绑定</button></div>';
@@ -6932,11 +6934,11 @@ function loadMyInvites(){
   var box=$("xjMyInvites");if(!box)return;
   ensureCloudProfile().then(function(){return rpc("my_invites",{p_app:"xuanji",p_code:myInviteCode()});}).then(function(rows){
     rows=Array.isArray(rows)?rows:[];
-    var html='<p class="note" style="margin:0">我邀请的好友：<b>'+rows.length+'</b> 人（已存服务器，换手机也能看到）</p>';
+    var html='<p class="note" style="margin:0">我邀请的好友：<b>'+rows.length+'</b> 人（换手机也能看到）</p>';
     if(rows.length){html+='<ul style="margin:8px 0 0;padding-left:18px">'+rows.map(function(r){var d=r.bound_at?new Date(r.bound_at):null;return '<li class="note">好友 '+esc(r.invitee_masked||"")+(d&&!isNaN(d)?' · '+d.toLocaleDateString()+' 绑定':'')+'</li>';}).join("")+'</ul>';}
     box.innerHTML=html;
   }).catch(function(){
-    box.innerHTML='<p class="note" style="margin:0">我邀请的好友：网络暂时连不上服务器，先看不到名单，联网后刷新即可。邀请关系仍会先记在本机。</p>';
+    box.innerHTML='<p class="note" style="margin:0">我邀请的好友：网络暂时连不上，先看不到名单，联网后刷新即可。</p>';
   });
 }
 (function initInviteFromUrl(){
@@ -7978,10 +7980,10 @@ $("xjTeacherApplyBtn").addEventListener("click",function(){
   openInfo("申请老师入驻",'<p>入驻免费，先按专长考试、再人工审核，通过后试用期上线。分成老师 70%、平台 30%，付款满 7 天没退款可结算，每月 1–7 日打款。</p>'
     +'<label class="fld-label" for="xjApplySpec">专长</label><input class="xj-input" id="xjApplySpec" maxlength="40" placeholder="如：塔罗、星座">'
     +'<label class="fld-label" for="xjApplyExp">从业经历</label><textarea class="xj-input" id="xjApplyExp" maxlength="500" placeholder="写下你的从业经历与服务方式"></textarea>'
-    +'<button class="xj-btn" type="button" id="xjApplySave" style="margin-top:14px">保存申请草稿</button>');
+    +'<button class="xj-btn" type="button" id="xjApplySave" style="margin-top:14px">保存申请</button>');
   $("xjApplySave").addEventListener("click",function(){
     saveJson("xj-teacher-apply",{spec:$("xjApplySpec").value.trim(),exp:$("xjApplyExp").value.trim(),at:Date.now()});
-    closeInfo();toast("申请草稿已保存，可私聊老师提交");
+    closeInfo();toast("申请已保存，可私聊老师提交");
   });
 });
 $("xjTeacherServicesBtn").addEventListener("click",function(){
@@ -8035,10 +8037,10 @@ $("xjCourseUploadBtn").addEventListener("click",function(){
   openInfo("上传课程",'<p>已通过入驻审核的老师可提交课程，审核通过后进课堂列表。分成老师 70%、平台 30%，7 天账期，每月 1–7 日结算。</p>'
     +'<label class="fld-label" for="xjCourseTitle">课程标题</label><input class="xj-input" id="xjCourseTitle" maxlength="60" placeholder="如：塔罗入门系统课">'
     +'<label class="fld-label" for="xjCourseIntro">课程简介</label><textarea class="xj-input" id="xjCourseIntro" maxlength="500" placeholder="课程内容、课时目录、价格与免费试看集数"></textarea>'
-    +'<button class="xj-btn" type="button" id="xjCourseSave" style="margin-top:14px">保存课程草稿</button>');
+    +'<button class="xj-btn" type="button" id="xjCourseSave" style="margin-top:14px">保存课程</button>');
   $("xjCourseSave").addEventListener("click",function(){
     saveJson("xj-course-draft",{title:$("xjCourseTitle").value.trim(),intro:$("xjCourseIntro").value.trim(),at:Date.now()});
-    closeInfo();toast("课程草稿已保存，入驻审核后提交");
+    closeInfo();toast("课程已保存，入驻审核后提交");
   });
 });
 
