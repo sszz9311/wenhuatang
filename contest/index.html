@@ -67,8 +67,8 @@ details{margin-top:10px}summary{cursor:pointer;font-size:13px;color:#555;padding
 .sc-long{background:#fde8e9;color:#c62f3b}.sc-short{background:#e3f4ea;color:#1e7d4f}.sc-wait{background:#fff3cd;color:#8a6d00}.sc-stale{background:#eef1f5;color:#888}
 canvas{width:100%;max-width:100%;height:540px;display:block;background:#fff;border:1px solid #eee;border-radius:10px}
 .kbtns{display:flex;gap:6px;margin:10px 0}
-.kbtns button{background:#f6f7f9;color:#111;border:1px solid #ddd;border-radius:8px;padding:6px 13px;cursor:pointer}
-.kbtns button.on{background:#f0b90b;color:#111;font-weight:700}
+.kbtns button{background:#fff;color:#333;border:1px solid #e5e7eb;border-radius:999px;padding:6px 12px;min-height:36px;font-size:13px;font-weight:900;cursor:pointer}
+.kbtns button.on{background:#f5b301;color:#3a2a00;border-color:#f5b301;font-weight:900}
 .agentblock{margin:14px 0;content-visibility:auto;contain-intrinsic-size:auto 320px}
 .styleline{font-size:13px;color:#555;margin-top:2px;overflow-wrap:anywhere}
 footer{color:#6b7484;font-size:12px;text-align:center;padding:20px;line-height:1.7}
@@ -118,13 +118,19 @@ footer{color:#8b96c9}
 .kcard .note{color:#666}
 .kcard .chip{background:#f2f3f5;border:1px solid #e5e7eb;color:#111;min-width:132px}
 .kcard .chip.on{background:#fffbeb!important;border-color:#f0b90b!important;color:#111!important}
+.kcard .chip .livepx{font-size:14px;font-weight:900}
+.chip .livechg{font-size:12px;font-weight:700}
+.chip .qtime{font-size:10.5px;font-weight:700;color:#8a8f98;margin-top:2px}
+.kcard .chip.stale{opacity:.55;filter:saturate(0)}
+.kscore{display:inline-block;border-radius:999px;padding:1px 8px;color:#fff;font-size:12px;font-weight:900;line-height:1.5;vertical-align:middle}
+#kCanvas{height:auto}
 .kcard .chip.on .red,.kcard .chip.on .green{color:#fff}
 .kprice{font-size:40px;font-weight:800;color:#d81f3e;font-family:ui-monospace,Menlo,monospace;line-height:1.15}
 .kpricerow{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;font-size:12.5px;font-weight:700;color:#333;margin:8px 0 2px}
 .kpricerow #kLast{font-size:15px;font-weight:900}
 .chip .score{margin-top:0}
 .kbtns button{background:#fff;color:#666;border:1px solid #ddd;border-radius:999px;padding:7px 16px}
-.kbtns button.on{background:#f0b90b;color:#3a2a00;border-color:#f0b90b;font-weight:800}
+.kbtns button.on{background:#f5b301;color:#3a2a00;border-color:#f5b301;font-weight:900}
 .indline{font-size:12px;color:#555;margin:8px 0;line-height:1.7}
 .pospnl{text-align:center;font-size:20px;font-weight:800;margin:8px 0 2px;font-variant-numeric:tabular-nums}
 .tpsl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
@@ -2803,20 +2809,26 @@ function renderOpt(){
  +'<div class="white">'+histFold(a.history,a.agent+' 简易期权买卖记录','opt:'+a.agent,a)+'</div></div>').join('')
  +'<h2 style="font-size:17px">🎯 期权标的（实时）</h2><div class="strip">'+SNAP.options.candidates.map(c=>'<button class="chip" data-gokline="'+esc(c.symbol)+'" style="text-align:left"><div class="s">'+esc(c.symbol)+' '+esc(NAMES[c.symbol]||'')+'</div><div class="'+cls(c.chg24)+'">'+price(c.last)+' '+pct(c.chg24)+'</div><div class="small mut">'+esc(c.signalLabel||'')+' · '+(c.holders||0)+'个AI持有 · 波动率 '+fmt(c.ivPct,0)+'% · RSI '+fmt(c.rsi,0)+' · '+esc(c.tdLabel||'')+'</div></div>').join('')+'</div>';
 }
+function kFmtDT(ts){if(!ts)return null;const d=new Date(ts);const p=n=>String(n).padStart(2,'0');return p(d.getMonth()+1)+'/'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())}
+function kLocalTZ(){const o=-new Date().getTimezoneOffset()/60;return 'UTC'+(o>=0?'+':'')+o}
+function kScoreOf(c){const s=(typeof SCORE!=='undefined')?SCORE[c.symbol]:null;if(s)return{score:s.score,gate:s.gate,stale:Date.now()-s.at>90000,fromGate:false};return{score:c.longScore,gate:c.gate||'WAIT',stale:!!c.stale,fromGate:false}}
+function kScoreBadge(c,head){if(c.symbol==='SPX')return '<span class="kscore" style="background:#9ca3af">无永续合约</span>';const k=kScoreOf(c);const u=k.score;const bg=k.stale?'#9ca3af':u>=55?'#d81f3e':u<=45?'#0a8a4d':'#9ca3af';return '<span class="kscore" style="background:'+bg+'">'+(head?'打分 ':'')+u+'分'+(head&&k.stale?'（超90秒）':'')+'</span>'}
+function kChipHtml(x){const l=live[x.symbol];const last=l?l.last:x.last,chg=l?l.chg:x.chg24;const t=x.quoteTs?('行情 '+kFmtDT(x.quoteTs)+(x.stale?' · 旧行情':'')):'行情时间未知';
+ return '<button class="chip '+(x.symbol===curSym?'on':'')+(x.stale?' stale':'')+'" data-sym="'+x.symbol+'"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px"><span class="s">'+x.symbol+'</span>'+kScoreBadge(x)+'</div><div class="small mut">'+esc(x.name)+'</div><div class="livepx">'+price(last)+'</div><div class="livechg '+cls(chg)+'">'+pct(chg)+'（24h）</div><div class="qtime">'+t+'</div></button>'}
 function renderKline(){
  const c=SNAP.coins.find(x=>x.symbol===curSym)||SNAP.coins[0];
  const lv=live[curSym];
- return '<h2>📈 K线 · 15 品种打分牌 <span class="sim">模拟·不是真钱</span></h2><div class="note">这里是官方比赛固定15品种，打分每10秒与K线同源同步（公开市场1时K线公式分），仅供参考；现价与K线取自公开市场数据。行情超过90秒没更新的品种会变灰。点品种看它的K线。</div><div class="note">想加自己感兴趣的品种，去「总冠军」页签的「我的赛季」点「＋加品种」。自选只存你手机、只进你的赛季，不影响官方比赛和排名。</div><div class="kcard"><h2>'+c.symbol+' '+esc(c.name)+' <span class="badge" style="background:#fff3cd;color:#8a6d00">永续</span> '+scoreBadge(c)+'</h2>'
- +'<div class="strip" id="coinStrip">'+SNAP.coins.map(x=>{const l=live[x.symbol];const last=l?l.last:x.last,chg=l?l.chg:x.chg24;
-   return '<button class="chip '+(x.symbol===curSym?'on':'')+'" data-sym="'+x.symbol+'"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px"><span class="s">'+x.symbol+'</span>'+scoreBadge(x)+'</div><div class="small mut">'+esc(x.name)+'</div><div class="livepx">'+price(last)+' <span class="'+cls(chg)+'">'+pct(chg)+'</span></div></button>'}).join('')+'</div>'
- +'<div class="note">打分牌：红=可开多、绿=可开空、黄=观望、灰=旧行情无信号。公式评分仅供参考、不是胜率。行情数据时间 '+bj(new Date(c.quoteTs).toISOString())+'（北京时间）'+(c.stale?' · '+esc(c.staleReason||''):'')+'</div>'
+ return '<h2>📈 K线 · 15 品种打分牌 <span class="sim">模拟盘·虚拟资金·不能下单·不构成投资建议</span></h2><div class="note">这里是官方比赛固定15品种，打分每10秒与K线同源同步（公开市场1时K线公式分），仅供参考；现价与K线取自公开市场数据。行情超过90秒没更新的品种会变灰。点品种看它的K线。</div><div class="note">想加自己感兴趣的品种，去「总冠军」页签的「我的赛季」点「＋加品种」。自选只存你手机、只进你的赛季，不影响官方比赛和排名。</div>'
+ +'<div class="strip" id="coinStrip">'+SNAP.coins.map(x=>kChipHtml(x)).join('')+'</div>'
+ +'<div class="kcard"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0;font-size:17px">'+c.symbol+' '+esc(c.name)+' '+kScoreBadge(c,true)+'</h2>'
+ +'<span class="small mut">打分行情时间 '+(c.quoteTs?kFmtDT(c.quoteTs):'未知')+'（本地时间 '+kLocalTZ()+'）</span>'
+ +'<span class="kbtns" style="margin:0 0 0 auto">'+[['1m','1分'],['15m','15分'],['4H','4时'],['1D','1日']].map(([b,t])=>'<button data-bar="'+b+'" class="'+(curBar===b?'on':'')+'">'+t+'</button>').join('')+'</span></div>'
  +'<div class="kpricerow"><span>最新价 <b id="kLast">'+price(lv?lv.last:c.last)+'</b></span>'
  +'<span id="kChg" class="'+cls(lv?lv.chg:c.chg24)+'">'+pct(lv?lv.chg:c.chg24)+'（24h）</span>'
- +'<span class="mut">压力 '+price(c.resistance)+' · 支撑 '+price(c.support)+'</span>'
- +'<span class="small mut" id="kInfo">'+esc(c.note||'')+'</span></div>'
- +'<div class="kbtns">'+[['1m','1分'],['15m','15分'],['4H','4时'],['1D','1日']].map(([b,t])=>'<button data-bar="'+b+'" class="'+(curBar===b?'on':'')+'">'+t+'</button>').join('')+'<span class="small mut" id="kState" style="align-self:center"></span></div>'
- +'<div class="indline">指标：<span style="color:#f59e0b">橙线 EMA9</span>、<span style="color:#3b82c4">蓝线 EMA21</span>、<span style="color:#8b6cff">紫虚线 VWAP</span>、黑空心圈 SAR、<span style="color:#d81f3e">红虚线压力 '+price(c.resistance)+'</span>、<span style="color:#0a8a4d">绿虚线支撑 '+price(c.support)+'</span>、红「买」绿「卖」为 EMA 金叉死叉标记、数字为 TD 九转，下方 MACD 与 SKDJ。<span class="mut">最高 '+c.leverage+'倍</span></div>'
- +'<canvas id="kCanvas" width="800" height="540"></canvas></div>';
+ +'<span class="small mut">公开市场数据 · 行情时间 '+(c.quoteTs?kFmtDT(c.quoteTs):'未知')+'（本地时间 '+kLocalTZ()+'）</span>'
+ +'<span class="small mut" id="kState"></span></div>'
+ +'<canvas id="kCanvas" width="720" height="470"></canvas>'
+ +'<div class="indline">指标：橙线 EMA9、蓝线 EMA21、紫虚线 VWAP、黑空心圈 SAR、红虚线压力、绿虚线支撑、红「买」绿「卖」为 EMA 金叉死叉标记、数字为 TD 九转，下方 MACD 与 SKDJ。'+(c.note?'打分说明：'+esc(c.note):'')+'</div></div>';
 }
 /* ===== 我的赛季 / 邀请中心 / VIP ===== */
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -2998,7 +3010,7 @@ async function loadLive(){
   for(const s in INST){const x=m[INST[s]];if(x)live[s]={last:+x.last,chg:(+x.last/+x.open24h-1)*100}}mineState().custom.forEach(cd=>{const x=m[cd+'-USDT-SWAP'];if(x)live[cd]={last:+x.last,chg:(+x.last/+x.open24h-1)*100}});liveTs=Date.now();
   if(curTab==='kline'){
    document.querySelectorAll('[data-sym]').forEach(b=>{const l=live[b.dataset.sym];if(!l)return;
-    const d=b.querySelector('.livepx');if(d)d.innerHTML=price(l.last)+' <span class="'+cls(l.chg)+'">'+pct(l.chg)+'</span>'});
+    const d=b.querySelector('.livepx');if(d)d.textContent=price(l.last);const e2=b.querySelector('.livechg');if(e2){e2.textContent=pct(l.chg)+'（24h）';e2.className='livechg '+cls(l.chg)}});
    const lv=live[curSym],kl=$('#kLast'),kc=$('#kChg');
    if(lv&&kl){kl.textContent=price(lv.last);kc.textContent=pct(lv.chg)+'（24h）';kc.className=cls(lv.chg)}
   }
@@ -3015,61 +3027,66 @@ async function loadCandles(){
 function emaArr(vals,n){const k=2/(n+1);let e=vals[0];return vals.map(v=>e=v*k+e*(1-k))}
 function drawK(cs){
  const cv=$('#kCanvas');if(!cv)return;const ctx=cv.getContext('2d');
- const W=cv.width=cv.clientWidth*2,H=cv.height=1080,pad=24,right=110;
- const mainH=600,macdY=640,macdH=180,skdjY=850,skdjH=180;
+ const W=cv.width=(cv.clientWidth||350)*2,u=W/720,H=cv.height=Math.round(W*470/720);
+ const padL=2*u,right=64*u,top=14*u,mainH=276*u,gap=18*u,macdY=top+mainH+gap,macdH=64*u,skdjY=macdY+macdH+gap,skdjH=64*u;
+ const plotW=W-padL-right;
  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
  const coin=SNAP.coins.find(x=>x.symbol===curSym)||{};
  let hi=Math.max(...cs.map(c=>c.h)),lo=Math.min(...cs.map(c=>c.l));
  if(coin.resistance&&coin.resistance<hi*1.15)hi=Math.max(hi,coin.resistance);
  if(coin.support&&coin.support>lo*0.85)lo=Math.min(lo,coin.support);
- const rg=hi-lo||1,X=i=>pad+(W-pad-right)*i/(cs.length-1),Y=v=>36+(mainH-60)*(1-(v-lo)/rg);
- ctx.font='21px sans-serif';
- for(let i=0;i<=4;i++){const v=lo+rg*i/4,y=Y(v);ctx.strokeStyle='#eef0f3';ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-right,y);ctx.stroke();ctx.fillStyle='#8a8f98';ctx.fillText(price(v),W-right+10,y+7)}
- const bw=Math.max(3,(W-pad-right)/cs.length*0.62);
- cs.forEach((c,i)=>{const up=c.c>=c.o;ctx.strokeStyle=ctx.fillStyle=up?'#d81f3e':'#0a8a4d';
+ const rg=hi-lo||1,X=i=>padL+plotW*i/(cs.length-1),Y=v=>top+mainH*(1-(v-lo)/rg);
+ ctx.font=(10*u)+'px sans-serif';
+ for(let i=0;i<=4;i++){const v=lo+rg*i/4,y=Y(v);ctx.strokeStyle='#eef0f3';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(W-right,y);ctx.stroke();ctx.fillStyle='#8a8f98';ctx.fillText(price(v),W-right+4*u,y+3*u)}
+ const step=plotW/Math.max(1,cs.length-1),bw=Math.max(1.5*u,step*0.62);
+ cs.forEach((c,i)=>{const up=c.c>=c.o;ctx.strokeStyle=ctx.fillStyle=up?'#d81f3e':'#0a8a4d';ctx.lineWidth=Math.max(1,0.8*u);
   ctx.beginPath();ctx.moveTo(X(i),Y(c.h));ctx.lineTo(X(i),Y(c.l));ctx.stroke();
-  const y1=Y(Math.max(c.o,c.c)),y2=Y(Math.min(c.o,c.c));ctx.fillRect(X(i)-bw/2,y1,bw,Math.max(2,y2-y1))});
+  const y1=Y(Math.max(c.o,c.c)),y2=Y(Math.min(c.o,c.c));ctx.fillRect(X(i)-bw/2,y1,bw,Math.max(1.5*u,y2-y1))});
  const closes=cs.map(c=>c.c),e9=emaArr(closes,9),e21=emaArr(closes,21);
- const line=(arr,color,y0=0,hh=mainH,top=36)=>{ctx.strokeStyle=color;ctx.lineWidth=2.4;ctx.beginPath();arr.forEach((v,i)=>{if(v==null)return;const y=top+(hh-60)*(1-(v-lo)/rg);i===0?ctx.moveTo(X(i),y):ctx.lineTo(X(i),y)});ctx.stroke();ctx.lineWidth=1};
- line(e9,'#f59e0b');line(e21,'#3b82c4');
- // VWAP
- let pv=0,vv=0;const vwap=cs.map(c=>{const tp=(c.h+c.l+c.c)/3;pv+=tp*(c.v||1);vv+=(c.v||1);return pv/vv});ctx.setLineDash([8,6]);line(vwap,'#8b6cff');ctx.setLineDash([]);
- // SAR parabolic
- let sar=cs[0].l,ep=cs[0].h,af=0.02,up=true;ctx.strokeStyle='#111';cs.forEach((c,i)=>{
+ const line=(arr,color,lw,dash)=>{ctx.strokeStyle=color;ctx.lineWidth=lw;ctx.setLineDash(dash||[]);ctx.beginPath();arr.forEach((v,i)=>{if(v==null)return;const y=Y(v);i===0?ctx.moveTo(X(i),y):ctx.lineTo(X(i),y)});ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=1};
+ line(e9,'#f59e0b',1.4*u);line(e21,'#3b82c4',1.4*u);
+ let pv=0,vv=0;const vwap=cs.map(c=>{const tp=(c.h+c.l+c.c)/3;pv+=tp*(c.v||1);vv+=(c.v||1);return pv/vv});
+ line(vwap,'#8b6cff',1.2*u,[4*u,3*u]);
+ // SAR parabolic: black hollow circles r1.8
+ let sar=cs[0].l,ep=cs[0].h,af=0.02,up=true;ctx.strokeStyle='#111';ctx.lineWidth=0.9*u;
+ cs.forEach((c,i)=>{
    if(i>0){sar=sar+af*(ep-sar);if(up){if(c.l<sar){up=false;sar=ep;ep=c.l;af=0.02}else if(c.h>ep){ep=c.h;af=Math.min(0.2,af+0.02)}}
    else{if(c.h>sar){up=true;sar=ep;ep=c.h;af=0.02}else if(c.l<ep){ep=c.l;af=Math.min(0.2,af+0.02)}}}
-   ctx.beginPath();ctx.arc(X(i),Y(sar),4.5,0,7);ctx.stroke()});
- // support / resistance
- const dash=(v,color,label)=>{if(!v||v<lo||v>hi)return;ctx.strokeStyle=color;ctx.setLineDash([10,8]);ctx.beginPath();ctx.moveTo(pad,Y(v));ctx.lineTo(W-right,Y(v));ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=color;ctx.fillText(label+' '+price(v),pad+8,Y(v)-8)};
- dash(coin.resistance,'#d81f3e','压力');dash(coin.support,'#0a8a4d','支撑');
- // buy/sell EMA cross + TD sequential
- let tdUp=0,tdDn=0;ctx.font='bold 22px sans-serif';
- cs.forEach((c,i)=>{
-  if(i>4){tdUp=c.c>cs[i-4].c?tdUp+1:0;tdDn=c.c<cs[i-4].c?tdDn+1:0;
-   const n=Math.max(tdUp,tdDn);if(n>=5&&n<=9){ctx.fillStyle=tdUp?'#d81f3e':'#0a8a4d';ctx.fillText(n,X(i)-6,tdUp?Y(c.h)-12:Y(c.l)+28)}}
-  if(i>0&&e9[i-1]<=e21[i-1]&&e9[i]>e21[i]){ctx.fillStyle='#d81f3e';ctx.beginPath();ctx.roundRect(X(i)-22,Y(c.l)+10,44,30,6);ctx.fill();ctx.fillStyle='#fff';ctx.fillText('买',X(i)-11,Y(c.l)+32)}
-  if(i>0&&e9[i-1]>=e21[i-1]&&e9[i]<e21[i]){ctx.fillStyle='#0a8a4d';ctx.beginPath();ctx.roundRect(X(i)-22,Y(c.h)-40,44,30,6);ctx.fill();ctx.fillStyle='#fff';ctx.fillText('卖',X(i)-11,Y(c.h)-18)}
- });
- ctx.font='21px sans-serif';ctx.fillStyle='#f59e0b';ctx.fillText('EMA9',pad+6,28);ctx.fillStyle='#3b82c4';ctx.fillText('EMA21',pad+95,28);
- ctx.fillStyle='#8b6cff';ctx.fillText('VWAP',pad+200,28);ctx.fillStyle='#111';ctx.fillText('○SAR  红买绿卖  数字=TD九转',pad+290,28);
- // 最新价虚线 + 右侧黑牌（照空间版）
+   ctx.beginPath();ctx.arc(X(i),Y(sar),1.8*u,0,7);ctx.stroke()});
+ // support / resistance dashed 5 4 with labels
+ const dash=(v,color,label,below)=>{if(!v||v<lo||v>hi)return;ctx.strokeStyle=color;ctx.lineWidth=u;ctx.setLineDash([5*u,4*u]);ctx.beginPath();ctx.moveTo(padL,Y(v));ctx.lineTo(W-right,Y(v));ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=color;ctx.font='bold '+(10*u)+'px sans-serif';ctx.fillText(label+' '+price(v),padL+2*u,Y(v)+(below?12*u:-4*u))};
+ dash(coin.resistance,'#d81f3e','压力',false);dash(coin.support,'#0a8a4d','支撑',true);
+ // latest price: black dashed 2 3 + black tag on right axis
  const lastC=cs[cs.length-1];
- if(lastC){ctx.strokeStyle='rgba(17,17,17,.45)';ctx.setLineDash([4,6]);ctx.beginPath();ctx.moveTo(pad,Y(lastC.c));ctx.lineTo(W-right,Y(lastC.c));ctx.stroke();ctx.setLineDash([]);
-  ctx.fillStyle='#111';ctx.beginPath();ctx.roundRect(W-right+4,Y(lastC.c)-15,right-12,30,5);ctx.fill();
-  ctx.fillStyle='#fff';ctx.font='bold 20px sans-serif';ctx.fillText(price(lastC.c),W-right+12,Y(lastC.c)+7);ctx.font='21px sans-serif'}
- // MACD
+ if(lastC){ctx.strokeStyle='rgba(17,17,17,.45)';ctx.lineWidth=u;ctx.setLineDash([2*u,3*u]);ctx.beginPath();ctx.moveTo(padL,Y(lastC.c));ctx.lineTo(W-right,Y(lastC.c));ctx.stroke();ctx.setLineDash([]);
+  const th=16*u;ctx.fillStyle='#111';ctx.beginPath();ctx.roundRect(W-right+2*u,Y(lastC.c)-th/2,right-6*u,th,3*u);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='bold '+(10*u)+'px sans-serif';ctx.fillText(price(lastC.c),W-right+6*u,Y(lastC.c)+3.5*u)}
+ // buy/sell markers: EMA crosses, last 6 only, 18x16 badges
+ const crosses=[];
+ for(let i=1;i<cs.length;i++){if(e9[i-1]<=e21[i-1]&&e9[i]>e21[i])crosses.push({i:i,t:'买'});if(e9[i-1]>=e21[i-1]&&e9[i]<e21[i])crosses.push({i:i,t:'卖'})}
+ ctx.font='900 '+(11*u)+'px sans-serif';
+ crosses.slice(-6).forEach(m=>{const c=cs[m.i],bw2=18*u,bh=16*u;
+  if(m.t==='买'){ctx.fillStyle='#d81f3e';ctx.beginPath();ctx.roundRect(X(m.i)-bw2/2,Y(c.l)+4*u,bw2,bh,3*u);ctx.fill();ctx.fillStyle='#fff';ctx.fillText('买',X(m.i)-5.5*u,Y(c.l)+16*u)}
+  else{ctx.fillStyle='#0a8a4d';ctx.beginPath();ctx.roundRect(X(m.i)-bw2/2,Y(c.h)-20*u,bw2,bh,3*u);ctx.fill();ctx.fillStyle='#fff';ctx.fillText('卖',X(m.i)-5.5*u,Y(c.h)-8*u)}});
+ // TD sequential: n 5..9, last 14, bare numbers 9px 800
+ let tdUp=0,tdDn=0;const tds=[];
+ cs.forEach((c,i)=>{if(i>4){tdUp=c.c>cs[i-4].c?tdUp+1:0;tdDn=c.c<cs[i-4].c?tdDn+1:0;const n=Math.max(tdUp,tdDn);if(n>=5&&n<=9)tds.push({i:i,n:n,up:tdUp>=tdDn})}});
+ ctx.font='800 '+(9*u)+'px sans-serif';
+ tds.slice(-14).forEach(t=>{const c=cs[t.i];ctx.fillStyle=t.up?'#d81f3e':'#0a8a4d';const tx=String(t.n);ctx.fillText(tx,X(t.i)-ctx.measureText(tx).width/2,t.up?Y(c.h)-4*u:Y(c.l)+12*u)});
+ // MACD sub-chart h64
  const e12=emaArr(closes,12),e26=emaArr(closes,26),dif=closes.map((_,i)=>e12[i]-e26[i]),dea=emaArr(dif,9),hist=dif.map((v,i)=>(v-dea[i])*2);
- const mh=Math.max(...hist.map(Math.abs),...dif.map(Math.abs),1e-9),MY=v=>macdY+macdH/2-(v/mh)*(macdH/2-14);
- ctx.fillStyle='#111';ctx.fillText('MACD',pad+6,macdY+24);ctx.strokeStyle='#ddd';ctx.beginPath();ctx.moveTo(pad,MY(0));ctx.lineTo(W-right,MY(0));ctx.stroke();
- hist.forEach((v,i)=>{ctx.fillStyle=v>=0?'#d81f3e':'#0a8a4d';ctx.fillRect(X(i)-bw/2,Math.min(MY(0),MY(v)),bw,Math.max(2,Math.abs(MY(v)-MY(0))))});
- const sub=(arr,color,top,hh,mn,mx)=>{ctx.strokeStyle=color;ctx.lineWidth=2.2;ctx.beginPath();arr.forEach((v,i)=>{const y=top+hh-((v-mn)/(mx-mn||1))*hh;i===0?ctx.moveTo(X(i),y):ctx.lineTo(X(i),y)});ctx.stroke();ctx.lineWidth=1};
- sub(dif,'#3b82c4',macdY+10,macdH-20,-mh,mh);sub(dea,'#f59e0b',macdY+10,macdH-20,-mh,mh);
- // SKDJ (slow KDJ)
- let K=50,D=50;const ks=[],ds=[],js=[];
- cs.forEach((c,i)=>{const s=cs.slice(Math.max(0,i-8),i+1),hh=Math.max(...s.map(x=>x.h)),ll=Math.min(...s.map(x=>x.l));
-  const rsv=hh===ll?50:(c.c-ll)/(hh-ll)*100;K=K*2/3+rsv/3;D=D*2/3+K/3;ks.push(K);ds.push(D);js.push(3*K-2*D)});
- ctx.fillStyle='#111';ctx.fillText('SKDJ',pad+6,skdjY+24);
- [20,50,80].forEach(v=>{const y=skdjY+skdjH-(v/100)*skdjH;ctx.strokeStyle='#eef0f3';ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-right,y);ctx.stroke();ctx.setLineDash([])});
+ const mh=Math.max(...hist.map(Math.abs),...dif.map(Math.abs),1e-9),MY=v=>macdY+macdH/2-(v/mh)*(macdH/2-4*u);
+ ctx.font='bold '+(10*u)+'px sans-serif';ctx.fillStyle='#555';ctx.fillText('MACD',padL+2*u,macdY+10*u);
+ ctx.strokeStyle='#ddd';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(padL,MY(0));ctx.lineTo(W-right,MY(0));ctx.stroke();
+ hist.forEach((v,i)=>{ctx.fillStyle=v>=0?'rgba(216,31,62,.75)':'rgba(10,138,77,.75)';ctx.fillRect(X(i)-bw/2,Math.min(MY(0),MY(v)),bw,Math.max(1,Math.abs(MY(v)-MY(0))))});
+ const sub=(arr,color,y0,hh,mn,mx)=>{ctx.strokeStyle=color;ctx.lineWidth=1.2*u;ctx.beginPath();arr.forEach((v,i)=>{const y=y0+hh-((v-mn)/(mx-mn||1))*hh;i===0?ctx.moveTo(X(i),y):ctx.lineTo(X(i),y)});ctx.stroke();ctx.lineWidth=1};
+ sub(dif,'#3b82c4',macdY,macdH,-mh,mh);sub(dea,'#f59e0b',macdY,macdH,-mh,mh);
+ // SKDJ sub-chart h64
+ let K=50,D=50;const ks=[],ds=[];
+ cs.forEach((c,i)=>{const sl=cs.slice(Math.max(0,i-8),i+1),hh=Math.max(...sl.map(x=>x.h)),ll=Math.min(...sl.map(x=>x.l));
+  const rsv=hh===ll?50:(c.c-ll)/(hh-ll)*100;K=K*2/3+rsv/3;D=D*2/3+K/3;ks.push(K);ds.push(D)});
+ ctx.font='bold '+(10*u)+'px sans-serif';ctx.fillStyle='#555';ctx.fillText('SKDJ',padL+2*u,skdjY+10*u);
+ [20,50,80].forEach(v=>{const y=skdjY+skdjH-(v/100)*skdjH;ctx.strokeStyle='#eef0f3';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(W-right,y);ctx.stroke()});
  sub(ks,'#3b82c4',skdjY,skdjH,0,100);sub(ds,'#f59e0b',skdjY,skdjH,0,100);
 }
 async function boot(){
@@ -3186,8 +3203,7 @@ renderKline=function(){
  const c=SNAP.coins.find(x=>x.symbol===curSym)||SNAP.coins[0];
  if(curSym==='SPX'){
   return '<div class="kcard"><h2>SPX 标普500 <span class="badge" style="background:#eef1f5;color:#555">无永续合约</span></h2>'
-  +'<div class="strip" id="coinStrip">'+SNAP.coins.map(x=>{const l=live[x.symbol];const last=l?l.last:x.last,chg=l?l.chg:x.chg24;
-    return '<button class="chip '+(x.symbol===curSym?'on':'')+'" data-sym="'+x.symbol+'"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px"><span class="s">'+x.symbol+'</span>'+scoreBadge(x)+'</div><div class="small mut">'+esc(x.name)+'</div><div class="livepx">'+price(last)+' <span class="'+cls(chg)+'">'+pct(chg)+'</span></div></button>'}).join('')+'</div>'
+  +'<div class="strip" id="coinStrip">'+SNAP.coins.map(x=>kChipHtml(x)).join('')+'</div>'
   +'<div class="note" style="line-height:1.8">标普500没有对应永续合约（照空间版口径），这里只显示快照参考价 '+price(c.last)+'（'+pct(c.chg24)+'），不挂多空信号、不画永续K线。八个AI的永续比赛实际交易其余品种。</div></div>';
  }
  let h=_renderKlineOrig();
@@ -4315,11 +4331,11 @@ fetchMkt=async function(path,ms){
 const KCACHE={},KFLY={};let kSeq=0;
 function kSkeleton(){
  const cv=$('#kCanvas');if(!cv)return;
- const W=cv.width=(cv.clientWidth||350)*2;cv.height=1080;
- const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,W,1080);
- ctx.strokeStyle='#eef0f3';for(let i=1;i<6;i++){ctx.beginPath();ctx.moveTo(0,1080*i/6);ctx.lineTo(W,1080*i/6);ctx.stroke()}
+ const W=cv.width=(cv.clientWidth||350)*2;cv.height=Math.round(W*470/720);
+ const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,W,cv.height);
+ ctx.strokeStyle='#eef0f3';for(let i=1;i<6;i++){ctx.beginPath();ctx.moveTo(0,cv.height*i/6);ctx.lineTo(W,cv.height*i/6);ctx.stroke()}
  ctx.fillStyle='#999';ctx.font='30px sans-serif';ctx.textAlign='center';
- ctx.fillText('K线加载中…',W/2,540);ctx.textAlign='left';
+ ctx.fillText('K线加载中…',W/2,cv.height/2);ctx.textAlign='left';
 }
 loadCandles=async function(){
  const sym=curSym,bar=curBar,key=sym+':'+bar,seq=++kSeq;
@@ -4366,7 +4382,7 @@ loadScores=async function(){
   if(curTab==='kline'){
    document.querySelectorAll('[data-sym]').forEach(function(b){
     const c=SNAP.coins.find(x=>x.symbol===b.dataset.sym);if(!c)return;
-    const old=b.querySelector('.score');if(old)old.outerHTML=scoreBadge(c);
+    const old=b.querySelector('.kscore');if(old)old.outerHTML=kScoreBadge(c);
    });
    const s=SCORE[curSym];
    if(s)document.querySelectorAll('.kcard .note').forEach(function(n){
@@ -4528,7 +4544,7 @@ boot();
 setInterval(()=>{const el=$('#clock');if(el)el.textContent=new Date().toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})},1000);
 const _rb=$('#refreshBtn');if(_rb)_rb.onclick=()=>{loadLive();if(curTab==='kline')loadCandles()};
 const _fb=$('#fsBtn');if(_fb)_fb.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102x',{updateViaCache:'none'}).catch(()=>{}))}
+if('serviceWorker' in navigator){var _swHadCtl=!!navigator.serviceWorker.controller,_swReloaded=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!_swHadCtl||_swReloaded)return;try{if(sessionStorage.getItem('aiduel_sw_reloaded32'))return;sessionStorage.setItem('aiduel_sw_reloaded32','1')}catch(e){}_swReloaded=true;location.reload()});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102y',{updateViaCache:'none'}).catch(()=>{}))}
 
 /* ===== 全扫修复层：缓存/ chips / 加品种中文搜索 / 删除自选 / 任务打卡 ===== */
 const _renderNoCache=render;
@@ -5281,7 +5297,7 @@ loadLive=async function(){
   if(got){liveTs=Date.now();
    if(curTab==='kline'){
     document.querySelectorAll('[data-sym]').forEach(b=>{const l=live[b.dataset.sym];if(!l)return;
-     const d=b.querySelector('.livepx');if(d)d.innerHTML=price(l.last)+' <span class="'+cls(l.chg)+'">'+pct(l.chg)+'</span>'});
+     const d=b.querySelector('.livepx');if(d)d.textContent=price(l.last);const e2=b.querySelector('.livechg');if(e2){e2.textContent=pct(l.chg)+'（24h）';e2.className='livechg '+cls(l.chg)}});
     const lv=live[curSym],kl=$('#kLast'),kc=$('#kChg');
     if(lv&&kl){kl.textContent=price(lv.last);kc.textContent=pct(lv.chg)+'（24h）';kc.className=cls(lv.chg)}
    }}
