@@ -159,6 +159,18 @@ nav button:nth-child(n+7){grid-column:span 2}
 .benefits{margin:10px 0 4px;padding-left:20px;line-height:2;font-size:14px}
 #invQR{background:#fff;border-radius:12px}
 @media(max-width:560px){nav button{font-size:12px;padding:9px 0}.big{font-size:15px}.vipprice{font-size:22px}.bigcode{font-size:28px}}
+.histcard{border:1px solid #e8eaed;border-radius:12px;padding:12px;margin:10px 0;background:#fff}
+.histtop{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.histtop .sym{font-size:16px}
+.histlev{font-weight:700;color:#333;font-size:14px}
+.b-open{background:#fef3c7;color:#92400e}
+.b-close{background:#eef1f5;color:#555}
+.histpnl{margin-left:auto;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.histmeta{margin-top:7px;font-size:13px;color:#555;font-variant-numeric:tabular-nums;word-break:break-word}
+.histreason{margin-top:6px}
+.histreason summary{font-size:13px;color:#8a6d00;font-weight:700;padding:4px 0}
+.histreason div{font-size:13px;line-height:1.65;color:#333;background:#fafafa;border-left:3px solid #f0b90b;padding:8px 10px;border-radius:0 8px 8px 0;word-break:break-word}
+.histstats{font-size:13px;color:#555;margin:6px 0 2px}
 </style>
 </head>
 <body>
@@ -2515,16 +2527,41 @@ function posCard(p){
  +'</div>';
 }
 const HIST={};
-function histFold(hist,label,key){
+function histFold(hist,label,key,a){
  if(!hist||!hist.length)return'';
  HIST[key]=hist;
- return '<details data-hist="'+esc(key)+'"><summary>📜 '+(label||'历史持仓 / 开平仓明细')+'（最近'+hist.length+'笔）</summary><div class="histbody"></div></details>';
+ let stats='';
+ if(a){const closed=a.trades!=null?a.trades:hist.filter(h=>h.kind==='close'||h.action==='SELL').length;
+  const wins=a.wins!=null?a.wins:(a.winRate!=null&&closed?Math.round(a.winRate/100*closed):null);
+  const realized=a.realizedPnl!=null?a.realizedPnl:hist.reduce((t,h)=>t+(h.pnl||0),0);
+  stats='<div class="histstats">已平 '+closed+' 笔'+(wins!=null?' · 胜 '+wins+' 笔':'')+' · 已实现 <b class="'+cls(realized)+'">'+money(realized)+'</b></div>';}
+ return '<details data-hist="'+esc(key)+'"><summary>📜 '+(label||'历史持仓 / 开平仓明细')+'（'+hist.length+' 条）</summary>'+stats+'<div class="histbody"></div></details>';
 }
 function histHtml(hist){
- return hist.map(h=>'<div class="hist"><b>'+bj(h.createdAt)+'</b> '+(h.kind==='open'?'开仓':h.kind==='close'?'平仓':esc(h.kind||h.action||''))+' '+esc(h.symbol)+' '+(h.side==='LONG'?'做多':h.side==='SHORT'?'做空':h.side==='CALL'?'看涨':h.side==='PUT'?'看跌':esc(h.side||''))
- +(h.leverage?' '+h.leverage+'倍':'')+(h.price?' @ '+price(h.price):h.strike?' 行权价 '+price(h.strike):'')
- +(h.pnl!=null?' · 盈亏 <b class="'+cls(h.pnl)+'">'+money(h.pnl)+'</b>':'')
- +'<br><span class="mut">'+esc(h.reason||h.openReason||'')+'</span></div>').join('');
+ return hist.map(h=>{
+  const side=h.side||(h.kind==='CALL'||h.kind==='PUT'?h.kind:'');
+  const sideTxt=side==='LONG'?'做多':side==='SHORT'?'做空':side==='CALL'?'看涨':side==='PUT'?'看跌':esc(side||'');
+  const sideCls=side==='LONG'?'b-long':side==='SHORT'?'b-short':side==='CALL'?'b-call':'b-put';
+  const isOpen=h.kind==='open'||h.action==='BUY';
+  const kindTxt=isOpen?(h.action==='BUY'?'买入':'开仓'):(h.action==='SELL'?'卖出':'平仓');
+  const lev=h.leverage?'<span class="histlev">'+fmt(h.leverage,h.leverage%1?1:0)+'倍</span>':'';
+  const mode=h.marginMode?'<span class="badge b-pool">'+(h.marginMode==='CROSS'?'全仓':'逐仓')+'</span>':'';
+  const pnlPct=h.pnlMarginPct!=null?h.pnlMarginPct:(h.pnl!=null&&h.margin?h.pnl/h.margin*100:(h.pnl!=null&&h.premium?h.pnl/h.premium*100:null));
+  const pnl=h.pnl!=null?'<span class="histpnl '+cls(h.pnl)+'">'+(h.pnl>0?'+':'')+money(h.pnl)+(pnlPct!=null?' <span style="font-size:13px">('+pct(pnlPct)+')</span>':'')+'</span>':'';
+  const meta=[bj(h.createdAt)];
+  if(h.price)meta.push('价 '+price(h.price));
+  if(h.entryPrice)meta.push('开仓价 '+price(h.entryPrice));
+  if(h.strike)meta.push('行权价 '+price(h.strike));
+  if(h.margin)meta.push('保证金 '+money(h.margin));
+  if(h.premium)meta.push('权利金 '+money(h.premium));
+  const reason=h.reason||h.openReason||'';
+  return '<div class="histcard"><div class="histtop"><span class="sym">'+esc(h.symbol)+'</span>'
+   +(sideTxt?'<span class="badge '+sideCls+'">'+sideTxt+'</span>':'')+mode+lev
+   +'<span class="badge '+(isOpen?'b-open':'b-close')+'">'+kindTxt+'</span>'+pnl+'</div>'
+   +'<div class="histmeta">'+meta.join(' · ')+'</div>'
+   +(reason?'<details class="histreason"><summary>▶ '+(isOpen?'开仓原因':'平仓说明')+'</summary><div>'+esc(reason)+'</div></details>':'')
+   +'</div>';
+ }).join('');
 }
 function boardBtns(key){
  return '<div class="boardbtns">'+[['total','总榜'],['today','今日榜'],['season','本周赛季榜']].map(([k,t])=>'<button data-board="'+key+':'+k+'" class="'+(boards[key]===k?'on':'')+'">'+t+'</button>').join('')+'</div>';
@@ -2580,7 +2617,7 @@ function renderPerp(){
  +boardBtns('perp')
  +list.map((a,i)=>'<div class="agentblock"><div class="card">'+agentHead(a,i,'perp',x=>x.pnl,'<div class="small mut">胜率 '+fmt(a.winRate,0)+'% · '+a.trades+'笔'+(a.topUpTotal?' · 已追加本金 '+money(a.topUpTotal):'')+'</div>')+'</div>'
  +(a.positions.length?a.positions.map(posCard).join(''):'<div class="white mut">现在空仓，等机会</div>')
- +'<div class="white">'+histFold(a.history,null,'perp:'+a.agent)+'</div></div>').join('');
+ +'<div class="white">'+histFold(a.history,a.agent+' 永续历史 / 开平仓明细','perp:'+a.agent,a)+'</div></div>').join('');
 }
 function renderAlt(){
  const g=SNAP.altBoard.gainers.slice(0,10);
@@ -2590,7 +2627,7 @@ function renderAlt(){
  +boardBtns('alt')
  +list.map((a,i)=>'<div class="agentblock"><div class="card">'+agentHead(a,i,'alt',x=>x.pnl,'<div class="small mut">胜率 '+fmt(a.winRate,0)+'% · '+a.trades+'笔</div>')+'</div>'
  +(a.positions.length?a.positions.map(posCard).join(''):'<div class="white mut">现在空仓，等机会</div>')
- +'<div class="white">'+histFold(a.history,null,'alt:'+a.agent)+'</div></div>').join('');
+ +'<div class="white">'+histFold(a.history,a.agent+' 山寨历史 / 开平仓明细','alt:'+a.agent,a)+'</div></div>').join('');
 }
 function optCard(p,agent){
  return '<div class="white"><div class="poshead">'+(agent?ava(agent,18)+'<span class="small mut">'+esc(agent)+' 买的</span>':'')+'<span class="sym">'+esc(p.symbol)+' '+esc(NAMES[p.symbol]||'')+'</span>'
@@ -2611,7 +2648,7 @@ function renderOpt(){
  +boardBtns('opt')
  +list.map((a,i)=>'<div class="agentblock"><div class="card" style="border-color:#f0b90b66">'+agentHead(a,i,'opt',x=>x.totalPnl,'<div class="small mut">看涨 <span class="'+cls(a.callPnl)+'">'+money(a.callPnl)+'</span> · 看跌 <span class="'+cls(a.putPnl)+'">'+money(a.putPnl)+'</span> · 已实现 '+money(a.realizedPnl)+' · 胜率 '+fmt(a.winRate,0)+'% · 最好 '+fmt(a.bestMultiple,1)+'倍</div>')+'</div>'
  +(a.positions.length?a.positions.map(p=>optCard(p,a.agent)).join(''):'<div class="white mut">现在没有期权持仓</div>')
- +'<div class="white">'+histFold(a.history,'期权买卖记录','opt:'+a.agent)+'</div></div>').join('');
+ +'<div class="white">'+histFold(a.history,a.agent+' 期权买卖记录','opt:'+a.agent,a)+'</div></div>').join('');
 }
 function renderKline(){
  const c=SNAP.coins.find(x=>x.symbol===curSym)||SNAP.coins[0];

@@ -1,4 +1,4 @@
-const CACHE = 'ai-dianfeng-v20270102-cloud9-pngicon';
+const CACHE = 'ai-dianfeng-v20270102-cloud10-histcard';
 const CORE = ['./', 'index.html', 'manifest.json', 'icon-ai-192.png', 'icon-ai-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
