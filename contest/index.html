@@ -257,7 +257,9 @@ header{padding:14px 14px 4px}
 .hdsub b{color:#444}
 .blackbar{display:flex;align-items:center;gap:8px;margin:8px 0}
 .blackbar .bb{background:#111;color:#f0b90b;font-weight:800;font-size:12px;letter-spacing:-.2px;border-radius:7px;padding:6px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.langpill{margin-left:auto;background:#111;color:#f0b90b;border:0;border-radius:999px;padding:8px 18px;font-weight:800;font-size:14px;cursor:pointer;flex:0 0 auto}
+.langseg{margin-left:auto;display:flex;align-items:center;background:#111;border-radius:999px;padding:3px;flex:0 0 auto}
+.langseg button{background:transparent;color:#f0b90b;border:0;border-radius:999px;padding:5px 13px;font-weight:800;font-size:14px;cursor:pointer;line-height:1.2}
+.langseg button.on{background:#f0b90b;color:#111}
 .coinbar{background:#111;color:#fff;border-radius:14px;padding:10px 11px;display:flex;align-items:center;gap:10px;margin:10px 0}
 .coinbar .coin{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8e8e8,#9a9a9a);color:#555;display:flex;align-items:center;justify-content:center;font-weight:900;flex:0 0 auto}
 .coinbar b{font-size:16px}.coinbar .small{color:#ccc}
@@ -3757,7 +3759,7 @@ function headerHtml(){
  +'<button id="hdSettings" title="设置" style="background:#fff;border:1px solid #e8eaed;border-radius:50%;width:40px;height:40px;font-size:18px;cursor:pointer;flex:0 0 auto">⚙️</button></div>'
  +'<div class="hdsub">👤 '+esc(nickName())+' · 邀请码 <b>'+esc(myInviteCode())+'</b>，点昵称看邀请中心</div>'
  +'<div class="blackbar"><span class="bb">模拟盘·虚拟资金·不能下单·不构成投资建议</span>'
- +'<button class="langpill" id="hdLang">'+(LANG==='en'?'EN':'中文')+'</button></div>'
+ +'<span class="langseg"><button id="hdLangZh" class="'+(LANG==='en'?'':'on')+'">中文</button><button id="hdLangEn" class="'+(LANG==='en'?'on':'')+'">EN</button></span></div>'
  +'<div class="coinbar"><span class="coin">1</span><div style="flex:1;min-width:0"><b>赛季币 '+(s.points||0)+'</b> <span class="small">'+(done?'今天已签到':'今天还没签到')+'</span><div class="small">签到 + 任务得赛季币</div></div>'
  +(claimable?'<span class="claim">'+claimable+' 份可领</span>':'')
  +'<button class="signin" id="hdSignin" '+(done?'disabled':'')+'>'+(done?'已签到':'签到·任务')+'</button></div>'
@@ -3774,7 +3776,9 @@ function buildHeader(){
  const nick=$('#hdNick');if(nick)nick.onclick=()=>openSheet('invite');
  const st=$('#hdSettings');if(st)st.onclick=()=>openSheet('settings');
  const inv=$('#hdInvite');if(inv)inv.onclick=()=>openSheet('invite');
- const lg=$('#hdLang');if(lg)lg.onclick=()=>{LANG=LANG==='en'?'zh':'en';LS.set('aiduel_lang',LANG);document.documentElement.lang=LANG==='en'?'en':'zh-CN';HTMLCACHEClear();buildHeader();if(SNAP){const el=$('#snapInfo');if(el)el.innerHTML=snapInfoHtml()}render()};
+ const setLang=v=>{if(LANG===v)return;LANG=v;LS.set('aiduel_lang',LANG);document.documentElement.lang=LANG==='en'?'en':'zh-CN';HTMLCACHEClear();buildHeader();if(SNAP){const el=$('#snapInfo');if(el)el.innerHTML=snapInfoHtml()}render()};
+ const lz=$('#hdLangZh');if(lz)lz.onclick=()=>setLang('zh');
+ const le=$('#hdLangEn');if(le)le.onclick=()=>setLang('en');
  const si=$('#hdSignin');if(si)si.onclick=()=>openSheet('checkin');
 }
 /* 数据时间行照空间：推进中 · 数据时间（滞后如实标） */
@@ -4246,7 +4250,7 @@ boot();
 setInterval(()=>{const el=$('#clock');if(el)el.textContent=new Date().toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})},1000);
 const _rb=$('#refreshBtn');if(_rb)_rb.onclick=()=>{loadLive();if(curTab==='kline')loadCandles()};
 const _fb=$('#fsBtn');if(_fb)_fb.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102i',{updateViaCache:'none'}).catch(()=>{}))}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102j',{updateViaCache:'none'}).catch(()=>{}))}
 </script>
 </body>
 </html>
