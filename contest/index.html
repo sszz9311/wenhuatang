@@ -3990,6 +3990,8 @@ renderUsOpt=function(){
    +'<div class="pospnl '+cls(pnl)+'">'+money(pnl)+' <span style="font-size:14px">('+pct(cost?pnl/cost*100:0)+')</span></div>'
    +'<div class="grid"><div><label>买入权利金/股</label><b>'+money(p.entryPremium)+'</b></div><div><label>现估权利金/股</label><b>'+money(val/(100*p.contracts))+'</b></div><div><label>到期</label><b>'+bj(p.expiryAt)+'</b></div></div>'
    +'<div class="small mut" style="margin-top:8px">开仓 '+bj(p.openedAt)+'（'+TZNAME+'）'+(p.ai?' · '+esc(p.ai)+' 分析':'')+'</div>'
+   +(p.reason?'<details class="histreason"><summary>▶ 开仓原因</summary><div>'+esc(p.reason)+'</div></details>':'')
+   +'<details class="histreason"><summary>▶ 卖出计划</summary><div>'+esc(usPlanText(p))+'</div></details>'
    +'<button class="btn" data-ususerclose="'+i+'" style="margin-top:10px">模拟卖出平仓</button></div>'}).join('')
  +(u.history.length?'<div class="white"><details><summary>📜 我的美股期权历史（'+u.history.length+' 条）</summary>'
    +u.history.slice(0,20).map(x=>'<div class="hist">'+bj(new Date(x.at).toISOString())+' '+esc(x.sym)+' '+(x.kind==='CALL'?'看涨':'看跌')+' '+price(x.strike)+' '+x.contracts+'张 · 盈亏 <b class="'+cls(x.pnl)+'">'+money(x.pnl)+'</b></div>').join('')
@@ -4006,7 +4008,8 @@ renderUsOpt=function(){
     +'<div class="pospnl '+cls(pnl)+'">'+money(pnl)+' <span style="font-size:14px">('+pct(cost?pnl/cost*100:0)+')</span></div>'
     +'<div class="grid"><div><label>买入权利金/股</label><b>'+money(p.entryPremium)+'</b></div><div><label>现估权利金/股</label><b>'+money(val/(100*p.contracts))+'</b></div><div><label>到期</label><b>'+bj(p.expiryAt)+'</b></div></div>'
     +'<div class="small mut" style="margin-top:8px">开仓 '+bj(p.openedAt)+'（'+TZNAME+'）</div>'
-    +(p.reason?'<details class="histreason"><summary>▶ 开仓原因</summary><div>'+esc(p.reason)+'</div></details>':'')+'</div>'}).join('')
+    +(p.reason?'<details class="histreason"><summary>▶ 开仓原因</summary><div>'+esc(p.reason)+'</div></details>':'')
+    +'<details class="histreason"><summary>▶ 卖出计划</summary><div>'+esc(usPlanText(p))+'</div></details></div>'}).join('')
   +(ag.history.length?'<div class="white"><details><summary>📜 '+esc(a)+' 美股期权历史（'+ag.history.length+' 条）</summary>'
     +ag.history.slice(0,20).map(x=>'<div class="hist">'+bj(new Date(x.at).toISOString())+' '+esc(x.sym)+' '+(x.kind==='CALL'?'看涨':'看跌')+' '+price(x.strike)+' '+x.contracts+'张 · 盈亏 <b class="'+cls(x.pnl)+'">'+money(x.pnl)+'</b></div>').join('')
     +'</details></div>':'')
@@ -4544,7 +4547,7 @@ boot();
 setInterval(()=>{const el=$('#clock');if(el)el.textContent=new Date().toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})},1000);
 const _rb=$('#refreshBtn');if(_rb)_rb.onclick=()=>{loadLive();if(curTab==='kline')loadCandles()};
 const _fb=$('#fsBtn');if(_fb)_fb.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
-if('serviceWorker' in navigator){var _swHadCtl=!!navigator.serviceWorker.controller,_swReloaded=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!_swHadCtl||_swReloaded)return;try{if(sessionStorage.getItem('aiduel_sw_reloaded33'))return;sessionStorage.setItem('aiduel_sw_reloaded33','1')}catch(e){}_swReloaded=true;location.reload()});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102z',{updateViaCache:'none'}).catch(()=>{}))}
+if('serviceWorker' in navigator){var _swHadCtl=!!navigator.serviceWorker.controller,_swReloaded=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!_swHadCtl||_swReloaded)return;try{if(sessionStorage.getItem('aiduel_sw_reloaded34'))return;sessionStorage.setItem('aiduel_sw_reloaded34','1')}catch(e){}_swReloaded=true;location.reload()});window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102z1',{updateViaCache:'none'}).catch(()=>{}))}
 
 /* ===== 全扫修复层：缓存/ chips / 加品种中文搜索 / 删除自选 / 任务打卡 ===== */
 const _renderNoCache=render;
