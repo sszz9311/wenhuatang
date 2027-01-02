@@ -4490,7 +4490,7 @@ boot();
 setInterval(()=>{const el=$('#clock');if(el)el.textContent=new Date().toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})},1000);
 const _rb=$('#refreshBtn');if(_rb)_rb.onclick=()=>{loadLive();if(curTab==='kline')loadCandles()};
 const _fb=$('#fsBtn');if(_fb)_fb.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102p',{updateViaCache:'none'}).catch(()=>{}))}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102q',{updateViaCache:'none'}).catch(()=>{}))}
 
 /* ===== 全扫修复层：缓存/ chips / 加品种中文搜索 / 删除自选 / 任务打卡 ===== */
 const _renderNoCache=render;
@@ -4561,7 +4561,7 @@ bindMine=function(){
    const d=document.createElement('div');
    d.innerHTML='<div id="symSug"></div><div class="small mut" style="margin-top:8px">热门品种点选：</div><div>'
     +HOT_SYMS.map(x=>'<button class="btn" data-hotadd="'+x[0]+'" style="margin:4px 4px 0 0">'+esc(x[1])+' '+x[0]+'</button>').join('')+'</div>';
-   card.appendChild(d);
+   card.parentNode.insertBefore(d,card.nextSibling);
   }
  }
  document.querySelectorAll('.card .small.mut').forEach(el=>{
@@ -4788,13 +4788,17 @@ bindMine=function(){
   };
   pills.appendChild(b);
  }
+ /* 2027-01-02 17:45 布局：挑AI分析卡挪到我的赛季靠上（按钮区下面、排名卡上面），品种池紧挨它下面，
+    加完品种马上能选AI分析看K线，不用往下滑 */
+ const aiCardEl=document.querySelector('#myAI')&&document.querySelector('#myAI').closest('.card');
+ const msgEl=$('#myMsg');
+ if(aiCardEl&&msgEl&&msgEl.parentNode)msgEl.parentNode.insertBefore(aiCardEl,msgEl.nextSibling);
  /* 自选品种展开 + 我的模拟账户 */
- const inp=$('#myNewSym');
- if(inp){
-  const card=inp.closest('.card');
+ {
+  const card=aiCardEl;
   const s=mine8State();
   if(card&&s.custom.length&&!$('#customPool')){
-   const d=document.createElement('div');d.id='customPool';
+   const d=document.createElement('div');d.id='customPool';d.className='card';
    d.innerHTML='<div class="small" style="margin-top:10px"><b>我的品种池（自选 '+s.custom.length+'）</b> 点品种看K线、挑AI分析、模拟下单</div>'
     +s.custom.map(c=>'<div style="border-top:1px solid #eee;padding:8px 0"><button class="btn" data-customopen="'+esc(c)+'" style="width:100%;text-align:left">'+esc(c)+' '+(live[c]?price(live[c].last)+' <span class="'+cls(live[c].chg)+'">'+pct(live[c].chg)+'</span>':'')+'　展开 ▾</button>'
      +'<div id="custom-'+esc(c)+'" style="display:none;margin-top:8px"></div></div>').join('');
@@ -5174,7 +5178,7 @@ setTimeout(async()=>{try{const s=mine8State();await Promise.all((s.custom||[]).m
   live[code]={last:q.last,chg:q.chg};liveTs=Date.now();
   s.custom.push(code);saveMine8(s);
   closeSymModal();render();
-  setTimeout(()=>{const m=$('#myMsg');if(m)m.textContent='已把 '+code+' 加进你的赛季品种池：在下面「我的品种池」点它，就能看K线、选一个AI分析、模拟开仓。'},60);
+  setTimeout(()=>{const m=$('#myMsg');if(m)m.textContent='已把 '+code+' 加进你的赛季品种池：在上面「我的品种池」点它，就能看K线、选一个AI分析、模拟开仓。'},60);
  }
  function ensureModal(){
   if(modal)return;
