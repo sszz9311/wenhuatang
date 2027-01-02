@@ -8137,14 +8137,14 @@ if($("phoneResult"))phoneObs.observe($("phoneResult"),{childList:true});
 </div>
 <script>
 (function(){
-  if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
+  if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=20270102b',{updateViaCache:'none'}).catch(function(){});}
   var standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
   if(standalone) return;
   try{if(localStorage.getItem('wht-pwa-dismissed')==='1') return;}catch(e){}
   var box=document.getElementById('pwa-install'),btn=document.getElementById('pwa-install-btn'),tip=document.getElementById('pwa-install-tip'),deferred=null;
   var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
   var isWeChat=/micromessenger/i.test(navigator.userAgent);
-  if(isWeChat){tip.textContent='📱 点右上角…在浏览器打开，再添加到主屏幕';btn.style.display='none';box.style.display='block';}
+  if(isWeChat){box.style.display='none';return;} // 微信里不显示添加主屏幕提示
   else if(isIOS){tip.textContent='📱 装到桌面：分享 → 添加到主屏幕';box.style.display='block';}
   window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();if(isWeChat)return;deferred=e;btn.style.display='block';box.style.display='block';});
   btn.addEventListener('click',function(){if(!deferred)return;deferred.prompt();deferred.userChoice.then(function(){box.style.display='none';deferred=null;});});
