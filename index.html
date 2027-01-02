@@ -863,14 +863,17 @@
 .xj-call-act button.hang{background:#e23b3b}
 .xj-call-act button.on{background:#fff;color:#1b0533}
 .xj-room-meta{font-size:12.5px;color:var(--ink2)}
+  nav.bottom button.nav-mid .ic{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin-top:-18px;border-radius:50%;background:var(--red,#b03a2e);color:#fff;font-size:18px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+  .xj-legal-foot{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding:18px 0 8px;font-size:12.5px;color:var(--ink2)}
+  .xj-legal-foot button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:2px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="lang-bar">
     <div class="lang-toggle" role="group" aria-label="Language / 语言">
-      <button type="button" data-lang-btn="zh" aria-pressed="true">中文</button>
       <button type="button" data-lang-btn="en" aria-pressed="false">EN</button>
+      <button type="button" data-lang-btn="zh" aria-pressed="true">中文</button>
     </div>
   </div>
 
@@ -1142,6 +1145,7 @@
         <button class="xj-btn ghost2" type="button" data-info="rules">社区规范</button>
         <button class="xj-btn ghost2" type="button" id="xjClearDataBtn">账号与数据删除</button>
       </div>
+      <label style="display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--ink2);margin-top:10px"><input type="checkbox" id="xjAdminMode"> 管理员模式（社区撤回 / 踢人 / 禁言）</label>
     </div>
     <div class="card">
       <h2>关于玄机阁</h2>
@@ -1152,10 +1156,10 @@
 
   <!-- ============ 老师 ============ -->
   <section class="panel" id="panel-teachers">
-    <h2 class="page-title">老师</h2>
-    <p class="page-sub">真人老师一对一细看，先自测，再留言咨询</p>
+    <h2 class="page-title">找老师</h2>
+    <p class="page-sub">看评分、服务人数和明码价格，点老师直接私聊</p>
     <div class="xj-chips" id="xjTeacherCats" role="group" aria-label="老师分类"></div>
-    <p class="note" style="margin:0">现在有 1 位老师在线 · 按服务人数排序 · 点老师直接私聊，也可语音连麦</p>
+    <p class="note" style="margin:0" id="xjTeacherOnlineNote">总排名按服务人数排序 · 点老师直接私聊，也可语音连麦</p>
     <div id="xjTeacherList"></div>
     <div class="card">
       <h2>老师招募中</h2>
@@ -1168,7 +1172,6 @@
   <section class="panel" id="panel-community">
     <h2 class="page-title">社区</h2>
     <p class="page-sub">测性格找同频的人即时匹配聊天，广场晒瞬间，派对房间群聊，合盘看缘分</p>
-    <label style="display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--ink2);margin-top:8px"><input type="checkbox" id="xjAdminMode"> 管理员模式（撤回 / 踢人 / 禁言）</label>
     <div class="xj-tabs" id="xjCommTabs" role="tablist" aria-label="社区">
       <button type="button" role="tab" data-comm="soul" aria-pressed="true">星缘匹配</button>
       <button type="button" role="tab" data-comm="square" aria-pressed="false">广场瞬间</button>
@@ -1438,14 +1441,15 @@
     <button class="back-btn" type="button" data-back>‹ 返回首页</button>
     <div id="toolBody"></div>
   </section>
+  <div class="xj-legal-foot"><button type="button" data-info="privacy">隐私政策</button>·<button type="button" data-info="terms">用户协议</button>·<button type="button" data-info="rules">社区规范</button>·<button type="button" data-info="faq">联系客服</button></div>
 </div>
 
 <nav class="bottom" aria-label="主导航">
   <div class="row">
     <button type="button" data-nav="home" aria-current="page"><span class="ic" aria-hidden="true">⌂</span>首页</button>
     <button type="button" data-nav="teachers"><span class="ic" aria-hidden="true">师</span>老师</button>
-    <button type="button" data-nav="community"><span class="ic" aria-hidden="true">✦</span>社区</button>
-    <button type="button" data-nav="learn"><span class="ic" aria-hidden="true">▶</span>学习</button>
+    <button type="button" data-nav="community" class="nav-mid"><span class="ic" aria-hidden="true">聊</span>社区</button>
+    <button type="button" data-nav="learn"><span class="ic" aria-hidden="true">学</span>学习</button>
     <button type="button" data-nav="mine"><span class="ic" aria-hidden="true">◎</span>我的</button>
   </div>
 </nav>
@@ -8284,9 +8288,7 @@ function bindFlow(kind){
   if(isPhone&&!/^\+?\d[\d\s-]{6,17}$/.test(v)){toast("手机号格式不对，再检查一下");return;}
   if(!isPhone&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){toast("邮箱格式不对，再检查一下");return;}
   if(cur&&v===cur){toast("和现在绑定的一样，不用换");return;}
-  var code=window.prompt("验证码已发送到 "+(isPhone?maskPhone(v):maskEmail(v))+"，请输入收到的验证码完成"+(cur?"换绑":"绑定"));
-  if(code===null)return;
-  if(!/^\d{4,6}$/.test(code.trim())){toast("验证码不对，再试一次");return;}
+  if(!window.confirm("绑定时不发验证码，只是联系方式登记。确认把 "+(isPhone?maskPhone(v):maskEmail(v))+" 登记为你的"+label+"吗？"))return;
   store(isPhone?"xj-acct-phone":"xj-acct-email",v);renderAcct();
   toast(label+(cur?"换绑":"绑定")+"成功");
 }
@@ -8304,6 +8306,7 @@ var ot=$("xjTeacherOnlineToggle");
 if(ot){ot.checked=store("xj-teacher-online")!=="0";
   ot.addEventListener("change",function(){store("xj-teacher-online",ot.checked?"1":"0");
     document.querySelectorAll("[data-teacher-online]").forEach(function(el){el.textContent=ot.checked?"在线":"不在线 · 可留言";});
+    var on=$("xjTeacherOnlineNote");if(on)on.textContent=(ot.checked?"现在有 1 位老师在线 · ":"")+"总排名按服务人数排序 · 点老师直接私聊，也可语音连麦";
     toast(ot.checked?"已上线，开始接单":"已下线，暂停派单，仍可留言");});}
 /* 快捷语 / 服务项目点选直接发送 */
 document.addEventListener("click",function(e){
