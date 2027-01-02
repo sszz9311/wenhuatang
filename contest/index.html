@@ -4491,7 +4491,7 @@ boot();
 setInterval(()=>{const el=$('#clock');if(el)el.textContent=new Date().toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})},1000);
 const _rb=$('#refreshBtn');if(_rb)_rb.onclick=()=>{loadLive();if(curTab==='kline')loadCandles()};
 const _fb=$('#fsBtn');if(_fb)_fb.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102m',{updateViaCache:'none'}).catch(()=>{}))}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102n',{updateViaCache:'none'}).catch(()=>{}))}
 
 /* ===== 全扫修复层：缓存/ chips / 加品种中文搜索 / 删除自选 / 任务打卡 ===== */
 const _renderNoCache=render;
@@ -4950,6 +4950,147 @@ bindMine=function(){
   usSym=b.dataset.catopt;usSel=null;curTab='opt';optView='us';render();window.scrollTo(0,0);
  });
 };
+
+
+/* ===== 2027-01-02 自选美股/ETF 行情源：OKX 永续没有的品种接 Stooq 公开行情 =====
+   原问题：自选品种只查 OKX 的 CODE-USDT-SWAP，SOXL/SOXS/TQQQ/SQQQ 这类美股
+   ETF 在 OKX 没有永续合约，必然报「暂不支持」。现改为：先查 OKX，查不到再查
+   Stooq 美股日线（直连失败依次走 allorigins / corsproxy 代理兜底），能出价、
+   能画日K；两个源都取不到才提示暂不支持。品种来源记本机，刷新时按源更新。 */
+const STK_CACHE={};
+function symSrcMap(){try{return LS.get('aiduel_sym_src',{})||{}}catch(e){return{}}}
+function setSymSrc(code,src){try{const m=symSrcMap();if(m[code]!==src){m[code]=src;LS.set('aiduel_sym_src',m)}}catch(e){}}
+function parseStooqDaily(txt){
+ const lines=(txt||'').trim().split(/\r?\n/);if(lines.length<2)return null;
+ const out=[];
+ for(let i=1;i<lines.length;i++){const p=lines[i].split(',');if(p.length<5)continue;
+  const t=Date.parse(p[0]),o=+p[1],h=+p[2],l=+p[3],c=+p[4],v=+p[5]||0;
+  if(isFinite(t)&&o>0&&h>0&&l>0&&c>0)out.push({t:t,o:o,h:h,l:l,c:c,v:v});}
+ return out.length?out:null;
+}
+async function stooqDaily(code){
+ const now=Date.now(),hit=STK_CACHE[code];
+ if(hit&&now-hit.at<60000)return hit.rows;
+ const url='https://stooq.com/q/d/l/?s='+code.toLowerCase()+'.us&i=d';
+ const tries=[url,'https://api.allorigins.win/raw?url='+encodeURIComponent(url),'https://corsproxy.io/?url='+encodeURIComponent(url),'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(url)];
+ for(const u of tries){
+  try{const r=await fetchT(u,7000);if(!r.ok)continue;const rows=parseStooqDaily(await r.text());if(rows){STK_CACHE[code]={rows:rows,at:now};return rows}}catch(e){}
+ }
+ return null;
+}
+async function stockQuote(code){
+ const rows=await stooqDaily(code);if(!rows||!rows.length)return null;
+ const last=rows[rows.length-1],prev=rows[rows.length-2];
+ return {last:last.c,chg:prev?(last.c/prev.c-1)*100:0};
+}
+async function anyQuote(code){
+ try{const r=await fetchMkt('/api/v5/market/ticker?instId='+code+'-USDT-SWAP',3500);const j=await r.json();const d=j.data&&j.data[0];
+  if(d&&+d.last>0){setSymSrc(code,'okx');return{last:+d.last,chg:(+d.last/+d.open24h-1)*100,src:'okx'}}}catch(e){}
+ const q=await stockQuote(code);
+ if(q){setSymSrc(code,'stooq');return{last:q.last,chg:q.chg,src:'stooq'}}
+ return null;
+}
+/* 加品种：走 anyQuote（OKX → Stooq 兜底），两个源都取不到才报暂不支持 */
+const _bindMineStk=bindMine;
+bindMine=function(){
+ _bindMineStk();
+ const btn=$('#myAddSymBtn');if(!btn)return;
+ btn.onclick=async()=>{
+  const msg=t=>{const e=$('#myMsg');if(e){e.textContent=t;e.scrollIntoView({behavior:'smooth',block:'center'})}};
+  const code=($('#myNewSym').value||'').trim().toUpperCase();
+  if(!/^[A-Z0-9]{2,12}$/.test(code))return msg('品种代码填字母数字，如 SOXL。');
+  const s=mine8State();
+  if(INST[code]||s.custom.includes(code))return msg(code+' 已经在品种池里了。');
+  if(!isVip()&&s.custom.length>=3)return msg(vipGateMsg('自选品种不限'));
+  msg('正在查 '+code+' 的公开行情…');
+  const q=await anyQuote(code);
+  if(!q)return msg(code+' 暂不支持，取不到公开行情。');
+  live[code]={last:q.last,chg:q.chg};liveTs=Date.now();
+  s.custom.push(code);saveMine8(s);render();
+ };
+ /* 自选品种展开看K线：先 OKX 15分，取不到改 Stooq 日K */
+ document.querySelectorAll('[data-customopen]').forEach(b=>{
+  b.onclick=async()=>{
+   const code=b.dataset.customopen,box=document.getElementById('custom-'+code);if(!box)return;
+   if(box.style.display!=='none'){box.style.display='none';return}
+   box.style.display='block';box.innerHTML='<div class="small mut">K线加载中…</div>';
+   let rows=null,barLabel='15分K线';
+   try{const r=await fetchMkt('/api/v5/market/candles?instId='+code+'-USDT-SWAP&bar=15m&limit=96',3500);const j=await r.json();
+    const raw=(j.data||[]).slice().reverse();
+    if(raw.length)rows=raw.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4]}));}catch(e){}
+   if(!rows){
+    const sd=await stooqDaily(code);
+    if(sd&&sd.length){rows=sd.slice(-96);barLabel='日K线';setSymSrc(code,'stooq');
+     const last=rows[rows.length-1],prev=rows[rows.length-2];
+     if(last)live[code]={last:last.c,chg:prev?(last.c/prev.c-1)*100:0};}
+   }
+   if(!rows||!rows.length){box.innerHTML='<div class="small">这个品种暂时取不到K线，稍后再试。</div>';return}
+   const closes=rows.map(x=>x.c);
+   box.innerHTML='<canvas width="680" height="240" style="width:100%;height:auto;background:#fff;border:1px solid #eee;border-radius:10px"></canvas>'
+    +'<div class="small mut" style="margin:6px 0">'+esc(code)+' '+barLabel+' · 最新价 '+price(closes[closes.length-1])+' · 公开市场数据'+(barLabel==='日K线'?'（Stooq）':'')+'</div>'
+    +'<div style="display:flex;gap:6px;flex-wrap:wrap">'+AGENTS8.map(a=>'<button class="btn" data-customai="'+esc(code)+':'+esc(a)+'" style="padding:4px 12px;font-size:13px">'+esc(a)+'分析</button>').join('')+'</div>'
+    +'<div class="small" id="customMsg-'+esc(code)+'" style="margin-top:8px;line-height:1.8"></div>'
+    +'<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><input class="inp" id="simMargin-'+esc(code)+'" type="number" value="500" style="width:110px" placeholder="保证金">'
+    +'<input class="inp" id="simLev-'+esc(code)+'" type="number" value="5" min="1" max="20" style="width:80px" placeholder="杠杆">'
+    +'<button class="btn gold" data-simbuy="'+esc(code)+':1">模拟做多</button>'
+    +'<button class="btn" data-simbuy="'+esc(code)+':-1">模拟做空</button></div>';
+   const cv=box.querySelector('canvas'),ctx=cv.getContext('2d');
+   const hi=Math.max.apply(null,rows.map(x=>x.h)),lo=Math.min.apply(null,rows.map(x=>x.l)),rg=(hi-lo)||1;
+   const W=680,H=240,bw=W/rows.length;
+   rows.forEach((x,i)=>{
+    const y=v=>H-((v-lo)/rg)*(H-16)-8;
+    ctx.strokeStyle=x.c>=x.o?'#e5484d':'#30a46c';ctx.fillStyle=ctx.strokeStyle;
+    ctx.beginPath();ctx.moveTo(i*bw+bw/2,y(x.h));ctx.lineTo(i*bw+bw/2,y(x.l));ctx.stroke();
+    const t=y(Math.max(x.o,x.c)),bt=y(Math.min(x.o,x.c));
+    ctx.fillRect(i*bw+1,t,Math.max(2,bw-2),Math.max(2,bt-t));
+   });
+   box.querySelectorAll('[data-customai]').forEach(ab=>ab.onclick=()=>{
+    const ai=ab.dataset.customai.split(':')[1];
+    const chg=(closes[closes.length-1]/closes[0]-1)*100;
+    const m=document.getElementById('customMsg-'+code);
+    m.innerHTML='<b>'+esc(ai)+'（'+esc(AI_STYLES[ai]||'')+'）分析 '+esc(code)+'：</b>近'+(barLabel==='日K线'?' '+rows.length+' 个交易日':'24小时')+'K线涨跌 '+pct(chg)+'，最新价 '+price(closes[closes.length-1])
+     +'。'+(chg>3?'短线偏强，顺势做多占优，注意别追太满。':chg<-3?'短线偏弱，做空占优或等反弹。':'方向不明显，先观望等突破。')
+     +' 公式分析仅供参考、不是胜率，未接实时新闻。';
+   });
+   box.querySelectorAll('[data-simbuy]').forEach(sb=>sb.onclick=()=>{
+    const dir=+sb.dataset.simbuy.split(':')[1];
+    const margin=+document.getElementById('simMargin-'+code).value;
+    const lev=Math.max(1,Math.min(20,+document.getElementById('simLev-'+code).value||5));
+    const m=document.getElementById('customMsg-'+code);
+    if(!(margin>=10)){m.textContent='保证金至少填 10。';return}
+    const acc2=simAcctState();
+    if(margin>acc2.cash){m.textContent='我的模拟账户可用资金不够（'+money(acc2.cash)+'）。';return}
+    acc2.cash-=margin;
+    acc2.positions.unshift({sym:code,dir:dir,lev:lev,margin:margin,entry:closes[closes.length-1],openedAt:Date.now()});
+    LS.set('aiduel_simacct',acc2);render();
+    const el=$('#simAcctCard');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
+   });
+  };
+ });
+};
+/* loadLive 后补刷自选美股/ETF 的价（OKX 全量 tickers 里没有它们） */
+const _loadLiveStk=loadLive;
+loadLive=async function(){
+ await _loadLiveStk();
+ try{
+  const s=mine8State(),srcs=symSrcMap();let dirty=false;
+  await Promise.all((s.custom||[]).map(async code=>{
+   if(INST[code])return;
+   if(srcs[code]==='stooq'||!live[code]){
+    const q=await anyQuote(code);
+    if(q){live[code]={last:q.last,chg:q.chg};dirty=true}
+   }
+  }));
+  if(dirty&&curTab==='mine'){
+   document.querySelectorAll('[data-customopen]').forEach(b=>{
+    const code=b.dataset.customopen,l=live[code];if(!l)return;
+    b.innerHTML=esc(code)+' '+price(l.last)+' <span class="'+cls(l.chg)+'">'+pct(l.chg)+'</span>　展开 ▾';
+   });
+  }
+ }catch(e){}
+};
+/* 页面打开后先把已加的自选美股品种价拉一次，不等进我的赛季 */
+setTimeout(async()=>{try{const s=mine8State();await Promise.all((s.custom||[]).map(async code=>{if(INST[code]||live[code])return;const q=await anyQuote(code);if(q)live[code]={last:q.last,chg:q.chg}}))}catch(e){}},2500);
 
 </script>
 </body>
