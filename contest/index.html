@@ -4071,8 +4071,9 @@ renderMine=function(){
  +'<div class="formgrid"><label>标的<select id="mineOptSym" class="inp">'+US_SYMS.map(x=>'<option value="'+x+'">'+x+' '+esc(NAMES[x]||'')+'</option>').join('')+'</select></label>'
  +'<label>方向<select id="mineOptKind" class="inp"><option value="CALL">看涨</option><option value="PUT">看跌</option></select></label>'
  +'<label>行权价（留空=平值附近）<input id="mineOptStrike" class="inp" type="number" inputmode="decimal" placeholder="自动"></label>'
- +'<label>张数<input id="mineOptN" class="inp" type="number" inputmode="numeric" value="1" min="1" max="50"></label></div>'
- +'<button class="btn gold" id="mineOptBuy">模拟买入期权</button> <button class="btn" id="mineOptGo">去期权页看完整期权链</button>'
+ +'<label>张数<input id="mineOptN" class="inp" type="number" inputmode="numeric" value="1" min="1" max="50"></label>'
+ +'<label>选AI<select id="mineOptAi" class="inp">'+AGENTS8.map(a=>'<option value="'+esc(a)+'">'+esc(a)+' · '+esc(AI_STYLES[a]||'')+'</option>').join('')+'</select></label></div>'
+ +'<button class="btn" id="mineOptAnalyze">让AI分析</button> <button class="btn gold" id="mineOptBuy">模拟买入期权</button> <button class="btn" id="mineOptGo">去期权页看完整期权链</button>'
  +'<div class="small" id="mineOptMsg" style="margin-top:8px;line-height:1.8"></div></details>';
  return h;
 };
@@ -4084,6 +4085,29 @@ bindMine=function(){
  const ps=$('#pillAddSym');if(ps)ps.onclick=()=>go('#myNewSym');
  const pt=$('#pillTopUp');if(pt)pt.onclick=()=>go('#myTopUp');
  const og=$('#mineOptGo');if(og)og.onclick=()=>{curTab='opt';optView='us';render();window.scrollTo(0,0)};
+ /* 2027-01-02 18:05 我的期权补挑AI分析（和永续那边同款）：按现价/打分/波动率评这张合约值不值得买 */
+ const oa=$('#mineOptAnalyze');if(oa)oa.onclick=()=>{
+  const msg=t=>{const e=$('#mineOptMsg');if(e)e.innerHTML=t};
+  const sym=$('#mineOptSym').value,kind=$('#mineOptKind').value,ai=$('#mineOptAi').value;
+  const spot=spotOf(sym);
+  if(!spot)return msg(sym+' 暂时取不到行情，先换一个。');
+  if(!canAnalyze())return msg(vipGateMsg('AI 分析不限次'));
+  useAnalysis();
+  let strike=parseFloat($('#mineOptStrike').value);
+  if(!(strike>0)){const step=spot>=500?25:spot>=200?10:spot>=100?5:2.5;strike=Math.round(spot*(kind==='CALL'?1.03:0.97)/step)*step}
+  const exp=nextFridays(4)[1],days=Math.max(0.5,(exp-Date.now())/86400000);
+  const q=bsPrice(sym,spot,strike,days,kind);
+  const n=Math.max(1,Math.min(50,parseInt($('#mineOptN').value)||1));
+  const cost=q.price*100*n,sc=mineScore(sym),otm=(strike/spot-1)*100;
+  const dirOk=(kind==='CALL'&&sc>=55)||(kind==='PUT'&&sc<=45);
+  let verdict;
+  if(q.iv>=0.55)verdict='现在波动率（IV '+(q.iv*100).toFixed(0)+'%）偏高，权利金被抬贵了，追买容易买在高点，'+esc(ai)+'建议等波动率回落，或者换一张更远到期/更虚一点的。';
+  else if(dirOk)verdict='打分方向和这张期权顺路，权利金也不算贵，'+esc(ai)+'觉得可以小仓试；买完盯现价和打分，方向反了早点平，别扛到到期。';
+  else verdict='打分方向跟这张期权不顺路，'+esc(ai)+'建议先别买：要么换个方向，要么等打分走顺了再下手。';
+  msg('<b>'+esc(ai)+'（'+esc(AI_STYLES[ai]||'')+'）分析 '+esc(sym)+' 期权：</b>现价 '+price(spot)+'，打分 '+sc+' 分。这张是'+(kind==='CALL'?'看涨':'看跌')+'、行权价 '+price(strike)+'（离现价 '+(otm>=0?'+':'')+otm.toFixed(1)+'%）、到期 '+bj(exp.toISOString())+'（约 '+days.toFixed(1)+' 天）。'
+   +'权利金估算 '+money(q.price)+'/股，一张 '+money(q.price*100)+'，'+n+' 张共 '+money(cost)+'（模拟估算、非券商报价）；Delta '+q.delta.toFixed(2)+'、IV '+(q.iv*100).toFixed(0)+'%、Theta 每天约损 '+money(Math.abs(q.theta))+'/股。'
+   +verdict+'<br><span class="mut">风险提示：买期权最大亏损就是全部权利金 '+money(cost)+'，到期可能归零；波动率高时权利金贵。公式分析仅供参考、不是胜率，未接实时新闻。觉得行就点「模拟买入期权」。</span>');
+ };
  const ob=$('#mineOptBuy');if(ob)ob.onclick=()=>{
   const sym=$('#mineOptSym').value,kind=$('#mineOptKind').value;
   const spot=spotOf(sym),msg=t=>{const e=$('#mineOptMsg');if(e)e.innerHTML=t};
@@ -4285,14 +4309,14 @@ loadCandles=async function(){
  if(KFLY[key])return KFLY[key];
  const job=(async function(){
   try{
-   const r=await fetchMkt('/api/v5/market/candles?instId='+INST[sym]+'&bar='+bar+'&limit=160',3500);
-   const j=await r.json();
-   const cs=(j.data||[]).map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]||0})).filter(c=>c.l>0&&c.h>0).reverse();
-   if(!cs.length)throw new Error('empty');
-   KCACHE[key]={cs:cs,at:Date.now()};
+   /* 2027-01-02 18:10 改走统一取数层：OKX 短超时快试→币安（币类）→腾讯/Stooq/Yahoo 日K（美股） */
+   const kk=await fetchCandlesSmart(sym,bar,160,INST[sym]);
+   if(!kk||!kk.rows.length)throw new Error('empty');
+   const cs=kk.rows;
+   KCACHE[key]={cs:cs,at:Date.now(),srcName:kk.srcName};
    if(curTab==='kline'&&curSym===sym&&curBar===bar){
     drawK(cs);const s2=$('#kState');
-    if(s2)s2.textContent='公开市场实时K线 · '+new Date().toLocaleTimeString('zh-CN',{hour12:false});
+    if(s2)s2.textContent='公开市场实时K线（'+kk.srcName+'）· '+new Date().toLocaleTimeString('zh-CN',{hour12:false});
    }
   }catch(e){
    if(curTab==='kline'&&curSym===sym&&curBar===bar){
@@ -4311,9 +4335,9 @@ loadScores=async function(){
    if(c.symbol==='SPX'||!INST[c.symbol])return;
    if(SCORE[c.symbol]&&Date.now()-SCORE[c.symbol].at<10000)return;
    try{
-    const r=await fetchMkt('/api/v5/market/candles?instId='+INST[c.symbol]+'&bar=1H&limit=80',3000);
-    const j=await r.json();
-    const cs=(j.data||[]).map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]||0})).filter(x=>x.l>0&&x.h>0).reverse();
+    const kk=await fetchCandlesSmart(c.symbol,'1H',80,INST[c.symbol]);
+    if(!kk||!kk.rows.length)throw new Error('no kline');
+    const cs=kk.rows;
     const chg=(live[c.symbol]&&live[c.symbol].chg!=null)?live[c.symbol].chg:c.chg24;
     const s=computeScore(cs,chg);if(s)SCORE[c.symbol]=s;
    }catch(e){/* 单个品种失败保留旧分，不拖整页 */}
@@ -4484,7 +4508,7 @@ boot();
 setInterval(()=>{const el=$('#clock');if(el)el.textContent=new Date().toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})},1000);
 const _rb=$('#refreshBtn');if(_rb)_rb.onclick=()=>{loadLive();if(curTab==='kline')loadCandles()};
 const _fb=$('#fsBtn');if(_fb)_fb.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102s',{updateViaCache:'none'}).catch(()=>{}))}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102t',{updateViaCache:'none'}).catch(()=>{}))}
 
 /* ===== 全扫修复层：缓存/ chips / 加品种中文搜索 / 删除自选 / 任务打卡 ===== */
 const _renderNoCache=render;
@@ -4806,12 +4830,13 @@ bindMine=function(){
     if(box.style.display!=='none'){box.style.display='none';return}
     box.style.display='block';box.innerHTML='<div class="small mut">K线加载中…</div>';
     try{
-     const r=await fetchMkt('/api/v5/market/candles?instId='+code+'-USDT-SWAP&bar=15m&limit=96');
-     const j=await r.json();const rows=(j.data||[]).slice().reverse();
-     if(!rows.length)throw 0;
-     const closes=rows.map(x=>+x[4]);
+     /* 2027-01-02 18:05 与自选展开同通道：统一走 customKlines，不再自己另写 fetch */
+     const kk=await customKlines(code);
+     if(!kk||!kk.rows||!kk.rows.length)throw new Error('no kline');
+     const rows=kk.rows;
+     const closes=rows.map(x=>x.c);
      box.innerHTML='<canvas width="680" height="240" style="width:100%;height:auto;background:#fff;border:1px solid #eee;border-radius:10px"></canvas>'
-      +'<div class="small mut" style="margin:6px 0">'+esc(code)+' 15分K线 · 最新价 '+price(closes[closes.length-1])+' · 公开市场数据</div>'
+      +'<div class="small mut" style="margin:6px 0">'+esc(code)+' '+kk.label+' · 最新价 '+price(closes[closes.length-1])+' · 公开市场数据（'+kk.srcName+'）</div>'
       +'<div style="display:flex;gap:6px;flex-wrap:wrap">'+AGENTS8.map(a=>'<button class="btn" data-customai="'+esc(code)+':'+esc(a)+'" style="padding:4px 12px;font-size:13px">'+esc(a)+'分析</button>').join('')+'</div>'
       +'<div class="small" id="customMsg-'+esc(code)+'" style="margin-top:8px;line-height:1.8"></div>'
       +'<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><input class="inp" id="simMargin-'+esc(code)+'" type="number" value="500" style="width:110px" placeholder="保证金">'
@@ -4819,10 +4844,10 @@ bindMine=function(){
       +'<button class="btn gold" data-simbuy="'+esc(code)+':1">模拟做多</button>'
       +'<button class="btn" data-simbuy="'+esc(code)+':-1">模拟做空</button></div>';
      const cv=box.querySelector('canvas'),ctx=cv.getContext('2d');
-     const hi=Math.max(...rows.map(x=>+x[2])),lo=Math.min(...rows.map(x=>+x[3])),rg=(hi-lo)||1;
+     const hi=Math.max(...rows.map(x=>x.h)),lo=Math.min(...rows.map(x=>x.l)),rg=(hi-lo)||1;
      const W=680,H=240,bw=W/rows.length;
      rows.forEach((x,i)=>{
-      const o=+x[1],h=+x[2],l=+x[3],c=+x[4];
+      const o=x.o,h=x.h,l=x.l,c=x.c;
       const y=v=>H-((v-lo)/rg)*(H-16)-8;
       ctx.strokeStyle=c>=o?'#e5484d':'#30a46c';ctx.fillStyle=ctx.strokeStyle;
       ctx.beginPath();ctx.moveTo(i*bw+bw/2,y(h));ctx.lineTo(i*bw+bw/2,y(l));ctx.stroke();
@@ -5008,27 +5033,97 @@ async function stockQuote(code){
  const last=rows[rows.length-1],prev=rows[rows.length-2];
  return {last:last.c,chg:prev?(last.c/prev.c-1)*100:0};
 }
-/* ===== 2027-01-02 17:48 自选品种K线主源改 OKX 永续 candles（实测 SOXL-USDT-SWAP 有合约：
-   ticker code=0、1D candles 60 根、15m 100 根、CORS 回显 Origin 可用，与主K线同源）。
-   原链 OKX 15分失败就落腾讯 newfqkline，而它只回 1 根日K，画出来是一条粗棒。
-   新链：OKX 15分(≥10根) → OKX 日K 60根 → 腾讯日K(≥10根才用) → Stooq 日K(≥10根)；
-   哪个源都凑不够 10 根就明确报取不到，不再拿 1 根假装有K线。现价仍走 anyQuote（腾讯）。 */
-async function okxCandles(code,bar,limit){
- try{const r=await fetchMkt('/api/v5/market/candles?instId='+code+'-USDT-SWAP&bar='+bar+'&limit='+limit,6000);const j=await r.json();
-  const raw=(j.data||[]).slice().reverse();
-  const rows=raw.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]||0})).filter(x=>x.o>0&&x.h>0&&x.l>0&&x.c>0);
-  return rows.length>=10?rows:null;
- }catch(e){return null}
+/* ===== 2027-01-02 18:10 统一K线取数层 fetchCandlesSmart（主K线/打分/自选共用）：
+   背景：用户真机网络直连 OKX 整体不通——不只自选，主K线页 BTC 都只剩快照价
+   （沙箱直连 OKX 却正常）。改成分层取数：
+   ① OKX 直连短超时快试（fetchMkt 三域名竞速，超时压到 1.8 秒，失败立刻往下走，
+      不再串行干等；网络通的用户仍走它）；
+   ② 币安公开接口 data-api.binance.vision（币类：BTC/ETH/ZEC 等 CODE+USDT，
+      沙箱实测 BTC 15分 96 根、ETH 1时 80 根、ZEC 1时 80 根、BTC 日K 60 根，
+      返回数组位置与 OKX 一致 [时间,开,高,低,收,量]，无需逆序）；
+   ③ 美股/ETF 日K：腾讯 fqkline（CORS 开放、现价已在用户手机实证可达；但沙箱实测
+      日K只回 1 根，真机根数未验证，≥10 根才用）→ Yahoo chart 经 allorigins 代理
+      （沙箱实测日K 64 根；Yahoo 本身无 CORS 头，浏览器只能走代理）→ Stooq 经代理
+      （沙箱代理不稳，≥10 根才用）。币安偶发 418 限流时自动换域名重试。
+   每层失败原因记 window.__klineDbg 并 console.warn，页面仍只给友好提示。
+   返回 {rows,label,src,srcName} 或 null。 */
+const KDBG=[];window.__klineDbg=KDBG;
+function klog(stage,info){try{const rec={at:new Date().toISOString(),stage:stage,info:String(info&&info.message||info)};KDBG.push(rec);if(KDBG.length>80)KDBG.shift();console.warn('[K线取数]',stage,rec.info)}catch(e){}}
+function barLabelOf(bar){return {'1m':'1分K线','15m':'15分K线','1H':'1时K线','4H':'4时K线','1D':'日K线'}[bar]||(bar+'K线')}
+async function fetchOkxCandles(code,bar,limit,instId){
+ const path='/api/v5/market/candles?instId='+(instId||(code+'-USDT-SWAP'))+'&bar='+bar+'&limit='+limit;
+ let r;
+ try{r=await fetchMkt(path,1800)}catch(e){throw new Error('fetchMkt 失败（'+bar+'）：'+(e&&e.message||e))}
+ let j;
+ try{j=await r.json()}catch(e){throw new Error('响应不是 JSON（'+bar+'，http '+r.status+'）')}
+ if(!j||String(j.code)!=='0')throw new Error('OKX 返回 code='+(j&&j.code)+' msg='+((j&&j.msg)||'')+'（'+bar+'）');
+ const rows=(j.data||[]).map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]||0})).filter(c=>c.l>0&&c.h>0).reverse();
+ if(rows.length<10)throw new Error('根数不足：'+rows.length+' 根（'+bar+'）');
+ return rows;
 }
-async function customKlines(code){
- let rows=await okxCandles(code,'15m',96);
- if(rows)return{rows:rows,label:'15分K线',src:'okx',srcName:'OKX'};
- rows=await okxCandles(code,'1D',60);
- if(rows)return{rows:rows,label:'日K线',src:'okx',srcName:'OKX'};
+async function binanceCandles(code,bar,limit){
+ const iv={'1m':'1m','15m':'15m','1H':'1h','4H':'4h','1D':'1d','1W':'1w'}[bar]||'15m';
+ const path='/api/v3/klines?symbol='+code+'USDT&interval='+iv+'&limit='+limit;
+ /* 沙箱实测 BTC 偶发 http 418（IP 被临时限流）：换域名/稍等重试一轮 */
+ const hosts=['https://data-api.binance.vision','https://api.binance.com','https://data-api.binance.vision'];
+ let lastErr=null;
+ for(let i=0;i<hosts.length;i++){
+  try{
+   const r=await fetchT(hosts[i]+path,5000);
+   if(!r.ok)throw new Error('币安 http '+r.status);
+   const j=await r.json();
+   if(!Array.isArray(j))throw new Error('币安返回：'+((j&&j.msg)||'格式不对'));
+   const rows=j.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]||0})).filter(c=>c.l>0&&c.h>0);
+   if(rows.length<10)throw new Error('币安根数不足：'+rows.length);
+   return rows;
+  }catch(e){lastErr=e;if(i<hosts.length-1)await new Promise(r=>setTimeout(r,700))}
+ }
+ throw lastErr||new Error('币安取数失败');
+}
+async function yahooDaily(code){
+ const url='https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(code)+'?range=3mo&interval=1d';
+ try{
+  const r=await fetchT('https://api.allorigins.win/raw?url='+encodeURIComponent(url),12000);
+  if(!r.ok)throw new Error('代理 http '+r.status);
+  const j=await r.json();
+  const res=j&&j.chart&&j.chart.result&&j.chart.result[0];
+  const q=res&&res.indicators&&res.indicators.quote&&res.indicators.quote[0];
+  if(!res||!res.timestamp||!q)throw new Error('Yahoo 返回格式不对');
+  const out=[];
+  res.timestamp.forEach((t,i)=>{const o=q.open&&q.open[i],h=q.high&&q.high[i],l=q.low&&q.low[i],c=q.close&&q.close[i];
+   if(o>0&&h>0&&l>0&&c>0)out.push({t:t*1000,o:o,h:h,l:l,c:c,v:(q.volume&&q.volume[i])||0})});
+  if(out.length<10)throw new Error('Yahoo 根数不足：'+out.length);
+  return out;
+ }catch(e){klog('yahoo:'+code,e);return null}
+}
+async function fetchCandlesSmart(code,bar,limit,instId){
+ try{const rows=await fetchOkxCandles(code,bar,limit,instId);return{rows:rows,label:barLabelOf(bar),src:'okx',srcName:'OKX'}}
+ catch(e){klog('smart:okx:'+code+':'+bar,e)}
+ if(code!=='SPX'&&!(typeof US_GROUP!=='undefined'&&US_GROUP.includes(code))){
+  try{const rows=await binanceCandles(code,bar,limit);return{rows:rows,label:barLabelOf(bar),src:'binance',srcName:'币安'}}
+  catch(e){klog('smart:binance:'+code+':'+bar,e)}
+ }
  const td=await tencentDaily(code);
  if(td&&td.length>=10)return{rows:td.slice(-96),label:'日K线',src:'tencent',srcName:'腾讯'};
+ klog('smart:tencent:'+code,'日K根数 '+(td?td.length:0)+'（不足10不用）');
+ const yd=await yahooDaily(code);
+ if(yd&&yd.length>=10)return{rows:yd.slice(-96),label:'日K线',src:'yahoo',srcName:'Yahoo'};
  const sd=await stooqDaily(code);
  if(sd&&sd.length>=10)return{rows:sd.slice(-96),label:'日K线',src:'stooq',srcName:'Stooq'};
+ klog('smart:stooq:'+code,'日K根数 '+(sd?sd.length:0)+'（不足10不用）');
+ klog('smart:fail:'+code+':'+bar,'全部源都取不到≥10根，详见上面各阶段记录');
+ return null;
+}
+async function okxCandles(code,bar,limit){
+ try{return await fetchOkxCandles(code,bar,limit)}
+ catch(e){klog('okx:'+code+':'+bar,e);return null}
+}
+async function customKlines(code){
+ const kk=await fetchCandlesSmart(code,'15m',96);
+ if(kk)return kk;
+ const kd=await fetchCandlesSmart(code,'1D',60);
+ if(kd)return kd;
+ klog('fail:'+code,'自选K线全部源取不到');
  return null;
 }
 async function anyQuote(code){
@@ -5132,6 +5227,30 @@ loadLive=async function(){
     b.innerHTML=esc(code)+' '+price(l.last)+' <span class="'+cls(l.chg)+'">'+pct(l.chg)+'</span>　展开 ▾';
    });
   }
+ }catch(e){}
+};
+/* 2027-01-02 18:10 现价兜底：OKX 全量 tickers 拉不到（用户手机不通）时，BTC/ETH/ZEC 现价改走币安 24h ticker */
+const _loadLiveBn=loadLive;
+loadLive=async function(){
+ const ts0=liveTs;
+ await _loadLiveBn();
+ if(liveTs!==ts0)return; /* OKX 已出价，不覆盖 */
+ try{
+  const BN_T={BTC:'BTCUSDT',ETH:'ETHUSDT',ZEC:'ZECUSDT'};let got=false;
+  await Promise.all(Object.keys(BN_T).map(async s=>{
+   try{let r=await fetchT('https://data-api.binance.vision/api/v3/ticker/24hr?symbol='+BN_T[s],2500);
+    if(!r.ok)r=await fetchT('https://api.binance.com/api/v3/ticker/24hr?symbol='+BN_T[s],2500);
+    if(!r.ok)return;
+    const j=await r.json(),last=+j.lastPrice;
+    if(last>0){live[s]={last:last,chg:+j.priceChangePercent};got=true}}catch(e){}
+  }));
+  if(got){liveTs=Date.now();
+   if(curTab==='kline'){
+    document.querySelectorAll('[data-sym]').forEach(b=>{const l=live[b.dataset.sym];if(!l)return;
+     const d=b.querySelector('.livepx');if(d)d.innerHTML=price(l.last)+' <span class="'+cls(l.chg)+'">'+pct(l.chg)+'</span>'});
+    const lv=live[curSym],kl=$('#kLast'),kc=$('#kChg');
+    if(lv&&kl){kl.textContent=price(lv.last);kc.textContent=pct(lv.chg)+'（24h）';kc.className=cls(lv.chg)}
+   }}
  }catch(e){}
 };
 /* 页面打开后先把已加的自选美股品种价拉一次，不等进我的赛季 */
