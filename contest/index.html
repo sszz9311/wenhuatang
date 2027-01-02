@@ -2620,6 +2620,7 @@ var qrcode = function() {
     return qrcode;
 }));
 
+
 </script>
 <script>
 const TABS=[['champion','👑总冠军'],['kline','📈K线'],['newopen','🔔新开仓'],['perp','🏆永续'],['alt','🚀山寨'],['opt','🎟️期权'],['mine','🎮我的赛季'],['invite','🎁邀请中心'],['vip','👑VIP会员']];
@@ -2765,7 +2766,7 @@ function renderAlt(){
  const g=SNAP.altBoard.gainers.slice(0,10);
  const list=sortAgents(SNAP.altBoard.agents,'alt',a=>a.pnl);
  return '<h2>🚀 🚀 山寨币永续 · 涨幅榜八个 AI 单独比赛 <span class="sim">模拟·不是真钱</span></h2><div class="note">每日涨幅榜山寨币永续（不是现货），每人 $1,000 独立池，与永续榜完全分开。做多做空、开几倍（上限为各币最高倍数）、逐仓全仓、押多少钱都各自决定。</div>'
- +'<div class="strip">'+g.map((x,i)=>'<div class="chip" style="cursor:default"><div class="s">'+(i+1)+'. '+esc(x.symbol)+'</div><div class="'+cls(x.chg24)+'">'+pct(x.chg24)+'</div><div class="small mut">'+price(x.last)+(x.maxLeverage?' · 最高'+x.maxLeverage+'倍':'')+'</div></div>').join('')+'</div>'
+ +'<div class="strip">'+g.map((x,i)=>'<button class="chip" data-altadd="'+esc(x.symbol)+'" style="text-align:left"><div class="s">'+(i+1)+'. '+esc(x.symbol)+'</div><div class="'+cls(x.chg24)+'">'+pct(x.chg24)+'</div><div class="small mut">'+price(x.last)+(x.maxLeverage?' · 最高'+x.maxLeverage+'倍':'')+'</div></button>').join('')+'</div>'
  +boardBtns('alt')
  +list.map((a,i)=>'<div class="agentblock"><div class="card">'+agentHead(a,i,'alt',x=>x.pnl,'<div class="small mut">胜率 '+fmt(a.winRate,0)+'% · '+a.trades+'笔</div>')+'</div>'
  +(a.positions.length?a.positions.map(posCard).join(''):'<div class="white mut">现在空仓，等机会</div>')
@@ -2793,7 +2794,7 @@ function renderOpt(){
  +list.map((a,i)=>'<div class="agentblock"><div class="card" style="border-color:#f0b90b66">'+agentHead(a,i,'opt',x=>x.totalPnl,'<div class="small mut">看涨 <span class="'+cls(a.callPnl)+'">'+money(a.callPnl)+'</span> · 看跌 <span class="'+cls(a.putPnl)+'">'+money(a.putPnl)+'</span> · 已实现 '+money(a.realizedPnl)+' · 胜率 '+fmt(a.winRate,0)+'% · 最好 '+fmt(a.bestMultiple,1)+'倍</div>')+'</div>'
  +(a.positions.length?a.positions.map(p=>optCard(p,a.agent)).join(''):'<div class="white mut">现在没有期权持仓</div>')
  +'<div class="white">'+histFold(a.history,a.agent+' 简易期权买卖记录','opt:'+a.agent,a)+'</div></div>').join('')
- +'<h2 style="font-size:17px">🎯 期权标的（实时）</h2><div class="strip">'+SNAP.options.candidates.map(c=>'<div class="chip" style="cursor:default"><div class="s">'+esc(c.symbol)+' '+esc(NAMES[c.symbol]||'')+'</div><div class="'+cls(c.chg24)+'">'+price(c.last)+' '+pct(c.chg24)+'</div><div class="small mut">'+esc(c.signalLabel||'')+' · '+(c.holders||0)+'个AI持有 · 波动率 '+fmt(c.ivPct,0)+'% · RSI '+fmt(c.rsi,0)+' · '+esc(c.tdLabel||'')+'</div></div>').join('')+'</div>';
+ +'<h2 style="font-size:17px">🎯 期权标的（实时）</h2><div class="strip">'+SNAP.options.candidates.map(c=>'<button class="chip" data-gokline="'+esc(c.symbol)+'" style="text-align:left"><div class="s">'+esc(c.symbol)+' '+esc(NAMES[c.symbol]||'')+'</div><div class="'+cls(c.chg24)+'">'+price(c.last)+' '+pct(c.chg24)+'</div><div class="small mut">'+esc(c.signalLabel||'')+' · '+(c.holders||0)+'个AI持有 · 波动率 '+fmt(c.ivPct,0)+'% · RSI '+fmt(c.rsi,0)+' · '+esc(c.tdLabel||'')+'</div></div>').join('')+'</div>';
 }
 function renderKline(){
  const c=SNAP.coins.find(x=>x.symbol===curSym)||SNAP.coins[0];
@@ -2949,9 +2950,9 @@ function bindAccount(){const msg=t=>{const e=$('#acctMsg');if(e)e.textContent=t}
   else{if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v))return msg('邮箱格式不正确，请检查后再填。')}
   const a=LS.get('aiduel_account_links',{})||{};const isChange=!!a[k];
   if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='再点一次确认'+(isChange?'换绑':'绑定');setTimeout(()=>{b.dataset.armed='';b.textContent='确认'+(isChange?'换绑':'绑定')},4000);return}
-  a[k]=v;LS.set('aiduel_account_links',a);render()});
+  a[k]=v;LS.set('aiduel_account_links',a);render();refreshSheet();msg((k==='phone'?'手机号':'邮箱')+'已保存（未验证登记）。')});
  document.querySelectorAll('[data-unbind]').forEach(b=>b.onclick=()=>{if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='再点一次确认解绑';setTimeout(()=>{b.dataset.armed='';b.textContent='解绑'},4000);return}
-  const a=LS.get('aiduel_account_links',{})||{};delete a[b.dataset.unbind];LS.set('aiduel_account_links',a);render()})}
+  const a=LS.get('aiduel_account_links',{})||{};delete a[b.dataset.unbind];LS.set('aiduel_account_links',a);render();refreshSheet()})}
 function renderVip(){
  return '<h2>👑 VIP会员</h2><div class="note">新用户可免费体验 VIP 7 天。月卡、年卡权益相同，到期不续费权益消失、数据保留。</div>'
  +'<div class="vipgrid"><div class="card vipcard"><div class="small mut">月卡</div><div class="vipprice">US$6.99<span>/月</span></div><button class="btn gold vipbtn">开通月卡</button></div>'
@@ -3220,7 +3221,7 @@ function applyChromeText(){
 let sheetKind=null;
 function openSheet(kind){
  sheetKind=kind;closeSheet(true);
- const titles={invite:'🎁 邀请中心',vip:'👑 VIP会员',settings:'⚙️ 设置',privacy:'隐私政策',terms:'用户协议',support:'联系客服',guide:'新手引导'};
+ const titles={invite:'🎁 邀请中心',vip:'👑 VIP会员',settings:'⚙️ 设置',privacy:'隐私政策',terms:'用户协议',support:'联系客服',guide:'新手引导',checkin:'📅 签到 · 每日任务',subscription:'订阅说明',community:'社区规范'};
  const mask=document.createElement('div');mask.className='sheetmask';mask.id='sheetMask';
  mask.innerHTML='<div class="sheet"><div class="sheethead"><b>'+esc(titles[kind]||kind)+'</b><button id="sheetClose" aria-label="关闭">✕</button></div><div id="sheetBody"></div></div>';
  document.body.appendChild(mask);
@@ -3340,7 +3341,7 @@ function settingsHtml(){
  const remind=LS.get('aiduel_remind',false);
  return accountCard()+checkinHtml()
  +'<div class="card"><b>通用设置</b>'
- +'<div class="taskrow"><span style="flex:1">新开仓提醒</span><button class="btn" id="remindBtn">'+(remind?'已开启':'开启')+'</button></div>'
+ 
  +'<div class="taskrow"><span style="flex:1">语言 / Language</span><button class="btn" id="setLangBtn">'+(LANG==='en'?'切换中文':'Switch to EN')+'</button></div>'
  +'<div class="taskrow"><span style="flex:1">时区（自动跟随手机）</span><span class="small mut">'+esc(TZNAME)+'</span></div>'
  +'<div class="taskrow"><span style="flex:1">新手引导</span><button class="btn" id="guideBtn">重新查看</button></div></div>'
@@ -3369,7 +3370,7 @@ function bindSheetBody(kind){
   const rb=$('#remindBtn');if(rb)rb.onclick=async()=>{const on=!LS.get('aiduel_remind',false);LS.set('aiduel_remind',on);
    if(on&&'Notification' in window&&Notification.permission==='default'){try{await Notification.requestPermission()}catch(e){}}
    const m=$('#setMsg');if(m)m.textContent=on?'新开仓提醒已开启（网页版为本机提醒，正式版走系统推送）。':'新开仓提醒已关闭。';refreshSheet()};
-  const lb=$('#setLangBtn');if(lb)lb.onclick=()=>{LANG=LANG==='en'?'zh':'en';LS.set('aiduel_lang',LANG);const ta=document.querySelector('#topActions');if(ta)ta.remove();ensureTopActions();applyChromeText();HTMLCACHEClear();closeSheet();render()};
+  const lb=$('#setLangBtn');if(lb)lb.onclick=()=>{LANG=LANG==='en'?'zh':'en';LS.set('aiduel_lang',LANG);const ta=document.querySelector('#topActions');if(ta)ta.remove();ensureTopActions();applyChromeText();HTMLCACHEClear();closeSheet();buildHeader();render()};
   const gb=$('#guideBtn');if(gb)gb.onclick=()=>openSheet('guide');
   document.querySelectorAll('[data-agree]').forEach(b=>b.onclick=()=>openSheet(b.dataset.agree));
   const cl=$('#clearLocal');if(cl)cl.onclick=()=>{if(cl.dataset.armed!=='1'){cl.dataset.armed='1';cl.textContent='再点一次确认清除';setTimeout(()=>{cl.dataset.armed='';cl.textContent='清除本机数据'},4000);return}
@@ -3627,7 +3628,7 @@ renderMine=function(){
 };
 RENDER.mine=renderMine;
 bindMine=function(){
- const msg=t=>{const e=$('#myMsg');if(e)e.textContent=t};
+ const msg=t=>{const e=$('#myMsg');if(e){e.textContent=t;e.scrollIntoView({behavior:'smooth',block:'center'})}};
  const run=$('#mineRun');if(run)run.onclick=async()=>{await loadLive();loadScores();const n=mineAutoRun(true);render();msg(n?'八个AI跑完一轮，本轮动作 '+n+' 次。':'八个AI看了一圈，这轮没有达到各自开仓门槛的机会。')};
  const rf=$('#mineRefresh2');if(rf)rf.onclick=async()=>{await loadLive();render()};
  const ex=$('#mineExport');if(ex)ex.onclick=()=>{if(!isVip())return msg(vipGateMsg('完整复盘导出'));
@@ -3669,7 +3670,7 @@ bindMine=function(){
 /* bindExtra：期权子页签/美股期权绑定（render 调用） */
 function bindExtra(){if(curTab==='opt')bindUsOpt()}
 /* 首次新手引导 */
-setTimeout(()=>{if(SNAP&&!LS.get('aiduel_guide_done',0))openSheet('guide')},900);
+(()=>{let _gt=0;const _gi=setInterval(()=>{if(++_gt>40||LS.get('aiduel_guide_done',0)){clearInterval(_gi);return}if(SNAP){clearInterval(_gi);openSheet('guide')}},500)})();
 
 /* ===== 云端：官方快照优先读 Supabase，用户状态存云端（2027-01-02） ===== */
 function snapInfoHtml(){const ageH=Math.max(0,Math.round((Date.now()-new Date(SNAP.syncedAt))/3600000));
@@ -3762,7 +3763,7 @@ function headerHtml(){
  +'<span class="langseg"><button id="hdLangZh" class="'+(LANG==='en'?'':'on')+'">中文</button><button id="hdLangEn" class="'+(LANG==='en'?'on':'')+'">EN</button></span></div>'
  +'<div class="coinbar"><span class="coin">1</span><div style="flex:1;min-width:0"><b>赛季币 '+(s.points||0)+'</b> <span class="small">'+(done?'今天已签到':'今天还没签到')+'</span><div class="small">签到 + 任务得赛季币</div></div>'
  +(claimable?'<span class="claim">'+claimable+' 份可领</span>':'')
- +'<button class="signin" id="hdSignin" '+(done?'disabled':'')+'>'+(done?'已签到':'签到·任务')+'</button></div>'
+ +'<button class="signin" id="hdSignin">'+(done?'已签到·任务':'签到·任务')+'</button></div>'
  +'<div class="invbar"><span style="font-size:22px">🎁</span><div style="flex:1;min-width:0"><b>邀请好友赚佣金</b><div class="small">好友付费开通VIP，你得佣金积分</div></div>'
  +'<button id="hdInvite">去邀请</button></div>'
  +'<div class="hdintro"><div class="t">八大模型模拟交易赛</div>'
@@ -3849,14 +3850,15 @@ function drawChampPoster(){
  ctx.fillText('模拟盘 · 虚拟资金 · 不能下单',375,210);
  rows.forEach((r,i)=>{
   const y=300+i*150;
-  ctx.fillStyle=i===0?'#fff8e1':'#1c1c1c';ctx.beginPath();ctx.roundRect(60,y-62,630,124,18);ctx.fill();
+  ctx.fillStyle=i===0?'#fff8e1':'#1c1c1c';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(60,y-62,630,124,18);else ctx.rect(60,y-62,630,124);ctx.fill();
   ctx.fillStyle=i===0?'#111':'#fff';ctx.font='900 40px sans-serif';ctx.textAlign='left';
   ctx.fillText(['🥇','🥈','🥉'][i]+' '+r.name,95,y-2);
   ctx.font='700 30px sans-serif';ctx.fillStyle=r.pnl>=0?'#e5484d':'#30a46c';
   ctx.fillText(money(r.eq)+'  '+(r.pnl>=0?'+':'')+money(r.pnl),95,y+42);
  });
  ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='700 30px sans-serif';
- ctx.fillText('邀请码 '+myInviteCode(),375,820);
+ ctx.fillText('邀请码 '+myInviteCode(),300,800);
+ const _qr=document.createElement('canvas');if(drawQR(_qr,inviteLink(),150))ctx.drawImage(_qr,540,745,150,150);
  ctx.font='400 24px sans-serif';ctx.fillStyle='#ccc';
  ctx.fillText('wenhuatang.com/contest',375,865);
  ctx.fillText('数据时间 '+bj(SNAP.syncedAt)+' · 不构成投资建议',375,915);
@@ -4103,8 +4105,8 @@ bindMine=function(){
   u.cash-=cost;
   u.positions.unshift({sym:sym,kind:kind,strike:strike,expiryAt:exp.toISOString(),contracts:n,entryPremium:q.price,openedAt:Date.now(),
    reason:'我的赛季个人期权链模拟买入，权利金为模拟估算'});
-  saveUsUser(u);
-  msg('已模拟买入 '+sym+' '+(kind==='CALL'?'看涨':'看跌')+' '+price(strike)+' '+n+'张，权利金 '+money(q.price)+'/股（模拟估算），到期 '+bj(exp.toISOString())+'。去期权页「美股期权」看持仓。');
+  saveUsUser(u);render();
+  const _m=$('#mineOptMsg');if(_m)_m.innerHTML='已模拟买入 '+sym+' '+(kind==='CALL'?'看涨':'看跌')+' '+price(strike)+' '+n+'张，权利金 '+money(q.price)+'/股（模拟估算），到期 '+bj(exp.toISOString())+'。去期权页「美股期权」看持仓。';
  };
 };
 /* --- 设置照空间补：注册/登录、资料、备份、提醒双开关、注销 --- */
@@ -4122,7 +4124,7 @@ function accountHtml3(){
  +'<label style="grid-column:1/-1">简介<input id="profBio" class="inp" maxlength="60" value="'+esc(p.bio||'')+'" placeholder="写一句简介"></label></div>'
  +'<label class="btn" style="display:inline-block;cursor:pointer">上传头像<input id="profAvaFile" type="file" accept="image/*" style="display:none"></label> '
  +'<button class="btn gold" id="profSave">保存资料</button> <button class="btn" id="goVip">👑 VIP会员</button><div class="small" id="profMsg" style="margin-top:8px"></div></div>';
- if(acc&&acc.name){
+ if(acc&&acc.name&&!acc.loggedOut){
   h+='<div class="card"><b>账号</b><div class="small mut" style="margin:6px 0">已登录（本机账号原型）：'+esc(acc.name)+'。正式版用邮箱验证码 / Apple / Google 登录。</div>'
   +'<button class="btn" id="accLogout">退出登录</button></div>';
  }else{
@@ -4199,8 +4201,8 @@ bindSheetBody=function(kind){
   refreshSheet()};
  if(reg)reg.onclick=()=>doAcc(true);
  if(login)login.onclick=()=>doAcc(false);
- const lo=$('#accLogout');if(lo)lo.onclick=()=>{const acc=LS.get('aiduel_local_account',null);
-  if(acc)LS.set('aiduel_local_account',{name:acc.name,pw:acc.pw,createdAt:acc.createdAt});refreshSheet()};
+ const lo=$('#accLogout');if(lo)lo.onclick=()=>{const acc=LS.get('aiduel_local_account',null);if(acc){acc.loggedOut=true;LS.set('aiduel_local_account',acc)}
+  refreshSheet()};
  const toggleRemind=async(key)=>{
   const on=!LS.get(key,false);LS.set(key,on);
   if(on&&'Notification' in window&&Notification.permission==='default'){try{await Notification.requestPermission()}catch(e){}}
@@ -4247,11 +4249,708 @@ applyChromeText=function(){};
 buildHeader();
 })();
 
+/* ===== 2027-01-02 K线快速出图：域名竞速+缓存先出图+打分并行不重绘 =====
+   原问题：fetchMkt 三个域名串行试、每个超时4.5秒（国内 www.okx.com 常连不上，
+   一次请求最坏13.5秒）；打分14个品种串行拉；打分拉完整页 render 把已画好的
+   K线画布冲掉重拉，所以点K线半天不出图。版式不变，只改加载方式。 */
+(function(){
+let prefHost=null;
+function raceHosts(path,ms){
+ return new Promise(function(resolve,reject){
+  let left=MKTHOSTS.length,err=null,done=false;
+  MKTHOSTS.forEach(function(h){
+   fetchT(h+path,ms).then(function(r){
+    if(done)return;
+    if(r.ok){done=true;prefHost=h;resolve(r)}
+    else throw new Error('http '+r.status);
+   }).catch(function(e){err=e;if(--left===0&&!done)reject(err||new Error('mkt fail'))});
+  });
+ });
+}
+fetchMkt=async function(path,ms){
+ ms=ms||3500;
+ if(prefHost){
+  try{const r=await fetchT(prefHost+path,Math.min(ms,2500));if(r.ok)return r;throw new Error('http '+r.status)}
+  catch(e){prefHost=null}
+ }
+ return raceHosts(path,ms);
+};
+const KCACHE={},KFLY={};let kSeq=0;
+function kSkeleton(){
+ const cv=$('#kCanvas');if(!cv)return;
+ const W=cv.width=(cv.clientWidth||350)*2;cv.height=1080;
+ const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,W,1080);
+ ctx.strokeStyle='#eef0f3';for(let i=1;i<6;i++){ctx.beginPath();ctx.moveTo(0,1080*i/6);ctx.lineTo(W,1080*i/6);ctx.stroke()}
+ ctx.fillStyle='#999';ctx.font='30px sans-serif';ctx.textAlign='center';
+ ctx.fillText('K线加载中…',W/2,540);ctx.textAlign='left';
+}
+loadCandles=async function(){
+ const sym=curSym,bar=curBar,key=sym+':'+bar,seq=++kSeq;
+ const st=$('#kState'),cached=KCACHE[key];
+ if(cached){drawK(cached.cs);if(st)st.textContent='缓存K线 · 更新中…'}
+ else{kSkeleton();if(st)st.textContent='加载K线…'}
+ if(KFLY[key])return KFLY[key];
+ const job=(async function(){
+  try{
+   const r=await fetchMkt('/api/v5/market/candles?instId='+INST[sym]+'&bar='+bar+'&limit=160',3500);
+   const j=await r.json();
+   const cs=(j.data||[]).map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]||0})).filter(c=>c.l>0&&c.h>0).reverse();
+   if(!cs.length)throw new Error('empty');
+   KCACHE[key]={cs:cs,at:Date.now()};
+   if(curTab==='kline'&&curSym===sym&&curBar===bar){
+    drawK(cs);const s2=$('#kState');
+    if(s2)s2.textContent='公开市场实时K线 · '+new Date().toLocaleTimeString('zh-CN',{hour12:false});
+   }
+  }catch(e){
+   if(curTab==='kline'&&curSym===sym&&curBar===bar){
+    const s2=$('#kState'),c2=KCACHE[key];
+    if(s2)s2.textContent=c2?('行情没拉到，显示缓存K线（'+new Date(c2.at).toLocaleTimeString('zh-CN',{hour12:false})+'）'):'K线加载失败，显示的是快照价（快照时间见页首）';
+   }
+  }finally{delete KFLY[key]}
+ })();
+ KFLY[key]=job;return job;
+};
+let scoreBusy=false;
+loadScores=async function(){
+ if(scoreBusy||!SNAP)return;scoreBusy=true;
+ try{
+  await Promise.all(SNAP.coins.map(async function(c){
+   if(c.symbol==='SPX'||!INST[c.symbol])return;
+   if(SCORE[c.symbol]&&Date.now()-SCORE[c.symbol].at<10000)return;
+   try{
+    const r=await fetchMkt('/api/v5/market/candles?instId='+INST[c.symbol]+'&bar=1H&limit=80',3000);
+    const j=await r.json();
+    const cs=(j.data||[]).map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]||0})).filter(x=>x.l>0&&x.h>0).reverse();
+    const chg=(live[c.symbol]&&live[c.symbol].chg!=null)?live[c.symbol].chg:c.chg24;
+    const s=computeScore(cs,chg);if(s)SCORE[c.symbol]=s;
+   }catch(e){/* 单个品种失败保留旧分，不拖整页 */}
+  }));
+  /* 只更新打分徽章和打分说明，不整页重绘（重绘会冲掉已画好的K线） */
+  if(curTab==='kline'){
+   document.querySelectorAll('[data-sym]').forEach(function(b){
+    const c=SNAP.coins.find(x=>x.symbol===b.dataset.sym);if(!c)return;
+    const old=b.querySelector('.score');if(old)old.outerHTML=scoreBadge(c);
+   });
+   const s=SCORE[curSym];
+   if(s)document.querySelectorAll('.kcard .note').forEach(function(n){
+    if(n.textContent.indexOf('打分牌')===0)
+     n.innerHTML='打分牌：红=可开多、绿=可开空、黄=观望、灰=旧行情无信号。打分 <b>'+s.score+' 分</b>（1时K线 EMA趋势+RSI '+s.rsi+'+24h动量公式，每10秒与K线同源同步，行情时间 '+new Date(s.at).toLocaleTimeString('zh-CN',{hour12:false})+(Date.now()-s.at>90000?'，已超90秒变灰':'')+'；公式评分仅供参考、不是胜率）';
+   });
+  }
+ }finally{scoreBusy=false}
+};
+/* 打开页面空闲时预取默认品种K线+打分，点K线页签直接出图 */
+setTimeout(function(){if(!document.hidden){loadCandles();loadScores()}},1200);
+})();
+
+/* ===== 2027-01-02 用户排行榜（照空间版）：我的赛季回报率排名 =====
+   本机成绩真实显示（八AI合计净值÷总投入，与空间版同口径），其余为标注示例，
+   无真后端不编造真人数据；关注只存本机。 */
+(function(){
+const SAMPLE_PLAYERS=[
+ {name:'示例玩家 · 阿哲',pct:18.42,invested:5000,added:0},
+ {name:'示例玩家 · 小葵',pct:12.07,invested:100000,added:20000},
+ {name:'示例玩家 · 老陈',pct:6.35,invested:10000,added:0},
+ {name:'示例玩家 · Nina',pct:2.18,invested:50000,added:10000},
+ {name:'示例玩家 · 大刘',pct:-1.46,invested:20000,added:0},
+ {name:'示例玩家 · 阿May',pct:-4.92,invested:10000,added:5000},
+ {name:'示例玩家 · 强子',pct:-9.3,invested:100000,added:0}];
+function follows(){return LS.get('aiduel_follows',[])||[]}
+/* 动态广场（照空间版）：示例帖标注、发帖/点赞/评论/举报只存本机 */
+const SAMPLE_POSTS=[
+ {id:'post-s0',author:'示例玩家 · 阿哲',symbol:'BTC',stance:'看多',likes:26,
+  text:'BTC 这波突破我先跟一小仓，止损放前低下面，错了就走不恋战。纯模拟练手，不构成建议。',
+  comments:[{author:'示例玩家 · 老陈',text:'仓位小一点是对的，先看能不能站稳。'}]},
+ {id:'post-s1',author:'示例玩家 · 小葵',symbol:'NVDA',stance:'看多',likes:18,
+  text:'NVDA 回调到支撑附近，我的赛季里分批模拟加了一点。追加过本金，回报率按总投入算，不刷名次。',comments:[]},
+ {id:'post-s3',author:'示例玩家 · Nina',symbol:'QQQ',stance:'看空',likes:12,
+  text:'QQQ 短线涨太急，我买了张虚值看跌期权当彩票，权利金小、亏完就认。期权波动大，大家别上头。',
+  comments:[{author:'示例玩家 · 阿哲',text:'虚值彩票仓位控制好就行。'}]},
+ {id:'post-s6',author:'示例玩家 · 强子',symbol:'TSLA',stance:'看空',likes:9,
+  text:'TSLA 我偏空，但杠杆拉太满回撤很难看，这次模拟里把仓位降下来了。先活下来再谈赚多少。',comments:[]}];
+const SAMPLE_EVENTS={'sample-0':['排名上升到第 1 名（示例动态）','新开仓：BTC 做多（示例动态）'],
+ 'sample-1':['新开仓：NVDA 做多（示例动态）'],'sample-2':['排名上升到第 3 名（示例动态）'],
+ 'sample-3':['新开仓：QQQ 看涨期权（示例动态）'],'sample-6':['新开仓：TSLA 做空（示例动态）']};
+function feedState(){return LS.get('aiduel_feed',{mine:[],likes:{},comments:{},hidden:[]})||{mine:[],likes:{},comments:{},hidden:[]}}
+function feedHtml(){
+ const st=feedState(),fw=follows();
+ const evts=fw.flatMap(k=>(SAMPLE_EVENTS[k]||[]).map(t=>({k:k,t:t})));
+ let h='<div class="card" id="feedCard"><b style="font-size:17px">💬 动态广场</b>'
+ +'<div class="small mut" style="margin:6px 0;line-height:1.7">玩家分享模拟想法，只存本机；示例帖已标注。禁止保证赚钱、带单荐股，看到可举报。</div>';
+ if(fw.length)h+='<div class="small" style="background:#f5f6f8;border-radius:10px;padding:8px 10px;line-height:1.8"><b>🔔 关注动态</b>（已关注 '+fw.length+' 人）<br>'
+   +(evts.length?evts.map(e=>esc((SAMPLE_PLAYERS[+e.k.slice(7)]||{}).name||e.k)+'：'+esc(e.t)).join('<br>'):'你关注的人暂时没有新动态。')+'</div>';
+ h+='<div style="margin:10px 0"><textarea id="feedText" class="inp" rows="2" maxlength="500" placeholder="说说你的模拟想法，如：BTC 回调到支撑，我先小仓试多…" style="width:100%"></textarea>'
+ +'<div style="display:flex;gap:6px;margin-top:6px"><input id="feedSym" class="inp" maxlength="12" placeholder="品种（可选）如 BTC" style="flex:1">'
+ +'<select id="feedStance" class="inp"><option value="">方向</option><option>看多</option><option>看空</option></select>'
+ +'<button class="btn gold" id="feedPost">发动态</button></div><div class="small" id="feedMsg" style="margin-top:6px"></div></div>';
+ const posts=st.mine.concat(SAMPLE_POSTS.filter(p=>!st.hidden.includes(p.id)));
+ h+=posts.map(p=>{
+  const liked=!!st.likes[p.id],likes=p.likes+(liked?1:0);
+  const comments=(p.comments||[]).concat(st.comments[p.id]||[]);
+  return '<div style="border-top:1px solid #eee;padding:10px 2px"><div><b>'+esc(p.author)+'</b>'
+  +(p.sample!==false&&p.id.indexOf('post-s')===0?' <span class="badge" style="background:#f5f6f8;color:#6b7280;border:1px solid #d1d5db">示例</span>':'')
+  +(p.symbol?' <span class="badge" style="background:#fff3cd;color:#8a6d00">'+esc(p.symbol)+(p.stance?' · '+esc(p.stance):'')+'</span>':'')+'</div>'
+  +'<div style="margin:6px 0;line-height:1.7">'+esc(p.text)+'</div>'
+  +'<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" data-like="'+p.id+'" style="padding:4px 12px;font-size:13px">'+(liked?'❤️':'🤍')+' '+likes+'</button>'
+  +'<button class="btn" data-cmt-toggle="'+p.id+'" style="padding:4px 12px;font-size:13px">💬 评论 '+comments.length+'</button>'
+  +(p.mine?'<button class="btn" data-delpost="'+p.id+'" style="padding:4px 12px;font-size:13px">删除</button>'
+    :'<button class="btn" data-report="'+p.id+'" style="padding:4px 12px;font-size:13px">举报</button>')+'</div>'
+  +'<div id="cmt-'+p.id+'" style="display:none;margin-top:8px">'
+  +comments.map(c=>'<div class="small" style="line-height:1.7"><b>'+esc(c.author)+'：</b>'+esc(c.text)+'</div>').join('')
+  +'<div style="display:flex;gap:6px;margin-top:6px"><input class="inp" id="cmtin-'+p.id+'" maxlength="200" placeholder="写评论…" style="flex:1">'
+  +'<button class="btn" data-cmt-send="'+p.id+'">发送</button></div></div></div>'}).join('');
+ return h+'</div>';
+}
+
+function boardHtml(){
+ const s=mine8State();
+ let invested=0,equity=0,added=0;
+ AGENTS8.forEach(a=>{const ag=s.agents[a];invested+=ag.invested;equity+=mineEquity(ag);added+=Math.max(0,ag.invested-s.capital)});
+ const myPct=invested>0?(equity-invested)/invested*100:0;
+ const acc=LS.get('aiduel_local_account',null);
+ const rows=SAMPLE_PLAYERS.map((p,i)=>({key:'sample-'+i,name:p.name,pct:p.pct,invested:p.invested,
+   pnl:p.invested*p.pct/100,added:p.added,sample:true}));
+ rows.push({key:'me',name:((LS.get('aiduel_profile',{})||{}).nickname||'文華堂'),pct:myPct,invested:invested,pnl:equity-invested,added:added,me:true});
+ rows.sort((x,y)=>y.pct-x.pct);
+ const myRank=rows.findIndex(r=>r.me)+1,fw=follows();
+ let h='<div class="card" id="userBoard"><b style="font-size:17px">🏆 用户排行榜 · 我的赛季回报率</b>'
+ +'<div class="small mut" style="margin:6px 0;line-height:1.7">本金不同也公平：只按回报率%排名，不看本金大小。回报率 = 净盈亏 ÷ 总投入（初始本金 + 追加本金），追加过本金的会标注、回报率按总投入算，加钱刷不了名次。</div>'
+ +'<div class="small" style="background:#f5f6f8;border-radius:10px;padding:8px 10px;line-height:1.7">例：本金 $5,000 赚 $500 是 +10%，排在本金 $100,000 赚 $5,000 的 +5% 前面——赚的钱少，回报率更高，名次更高。</div>'
+ +'<div style="margin:8px 0;font-weight:900;color:#8a6d00">你现在排第 '+myRank+' 名，回报率 '+(myPct>=0?'+':'')+myPct.toFixed(2)+'%'+(acc&&acc.name?'':'（游客预览，注册后正式上榜）')+'</div>';
+ h+=rows.map((r,i)=>{
+  const following=fw.includes(r.key);
+  return '<div class="rankrow" style="grid-template-columns:30px minmax(0,1fr) auto'+(r.me?';background:#fff8e1;border-radius:12px;padding-left:6px;padding-right:6px':'')+'">'
+  +'<div class="medal">'+medal(i)+'</div>'
+  +'<div style="flex:1;min-width:0"><div class="nm">'+esc(r.name)
+  +(r.me?' <span class="badge" style="background:#111;color:#f5c518">我</span>':'')
+  +(r.sample?' <span class="badge" style="background:#f5f6f8;color:#6b7280;border:1px solid #d1d5db">示例</span>':'')+'</div>'
+  +'<div class="small mut">总投入 '+money(r.invested)+' · 净盈亏 <span class="'+cls(r.pnl)+'">'+money(r.pnl)+'</span> · '
+  +(r.added>0?'追加过 +'+money(r.added):'未追加')+'</div>'
+  +(r.me?'':'<button class="btn" data-follow="'+r.key+'" style="margin-top:4px;padding:4px 12px;font-size:13px">'+(following?'已关注':'＋关注')+'</button>')
+  +'</div>'
+  +'<div class="right"><div class="small mut">回报率</div><div class="'+cls(r.pct)+'" style="font-weight:900;font-size:16px">'+(r.pct>=0?'+':'')+r.pct.toFixed(2)+'%</div></div>'
+  +'</div>'}).join('');
+ h+='<div class="small mut" style="margin-top:8px;line-height:1.7">你的成绩是这台手机「我的赛季」八个AI合计的真实回报率；其他行是示例玩家（已标注），正式版接真后端后换成真人排名。关注只存本机。</div>';
+ if(!(acc&&acc.name))h+='<button class="btn gold" id="boardRegister" style="width:100%;margin-top:8px">👤 游客也能看 · 注册后正式上榜</button>';
+ return h+'</div>'+feedHtml();
+}
+const _renderMine4=renderMine;
+renderMine=function(){
+ let h=_renderMine4();
+ h=h.replace('<button id="pillTopUp">＋加本金</button>',
+   '<button id="pillTopUp">＋加本金</button><button id="pillBoard">🏆用户排名</button>');
+ return h+boardHtml();
+};
+RENDER.mine=renderMine;
+const _bindMine4=bindMine;
+bindMine=function(){
+ _bindMine4();
+ const pb=$('#pillBoard');if(pb)pb.onclick=()=>{const el=$('#userBoard');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})};
+ document.querySelectorAll('[data-follow]').forEach(b=>b.onclick=()=>{
+  let fw=follows();const k=b.dataset.follow;
+  fw=fw.includes(k)?fw.filter(x=>x!==k):fw.concat(k);
+  LS.set('aiduel_follows',fw);render();
+  const el=$('#userBoard');if(el)el.scrollIntoView({block:'start'});
+ });
+ const br=$('#boardRegister');if(br)br.onclick=()=>openSheet('settings');
+ const fp=$('#feedPost');if(fp)fp.onclick=()=>{
+  const text=($('#feedText').value||'').trim(),msg=$('#feedMsg');
+  if(!text){if(msg)msg.textContent='先写点内容再发。';return}
+  if(/保证赚钱|稳赚|带单|荐股|加微信|加QQ/.test(text)){if(msg)msg.textContent='动态里不能保证赚钱、带单荐股或留联系方式，改一下再发。';return}
+  const st=feedState();
+  st.mine.unshift({id:'mine-'+Date.now(),author:((LS.get('aiduel_profile',{})||{}).nickname||'文華堂'),
+   symbol:($('#feedSym').value||'').trim().toUpperCase(),stance:$('#feedStance').value,
+   text:text,likes:0,comments:[],mine:true,sample:false});
+  LS.set('aiduel_feed',st);render();
+  const el=$('#feedCard');if(el)el.scrollIntoView({block:'start'});};
+ document.querySelectorAll('[data-like]').forEach(b=>b.onclick=()=>{
+  const st=feedState(),k=b.dataset.like;st.likes[k]=!st.likes[k];LS.set('aiduel_feed',st);render();
+  const el=$('#feedCard');if(el)el.scrollIntoView({block:'start'});});
+ document.querySelectorAll('[data-cmt-toggle]').forEach(b=>b.onclick=()=>{
+  const el=document.getElementById('cmt-'+b.dataset.cmtToggle);
+  if(el)el.style.display=el.style.display==='none'?'block':'none';});
+ document.querySelectorAll('[data-cmt-send]').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.cmtSend,inp=document.getElementById('cmtin-'+k),text=(inp.value||'').trim();if(!text)return;
+  const st=feedState();(st.comments[k]=st.comments[k]||[]).push(
+   {author:((LS.get('aiduel_profile',{})||{}).nickname||'文華堂'),text:text});
+  LS.set('aiduel_feed',st);render();
+  const el=document.getElementById('cmt-'+k);if(el){el.style.display='block';el.scrollIntoView({block:'center'})}});
+ document.querySelectorAll('[data-delpost]').forEach(b=>b.onclick=()=>{
+  const st=feedState();st.mine=st.mine.filter(p=>p.id!==b.dataset.delpost);
+  LS.set('aiduel_feed',st);render();
+  const el=$('#feedCard');if(el)el.scrollIntoView({block:'start'});});
+ document.querySelectorAll('[data-report]').forEach(b=>b.onclick=()=>{
+  const st=feedState();st.hidden.push(b.dataset.report);LS.set('aiduel_feed',st);render();
+  const el=$('#feedCard');if(el)el.scrollIntoView({block:'start'});
+  const m=$('#feedMsg');if(m)m.textContent='已举报，这条动态已对你隐藏，记录保存在本机。';});
+
+};
+})();
+
 boot();
 setInterval(()=>{const el=$('#clock');if(el)el.textContent=new Date().toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})},1000);
 const _rb=$('#refreshBtn');if(_rb)_rb.onclick=()=>{loadLive();if(curTab==='kline')loadCandles()};
 const _fb=$('#fsBtn');if(_fb)_fb.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102k',{updateViaCache:'none'}).catch(()=>{}))}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102m',{updateViaCache:'none'}).catch(()=>{}))}
+
+/* ===== 全扫修复层：缓存/ chips / 加品种中文搜索 / 删除自选 / 任务打卡 ===== */
+const _renderNoCache=render;
+render=function(){try{Object.keys(HTMLCACHE).forEach(k=>delete HTMLCACHE[k])}catch(e){} _renderNoCache()};
+const SYM_ALIAS={'三倍做多半导体':'SOXL','三倍半导体做多':'SOXL','三倍做空半导体':'SOXS','三倍做多纳指':'TQQQ','三倍做多纳斯达克':'TQQQ','三倍纳指做多':'TQQQ','三倍做空纳指':'SQQQ','三倍做空纳斯达克':'SQQQ','三倍做多标普':'SPXL','三倍做空标普':'SPXS','两倍做多特斯拉':'TSLL','二倍做多特斯拉':'TSLL','两倍做多英伟达':'NVDL','二倍做多英伟达':'NVDL','两倍做多比特币':'MSTU','比特币':'BTC','以太坊':'ETH','狗狗币':'DOGE','索拉纳':'SOL','瑞波币':'XRP','币安币':'BNB','莱特币':'LTC','波场':'TRX','艾达币':'ADA','雪崩':'AVAX','链环':'LINK','柴犬币':'SHIB','佩佩':'PEPE','微策略':'MSTR','策略':'MSTR','英伟达':'NVDA','特斯拉':'TSLA','苹果':'AAPL','微软':'MSFT','亚马逊':'AMZN','谷歌':'GOOGL','脸书':'META','奈飞':'NFLX','博通':'AVGO','台积电':'TSM','阿斯麦':'ASML','超威':'AMD','美光':'MU','闪迪':'SNDK','纳指':'QQQ','纳斯达克':'QQQ','标普':'SPY','标普500':'SPY','拼多多':'PDD','蔚来':'NIO','理想汽车':'LI','理想':'LI','百度':'BIDU','京东':'JD','超微':'SMCI','安谋':'ARM','高通':'QCOM','英特尔':'INTC','甲骨文':'ORCL','思科':'CSCO','德州仪器':'TXN','应用材料':'AMAT','泛林':'LRCX','迈威尔':'MRVL','帕兰提尔':'PLTR','币安':'BNB','Coinbase':'COIN','罗宾汉':'HOOD','贝宝':'PYPL','石油':'USO','原油':'USO','黄金':'GLD','白银':'SLV','半导体':'SOXL','纳指三倍':'TQQQ','做多半导体':'SOXL','做空半导体':'SOXS','做多纳指':'TQQQ','做空纳指':'SQQQ'};
+const HOT_SYMS=[['SOXL','三倍做多半导体'],['TQQQ','三倍做多纳指'],['SQQQ','三倍做空纳指'],['TSLL','两倍做多特斯拉'],['NVDL','两倍做多英伟达'],['DOGE','狗狗币'],['SOL','索拉纳'],['MSTR','微策略'],['COIN','Coinbase'],['PLTR','帕兰提尔'],['PDD','拼多多'],['MSFT','微软']];
+function aliasMatches(q){
+ q=(q||'').trim();if(!q)return[];
+ const up=q.toUpperCase(),out=[];
+ Object.keys(SYM_ALIAS).forEach(k=>{if(k.indexOf(q)>=0||SYM_ALIAS[k].indexOf(up)===0)out.push([SYM_ALIAS[k],k])});
+ const seen={},res=[];out.forEach(x=>{if(!seen[x[0]]){seen[x[0]]=1;res.push(x)}});
+ return res.slice(0,8);
+}
+function resolveSymInput(v){
+ v=(v||'').trim();if(!v)return'';
+ if(SYM_ALIAS[v])return SYM_ALIAS[v];
+ const m=aliasMatches(v);
+ if(m.length===1)return m[0][0];
+ if(/^[A-Za-z0-9]{2,12}$/.test(v))return v.toUpperCase();
+ return '';
+}
+/* 加品种按钮：先把中文名换成代码再走原逻辑；搜不到给明确提示 */
+document.addEventListener('click',e=>{
+ const b=e.target.closest&&e.target.closest('#myAddSymBtn');if(!b)return;
+ const inp=$('#myNewSym');if(!inp)return;
+ const raw=(inp.value||'').trim();const code=resolveSymInput(raw);
+ if(code){inp.value=code;return}
+ e.stopImmediatePropagation();e.preventDefault();
+ const m=aliasMatches(raw);const msgEl=$('#myMsg');
+ const hint=m.length?('「'+raw+'」有几个相近的，点下面选一个：'+m.map(x=>x[1]+'（'+x[0]+'）').join('、'))
+  :('没找到「'+raw+'」。可以输中文名（如 三倍做多半导体、狗狗币、拼多多）或直接输代码（如 SOXL、TQQQ、DOGE），也可以点下面热门品种。');
+ if(msgEl){msgEl.textContent=hint;msgEl.scrollIntoView({behavior:'smooth',block:'center'})}
+ const sug=$('#symSug');if(sug)sug.innerHTML=m.map(x=>'<button class="btn" data-aliaspick="'+x[0]+'" style="margin:4px 4px 0 0">'+esc(x[1])+' '+x[0]+'</button>').join('');
+},true);
+/* 输入时出联想 */
+document.addEventListener('input',e=>{
+ if(!e.target||e.target.id!=='myNewSym')return;
+ const sug=$('#symSug');if(!sug)return;
+ const m=aliasMatches(e.target.value);
+ sug.innerHTML=m.map(x=>'<button class="btn" data-aliaspick="'+x[0]+'" style="margin:4px 4px 0 0">'+esc(x[1])+' '+x[0]+'</button>').join('');
+});
+document.addEventListener('click',e=>{
+ const t=e.target.closest&&e.target.closest('[data-aliaspick],[data-hotadd],[data-gokline],[data-altadd],[data-delcustom]');
+ if(!t)return;
+ if(t.dataset.aliaspick||t.dataset.hotadd){
+  const code=t.dataset.aliaspick||t.dataset.hotadd;const inp=$('#myNewSym');
+  if(inp){inp.value=code;const btn=$('#myAddSymBtn');if(btn)btn.click()}
+ }else if(t.dataset.gokline){
+  curSym=t.dataset.gokline;curTab='kline';render();window.scrollTo(0,0);
+ }else if(t.dataset.altadd){
+  curTab='champion';champView='mine';render();
+  setTimeout(()=>{const inp=$('#myNewSym');if(inp){inp.value=t.dataset.altadd;inp.scrollIntoView({behavior:'smooth',block:'center'});const m=$('#myMsg');if(m)m.textContent='已填好 '+t.dataset.altadd+'，点「＋加品种」加进你的赛季。'}},80);
+ }else if(t.dataset.delcustom){
+  const s=mine8State();s.custom=s.custom.filter(c=>c!==t.dataset.delcustom);saveMine8(s);render();
+  const m=$('#myMsg');if(m)m.textContent='已删除自选 '+t.dataset.delcustom+'（已有持仓保留到平仓）。';
+ }
+});
+/* 我的赛季加品种卡下注入热门+联想区；已加品种可删 */
+const _bindMineFull=bindMine;
+bindMine=function(){
+ _bindMineFull();
+ const inp=$('#myNewSym');
+ if(inp&&!$('#symSug')){
+  inp.placeholder='中文名或代码，如 三倍做多半导体 / SOXL';
+  inp.removeAttribute('maxlength');inp.style.textTransform='none';
+  const card=inp.closest('.card');
+  if(card){
+   const d=document.createElement('div');
+   d.innerHTML='<div id="symSug"></div><div class="small mut" style="margin-top:8px">热门品种点选：</div><div>'
+    +HOT_SYMS.map(x=>'<button class="btn" data-hotadd="'+x[0]+'" style="margin:4px 4px 0 0">'+esc(x[1])+' '+x[0]+'</button>').join('')+'</div>';
+   card.appendChild(d);
+  }
+ }
+ document.querySelectorAll('.card .small.mut').forEach(el=>{
+  if(el.textContent.indexOf('已加品种：')===0&&!el.dataset.delbound){
+   el.dataset.delbound='1';
+   const s=mine8State();
+   if(s.custom.length)el.innerHTML='已加品种：'+s.custom.map(c=>esc(c)+' <button class="btn" data-delcustom="'+esc(c)+'" style="padding:2px 8px;font-size:12px">删除</button>').join('　')
+    +'。加入后进个人赛季交易池，八个AI也会模拟开仓；取不到公开行情的品种暂不支持。'+(isVip()?'':'免费版最多加 3 个。');
+  }
+ });
+};
+/* 复制邀请码/文案也算复制邀请任务 */
+const _bindInviteFull=bindInvite;
+bindInvite=function(){_bindInviteFull();
+ ['copyCode','copyShare'].forEach(id=>{const b=document.getElementById(id);if(b){const old=b.onclick;b.onclick=e=>{if(typeof markTask==='function')markTask('copy_invite');if(old)old(e)}}});
+};
+
+
+
+/* ===== 全扫补齐层2：客服反馈/VIP对比/佣金细则/提现校验/签到表/预设头像/改密码/举报队列/关注列表/主页/屏蔽/赛季海报/品种展开/模拟账户 ===== */
+function followsX(){return LS.get('aiduel_follows',[])||[]}
+function feedStateX(){return LS.get('aiduel_feed',{mine:[],likes:{},comments:{},hidden:[]})||{mine:[],likes:{},comments:{},hidden:[]}}
+const _openSheetFull=openSheet;
+openSheet=function(kind){
+ _openSheetFull(kind);
+ const body=$('#sheetBody');if(!body)return;
+ const add=html=>{const d=document.createElement('div');d.innerHTML=html;body.appendChild(d);return d};
+ if(kind==='support'&&!$('#fbText')){
+  const recs=LS.get('aiduel_feedback',[])||[];
+  add('<div class="card"><b>✉️ 意见反馈</b><div class="small mut" style="margin:6px 0">留言只存本机，正式版客服上线后在此提交。不要填密码、验证码、密钥。</div>'
+   +'<select id="fbCat" class="inp" style="width:100%"><option>功能建议</option><option>页面问题</option><option>账号问题</option><option>其他</option></select>'
+   +'<textarea id="fbText" class="inp" rows="3" maxlength="500" placeholder="写下你的问题或建议…" style="width:100%;margin-top:6px"></textarea>'
+   +'<input id="fbEmail" class="inp" placeholder="联系邮箱（选填）" style="width:100%;margin-top:6px">'
+   +'<button class="btn gold" id="fbSend" style="margin-top:8px">提交反馈</button><div class="small" id="fbMsg" style="margin-top:6px"></div>'
+   +(recs.length?'<div class="small" style="margin-top:10px;line-height:1.8"><b>我的反馈记录（'+recs.length+'）</b><br>'
+     +recs.slice(0,5).map(r=>esc(r.at)+' · '+esc(r.cat)+'：'+esc(r.text)).join('<br>')
+     +'</div><button class="btn" id="fbCopy" style="margin-top:6px">一键复制全文</button>':'')
+   +'</div>');
+  const fs=$('#fbSend');if(fs)fs.onclick=()=>{
+   const t=($('#fbText').value||'').trim(),em=($('#fbEmail').value||'').trim(),m=$('#fbMsg');
+   if(!t){m.textContent='先写点内容再提交。';return}
+   if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){m.textContent='邮箱格式不对，检查一下或留空。';return}
+   const r=LS.get('aiduel_feedback',[])||[];
+   r.unshift({at:new Date().toLocaleString('zh-CN',{hour12:false}),cat:$('#fbCat').value,text:t,email:em});
+   LS.set('aiduel_feedback',r);refreshSheet();
+  };
+  const fc=$('#fbCopy');if(fc)fc.onclick=()=>{
+   const r=LS.get('aiduel_feedback',[])||[];
+   copyText(r.map(x=>x.at+' '+x.cat+'：'+x.text).join('\n'),$('#fbMsg'));
+  };
+ }
+ if(kind==='vip'&&!$('#vipCompare')){
+  const rows=[['官方排名 / K线 / 打分','全看','全看'],['我的赛季','1个','多个并排'],['自选品种','最多3个','不限'],
+   ['挑AI分析','每天3次','不限'],['关注玩家','最多20人','不限'],['发动态 / 评论','可以','可以'],['签到任务','可以','可以'],
+   ['提醒','应用内','推送不限'],['历史复盘','基础','完整导出'],['VIP徽章头像框','—','有'],['排行榜名字高亮','—','有'],
+   ['客服','客服中心','优先'],['广告','展示','去广告'],['邀请佣金','有','有']];
+  add('<div class="card" id="vipCompare"><b>免费版 vs VIP 权益对比</b><div class="small" style="margin-top:8px;line-height:2">'
+   +rows.map(r=>'<div style="display:flex;gap:8px"><span style="flex:1">'+r[0]+'</span><span class="mut" style="width:76px">'+r[1]+'</span><span style="width:76px;font-weight:700;color:#8a6d00">'+r[2]+'</span></div>').join('')
+   +'</div><div class="small mut" style="margin-top:6px">多赛季、推送、去广告等随正式版上线；网页版已生效的是自选不限、分析不限、关注不限。</div>'
+   +'<button class="btn" id="vipRestore" style="margin-top:10px">恢复购买 Restore Purchases</button>'
+   +'<div class="small" id="vipRestoreMsg" style="margin-top:6px"></div></div>');
+  const vr=$('#vipRestore');if(vr)vr.onclick=()=>{$('#vipRestoreMsg').textContent='本机暂无可恢复的购买记录。正式版请确认登录的是购买时的商店账号，或去客服中心留言。'};
+ }
+ if(kind==='invite'&&!$('#commRules')){
+  add('<div class="card" id="commRules"><details><summary style="font-weight:900;cursor:pointer">佣金规则细则（阶梯 · 抵扣 · 提现 · 结算 · 防刷）</summary>'
+   +'<div class="small" style="line-height:1.9;margin-top:8px">阶梯：有效付费1人20%、5人30%、10人50%，按扣商店渠道费后的净收入算，只做一级。'
+   +'好友持续付费持续拿，取消停发、退款扣回，7天体验期不计。佣金积分可抵扣VIP，满 US$20 可申请提现，每月集中打款，审核后7–15个工作日到账。'
+   +'付费后先待结算，30天无退款转可提现。自邀、同设备多账号、同支付账号刷量不计，刷注册清零。规则调整会提前公布。</div></details></div>');
+  const wd=$('#wdBtn');
+  if(wd)wd.onclick=()=>{
+   const amt=parseFloat(($('#wdAmt')||{}).value),method=($('#wdMethod')||{}).value||'PayPal';
+   const m=$('#wdMsg')||wd.parentElement;
+   const say=t=>{let e=$('#wdMsg');if(!e){e=document.createElement('div');e.id='wdMsg';e.className='small';e.style.marginTop='6px';wd.after(e)}e.textContent=t};
+   if(!(amt>=20))return say('提现金额至少 US$20，你填的是 '+(isNaN(amt)?'空':amt)+'。');
+   say('当前可提现余额 US$0.00，还差 US$20 才能申请（'+method+'）。正式版随商店内购上线后结算打款，网页版不真打款。');
+  };
+ }
+ if(kind==='checkin'&&!$('#checkin7')){
+  add('<div class="card" id="checkin7"><b>连续签到奖励</b><div class="small" style="margin-top:8px;line-height:2">'
+   +[10,15,20,25,30,35,40].map((v,i)=>'第'+(i+1)+'天 +'+v+'币').join('　')
+   +'</div><div class="small mut" style="margin-top:6px">赛季币是虚拟奖励，不能提现换钱；邀请佣金积分是另一个账户，分开记账不能互换。断签后连续天数重新算。</div></div>');
+ }
+ if(kind==='settings'&&!$('#presetAvas')){
+  const presets=[['★','金'],['☾','夜'],['◆','玉'],['♥','玫'],['✦','紫'],['≈','海'],['▲','焰'],['●','墨']];
+  add('<div class="card" id="presetAvas"><b>预设头像</b><div class="small mut" style="margin:6px 0">点选一款，或在上方资料卡上传自己的照片。</div>'
+   +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
+   +presets.map(p=>'<button class="btn" data-presetava="'+p[0]+'" style="width:52px;height:52px;border-radius:50%;font-size:20px">'+p[0]+'</button>').join('')
+   +'</div><div class="small" id="presetMsg" style="margin-top:6px"></div></div>'
+   +'<div class="card"><b>🔑 修改密码</b><div class="small mut" style="margin:6px 0">本机账号密码，只存本机。没设过可直接设置（至少6位）。</div>'
+   +'<input id="pwOld" class="inp" type="password" placeholder="当前密码（没设过留空）" style="width:100%">'
+   +'<input id="pwNew" class="inp" type="password" placeholder="新密码（至少6位）" style="width:100%;margin-top:6px">'
+   +'<button class="btn gold" id="pwSave" style="margin-top:8px">保存新密码</button><div class="small" id="pwMsg" style="margin-top:6px"></div></div>'
+   +'<div class="card"><b>其他登录方式</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'
+   +'<button class="btn" data-altlogin="邮箱验证码登录">✉️ 邮箱验证码登录</button>'
+   +'<button class="btn" data-altlogin="忘记密码">🔑 忘记密码</button>'
+   +'<button class="btn" data-altlogin="Apple 登录">通过 Apple 登录</button>'
+   +'<button class="btn" data-altlogin="Google 登录">通过 Google 登录</button></div>'
+   +'<div class="small" id="altLoginMsg" style="margin-top:6px"></div></div>');
+  document.querySelectorAll('[data-presetava]').forEach(b=>b.onclick=()=>{
+   const p=LS.get('aiduel_profile',{})||{};p.presetAva=b.dataset.presetava;delete p.avatar;LS.set('aiduel_profile',p);
+   buildHeader();const m=$('#presetMsg');if(m)m.textContent='已换成预设头像 '+b.dataset.presetava;
+  });
+  const ps=$('#pwSave');if(ps)ps.onclick=()=>{
+   const acc=LS.get('aiduel_local_account',null),m=$('#pwMsg');
+   if(!acc||!acc.name){m.textContent='先在上方注册/登录，再改密码。';return}
+   const oldV=$('#pwOld').value,newV=$('#pwNew').value;
+   if(acc.pw&&oldV!==acc.pw){m.textContent='当前密码不对。';return}
+   if(newV.length<6){m.textContent='新密码至少6位。';return}
+   acc.pw=newV;LS.set('aiduel_local_account',acc);m.textContent='密码已更新（只存本机）。';
+  };
+  document.querySelectorAll('[data-altlogin]').forEach(b=>b.onclick=()=>{
+   $('#altLoginMsg').textContent=b.dataset.altlogin+'将在正式版支持，网页版先用上方本机账号注册/登录。';
+  });
+  const st=feedStateX();
+  if(st.hidden&&st.hidden.length){
+   add('<div class="card"><b>举报处理</b><div class="small" style="line-height:1.9;margin-top:6px">你举报过 '+st.hidden.length+' 条动态，已对你隐藏，记录只存本机。正式版由管理员在24小时内处理（复杂情况不超72小时）。</div>'
+    +'<button class="btn" id="reportRestore" style="margin-top:6px">恢复显示被举报动态</button></div>');
+   const rr=$('#reportRestore');if(rr)rr.onclick=()=>{const s2=feedStateX();s2.hidden=[];LS.set('aiduel_feed',s2);refreshSheet();render()};
+  }
+ }
+};
+/* 关注列表 + 主页 + 屏蔽（我的赛季渲染后注入） */
+const _bindMineFull2=bindMine;
+bindMine=function(){
+ _bindMineFull2();
+ const board=$('#userBoard');
+ if(board&&!$('#myFollowsBtn')){
+  const fw=followsX();
+  const d=document.createElement('div');
+  d.innerHTML='<button class="btn" id="myFollowsBtn" style="margin-top:8px">我的关注（'+fw.length+'人）</button>'
+   +'<div id="myFollowsList" style="display:none;margin-top:8px" class="small"></div>';
+  board.appendChild(d);
+  $('#myFollowsBtn').onclick=()=>{
+   const el=$('#myFollowsList');const open=el.style.display!=='none';
+   el.style.display=open?'none':'block';
+   if(!open){const f2=followsX();
+    el.innerHTML=f2.length?f2.map(k=>{const p=([['阿哲',18.42],['小葵',12.07],['老陈',6.35],['Nina',2.18],['大刘',-1.46],['阿May',-4.92],['强子',-9.30]][+k.slice(7)]||[]);const p2={name:p[0],pct:p[1]};
+      return '<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #eee"><span style="flex:1"><b>'+esc(p2.name||k)+'</b> <span class="mut">示例玩家 · 回报率 '+(p2.pct>=0?'+':'')+(p2.pct||0).toFixed(2)+'%</span></span>'
+      +'<button class="btn" data-unfollow="'+k+'" style="padding:4px 12px;font-size:13px">取消关注</button></div>'}).join('')
+     :'还没有关注的人，在上面榜单点「＋关注」。';
+    el.querySelectorAll('[data-unfollow]').forEach(b=>b.onclick=()=>{
+     LS.set('aiduel_follows',followsX().filter(x=>x!==b.dataset.unfollow));render();
+     const bb=$('#userBoard');if(bb)bb.scrollIntoView({block:'start'});
+    });
+   }
+  };
+ }
+ /* 帖子屏蔽按钮 + 已屏蔽区 */
+ const feed=$('#feedCard');
+ if(feed){
+  const blocked=LS.get('aiduel_blocked',[])||[];
+  feed.querySelectorAll('[data-report]').forEach(b=>{
+   if(b.parentElement.querySelector('[data-block]'))return;
+   const post=b.closest('div[style*="border-top"]');
+   const author=post?((post.querySelector('b')||{}).textContent||''):'';
+   if(blocked.includes(author)&&post){post.style.display='none';return}
+   const bb=document.createElement('button');bb.className='btn';bb.dataset.block=author;
+   bb.style.cssText='padding:4px 12px;font-size:13px';bb.textContent='屏蔽';
+   bb.onclick=()=>{
+    const bl=LS.get('aiduel_blocked',[])||[];if(!bl.includes(author))bl.push(author);
+    LS.set('aiduel_blocked',bl);render();const f2=$('#feedCard');if(f2)f2.scrollIntoView({block:'start'});
+    const m=$('#feedMsg');if(m)m.textContent='已屏蔽 '+author+'，他的动态不再显示。';
+   };
+   b.after(bb);
+  });
+  if(blocked.length&&!$('#blockedBox')){
+   const d=document.createElement('div');d.id='blockedBox';d.className='small';
+   d.style.cssText='margin-top:10px;line-height:2';
+   d.innerHTML='<b>已屏蔽用户</b>：'+blocked.map(a=>esc(a)+' <button class="btn" data-unblock="'+esc(a)+'" style="padding:2px 10px;font-size:12px">取消屏蔽</button>').join('　');
+   feed.appendChild(d);
+   d.querySelectorAll('[data-unblock]').forEach(b=>b.onclick=()=>{
+    LS.set('aiduel_blocked',(LS.get('aiduel_blocked',[])||[]).filter(x=>x!==b.dataset.unblock));
+    render();const f2=$('#feedCard');if(f2)f2.scrollIntoView({block:'start'});
+   });
+  }
+ }
+ /* 我的赛季海报按钮 */
+ const pills=document.querySelector('.minepills');
+ if(pills&&!$('#minePoster')){
+  const b=document.createElement('button');b.id='minePoster';b.textContent='🖼️赛季海报';
+  b.onclick=()=>{
+   const s=mine8State();let inv=0,eq=0;
+   const rows=AGENTS8.map(a=>{const ag=s.agents[a];inv+=ag.invested;const e=mineEquity(ag);eq+=e;
+     return {name:a,eq:e,pnl:e-ag.invested,pct:ag.invested?(e-ag.invested)/ag.invested*100:0}}).sort((x,y)=>y.pct-x.pct);
+   let box=$('#minePosterBox');
+   if(!box){box=document.createElement('div');box.id='minePosterBox';pills.after(box)}
+   box.innerHTML='<div class="card" style="text-align:center"><canvas id="minePosterCv" width="750" height="1000" style="width:min(320px,86vw);height:auto;border-radius:12px"></canvas>'
+    +'<div style="margin-top:10px;display:flex;gap:8px;justify-content:center"><button class="btn gold" id="dlMinePoster">保存海报图片</button>'
+    +'<button class="btn" id="shareMinePoster">系统分享</button></div>'
+    +'<div class="small mut" style="margin-top:6px">海报带你的邀请码，朋友扫码或输码就能进。</div></div>';
+   const cv=$('#minePosterCv'),ctx=cv.getContext('2d');
+   ctx.fillStyle='#111';ctx.fillRect(0,0,750,1000);
+   ctx.fillStyle='#f0b90b';ctx.font='900 58px sans-serif';ctx.textAlign='center';
+   ctx.fillText('AI巅峰对决',375,100);
+   ctx.fillStyle='#fff';ctx.font='700 30px sans-serif';
+   ctx.fillText('我的赛季 · 八AI个人赛',375,155);
+   ctx.font='400 24px sans-serif';ctx.fillStyle='#ccc';
+   ctx.fillText('每人本金 '+money(s.capital)+' · 模拟盘虚拟资金不能下单',375,200);
+   rows.forEach((r,i)=>{
+    const y=262+i*72;
+    ctx.fillStyle=i===0?'#fff8e1':'#1c1c1c';ctx.beginPath();
+    if(ctx.roundRect)ctx.roundRect(60,y-46,630,64,14);else ctx.rect(60,y-46,630,64);ctx.fill();
+    ctx.fillStyle=i===0?'#111':'#fff';ctx.font='700 30px sans-serif';ctx.textAlign='left';
+    ctx.fillText((i+1)+'. '+r.name,90,y);
+    ctx.textAlign='right';ctx.fillStyle=r.pnl>=0?'#e5484d':'#30a46c';
+    ctx.fillText(money(r.eq)+' '+(r.pct>=0?'+':'')+r.pct.toFixed(2)+'%',660,y);
+   });
+   ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='700 30px sans-serif';
+   ctx.fillText('邀请码 '+myInviteCode(),300,905);
+   const qr=document.createElement('canvas');if(drawQR(qr,inviteLink(),130))ctx.drawImage(qr,545,845,130,130);
+   ctx.font='400 22px sans-serif';ctx.fillStyle='#ccc';
+   ctx.fillText('wenhuatang.com/contest · 不构成投资建议',300,950);
+   $('#dlMinePoster').onclick=()=>{const a=document.createElement('a');a.download='AI巅峰-我的赛季海报.png';a.href=cv.toDataURL('image/png');a.click()};
+   $('#shareMinePoster').onclick=async()=>{
+    try{
+     const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+     const file=new File([blob],'AI巅峰-我的赛季海报.png',{type:'image/png'});
+     if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:'AI巅峰对决 · 我的赛季'});
+     else if(navigator.share)await navigator.share({title:'AI巅峰对决',text:'八大模型模拟交易赛 '+inviteLink(),url:inviteLink()});
+     else copyText(inviteLink(),null);
+    }catch(e){}
+   };
+   box.scrollIntoView({behavior:'smooth',block:'center'});
+  };
+  pills.appendChild(b);
+ }
+ /* 自选品种展开 + 我的模拟账户 */
+ const inp=$('#myNewSym');
+ if(inp){
+  const card=inp.closest('.card');
+  const s=mine8State();
+  if(card&&s.custom.length&&!$('#customPool')){
+   const d=document.createElement('div');d.id='customPool';
+   d.innerHTML='<div class="small" style="margin-top:10px"><b>我的品种池（自选 '+s.custom.length+'）</b> 点品种看K线、挑AI分析、模拟下单</div>'
+    +s.custom.map(c=>'<div style="border-top:1px solid #eee;padding:8px 0"><button class="btn" data-customopen="'+esc(c)+'" style="width:100%;text-align:left">'+esc(c)+' '+(live[c]?price(live[c].last)+' <span class="'+cls(live[c].chg)+'">'+pct(live[c].chg)+'</span>':'')+'　展开 ▾</button>'
+     +'<div id="custom-'+esc(c)+'" style="display:none;margin-top:8px"></div></div>').join('');
+   card.appendChild(d);
+   d.querySelectorAll('[data-customopen]').forEach(b=>b.onclick=async()=>{
+    const code=b.dataset.customopen,box=document.getElementById('custom-'+code);
+    if(box.style.display!=='none'){box.style.display='none';return}
+    box.style.display='block';box.innerHTML='<div class="small mut">K线加载中…</div>';
+    try{
+     const r=await fetchMkt('/api/v5/market/candles?instId='+code+'-USDT-SWAP&bar=15m&limit=96');
+     const j=await r.json();const rows=(j.data||[]).slice().reverse();
+     if(!rows.length)throw 0;
+     const closes=rows.map(x=>+x[4]);
+     box.innerHTML='<canvas width="680" height="240" style="width:100%;height:auto;background:#fff;border:1px solid #eee;border-radius:10px"></canvas>'
+      +'<div class="small mut" style="margin:6px 0">'+esc(code)+' 15分K线 · 最新价 '+price(closes[closes.length-1])+' · 公开市场数据</div>'
+      +'<div style="display:flex;gap:6px;flex-wrap:wrap">'+AGENTS8.map(a=>'<button class="btn" data-customai="'+esc(code)+':'+esc(a)+'" style="padding:4px 12px;font-size:13px">'+esc(a)+'分析</button>').join('')+'</div>'
+      +'<div class="small" id="customMsg-'+esc(code)+'" style="margin-top:8px;line-height:1.8"></div>'
+      +'<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><input class="inp" id="simMargin-'+esc(code)+'" type="number" value="500" style="width:110px" placeholder="保证金">'
+      +'<input class="inp" id="simLev-'+esc(code)+'" type="number" value="5" min="1" max="20" style="width:80px" placeholder="杠杆">'
+      +'<button class="btn gold" data-simbuy="'+esc(code)+':1">模拟做多</button>'
+      +'<button class="btn" data-simbuy="'+esc(code)+':-1">模拟做空</button></div>';
+     const cv=box.querySelector('canvas'),ctx=cv.getContext('2d');
+     const hi=Math.max(...rows.map(x=>+x[2])),lo=Math.min(...rows.map(x=>+x[3])),rg=(hi-lo)||1;
+     const W=680,H=240,bw=W/rows.length;
+     rows.forEach((x,i)=>{
+      const o=+x[1],h=+x[2],l=+x[3],c=+x[4];
+      const y=v=>H-((v-lo)/rg)*(H-16)-8;
+      ctx.strokeStyle=c>=o?'#e5484d':'#30a46c';ctx.fillStyle=ctx.strokeStyle;
+      ctx.beginPath();ctx.moveTo(i*bw+bw/2,y(h));ctx.lineTo(i*bw+bw/2,y(l));ctx.stroke();
+      const t=y(Math.max(o,c)),bt=y(Math.min(o,c));
+      ctx.fillRect(i*bw+1,t,Math.max(2,bw-2),Math.max(2,bt-t));
+     });
+     box.querySelectorAll('[data-customai]').forEach(ab=>ab.onclick=()=>{
+      const ai=ab.dataset.customai.split(':')[1];
+      const chg=(closes[closes.length-1]/closes[0]-1)*100;
+      const m=document.getElementById('customMsg-'+code);
+      m.innerHTML='<b>'+esc(ai)+'（'+esc(AI_STYLES[ai]||'')+'）分析 '+esc(code)+'：</b>近24小时K线涨跌 '+pct(chg)+'，最新价 '+price(closes[closes.length-1])
+       +'。'+(chg>3?'短线偏强，顺势做多占优，注意别追太满。':chg<-3?'短线偏弱，做空占优或等反弹。':'方向不明显，先观望等突破。')
+       +' 公式分析仅供参考、不是胜率，未接实时新闻。';
+     });
+     box.querySelectorAll('[data-simbuy]').forEach(sb=>sb.onclick=()=>{
+      const dir=+sb.dataset.simbuy.split(':')[1];
+      const margin=+document.getElementById('simMargin-'+code).value;
+      const lev=Math.max(1,Math.min(20,+document.getElementById('simLev-'+code).value||5));
+      const m=document.getElementById('customMsg-'+code);
+      if(!(margin>=10)){m.textContent='保证金至少填 10。';return}
+      const acc2=simAcctState();
+      if(margin>acc2.cash){m.textContent='我的模拟账户可用资金不够（'+money(acc2.cash)+'）。';return}
+      acc2.cash-=margin;
+      acc2.positions.unshift({sym:code,dir:dir,lev:lev,margin:margin,entry:closes[closes.length-1],openedAt:Date.now()});
+      LS.set('aiduel_simacct',acc2);render();
+      const el=$('#simAcctCard');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
+     });
+    }catch(e){box.innerHTML='<div class="small">这个品种暂时取不到K线，稍后再试。</div>'}
+   });
+  }
+  if(card&&!$('#simAcctCard')){
+   const acc2=simAcctState();
+   let float=0;
+   const posHtml=acc2.positions.map((p,i)=>{
+    const px=(live[p.sym]||{}).last||p.entry;
+    const pnl=(px/p.entry-1)*p.dir*p.margin*p.lev;float+=pnl;
+    return '<div style="border-top:1px solid #eee;padding:8px 0" class="small"><b>'+esc(p.sym)+'</b> '+(p.dir>0?'做多':'做空')+' '+p.lev+'倍 · 保证金 '+money(p.margin)
+     +' · 开仓 '+price(p.entry)+' · 现价 '+price(px)+' · 浮盈亏 <span class="'+cls(pnl)+'">'+money(pnl)+'</span>'
+     +' <button class="btn" data-simclose="'+i+'" style="padding:2px 10px;font-size:12px">手动平仓</button></div>';
+   }).join('');
+   const d=document.createElement('div');d.id='simAcctCard';d.className='card';
+   d.innerHTML='<b>💼 我的模拟账户</b><div class="small mut" style="margin:6px 0;line-height:1.7">$10,000 虚拟起步，只存本机。在上方自选品种展开里挑AI分析后模拟下单，进这个账户。</div>'
+    +'<div class="small">净值 <b>'+money(acc2.cash+acc2.positions.reduce((a,p)=>a+p.margin,0)+float)+'</b> · 可用 '+money(acc2.cash)+' · 浮盈亏 <span class="'+cls(float)+'">'+money(float)+'</span> · 已实现 '+money(acc2.realized||0)+'</div>'
+    +(posHtml||'<div class="small mut" style="margin-top:6px">现在空仓。先加品种 → 点开 → 挑AI分析 → 模拟下单。</div>')
+    +(acc2.history&&acc2.history.length?'<details style="margin-top:8px"><summary class="small" style="cursor:pointer">历史记录（'+acc2.history.length+'笔已平仓）</summary><div class="small" style="line-height:1.9">'
+      +acc2.history.slice(0,20).map(h=>esc(h.sym)+' '+(h.dir>0?'做多':'做空')+' 盈亏 <span class="'+cls(h.pnl)+'">'+money(h.pnl)+'</span>').join('<br>')+'</div></details>':'')
+    +'<button class="btn danger" id="simReset" style="margin-top:10px">重置我的模拟账户</button>';
+   card.after(d);
+   d.querySelectorAll('[data-simclose]').forEach(b=>b.onclick=()=>{
+    const a2=simAcctState(),p=a2.positions[+b.dataset.simclose];if(!p)return;
+    const px=(live[p.sym]||{}).last||p.entry;
+    const pnl=(px/p.entry-1)*p.dir*p.margin*p.lev;
+    a2.cash+=p.margin+pnl;a2.realized=(a2.realized||0)+pnl;
+    (a2.history=a2.history||[]).unshift({sym:p.sym,dir:p.dir,pnl:pnl,at:Date.now()});
+    a2.positions.splice(+b.dataset.simclose,1);LS.set('aiduel_simacct',a2);render();
+    const el=$('#simAcctCard');if(el)el.scrollIntoView({block:'center'});
+   });
+   const sr=$('#simReset');if(sr)sr.onclick=()=>{
+    if(sr.dataset.armed!=='1'){sr.dataset.armed='1';sr.textContent='再点一次确认重置回 $10,000';return}
+    LS.set('aiduel_simacct',{cash:10000,positions:[],history:[],realized:0});render();
+   };
+  }
+ }
+};
+function simAcctState(){return LS.get('aiduel_simacct',{cash:10000,positions:[],history:[],realized:0})||{cash:10000,positions:[],history:[],realized:0}}
+/* 美股期权跑一轮（按最新价重估） */
+const _bindExtraFull=bindExtra;
+bindExtra=function(){
+ _bindExtraFull();
+ if(curTab==='opt'&&typeof optView!=='undefined'&&optView==='us'&&!$('#usRunRound')){
+  const main=$('#main');if(!main)return;
+  const d=document.createElement('div');d.style.cssText='margin:10px 0';
+  d.innerHTML='<button class="btn gold" id="usRunRound">▶ 让八个AI跑一轮（按最新价重估）</button><div class="small" id="usRunMsg" style="margin-top:6px"></div>';
+  main.appendChild(d);
+  $('#usRunRound').onclick=async()=>{
+   const m=$('#usRunMsg');m.textContent='正在取最新价重估…';
+   await loadLive();render();
+   const m2=$('#usRunMsg');if(m2)m2.textContent='已按最新公开价重估八个AI的美股期权持仓（模拟估算）。';
+  };
+ }
+};
+/* 冠军换人提醒条 */
+(function(){
+ try{
+  if(!SNAP||!SNAP.champion)return;
+  const top=(SNAP.champion[0]||{}).agent||(SNAP.champion[0]||{}).name;
+  const prev=LS.get('aiduel_last_champion','');
+  if(top&&prev&&prev!==top){
+   const bar=document.createElement('div');
+   bar.style.cssText='background:#fff8e1;border:1px solid #f0b90b;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px';
+   bar.innerHTML='👑 总冠军换人了：现在领跑的是 <b>'+esc(top)+'</b> <button class="btn" style="padding:2px 12px;font-size:13px;margin-left:8px">知道了</button>';
+   bar.querySelector('button').onclick=()=>bar.remove();
+   const main=$('#main');if(main)main.prepend(bar);
+  }
+  if(top)LS.set('aiduel_last_champion',top);
+ }catch(e){}
+})();
+
+
+/* ===== 加品种面板照空间：分类与热门点选（热门品种/美股/永续品种/美股期权） ===== */
+const CAT_HOT=[['SOXL','三倍做多半导体'],['TQQQ','三倍做多纳指'],['SQQQ','三倍做空纳指'],['TSLL','两倍做多特斯拉'],['NVDL','两倍做多英伟达'],['MSFT','微软'],['AMZN','亚马逊'],['NFLX','奈飞'],['COIN','Coinbase'],['MSTR','微策略'],['PLTR','帕兰提尔'],['SMCI','超微'],['ARM','安谋'],['INTC','英特尔'],['DIS','迪士尼'],['PYPL','贝宝'],['HOOD','罗宾汉'],['AVGO','博通'],['ORCL','甲骨文'],['SPY','标普500'],['TSM','台积电'],['NIO','蔚来'],['PDD','拼多多'],['BIDU','百度'],['SOL','索拉纳'],['DOGE','狗狗币'],['XRP','瑞波币'],['PEPE','佩佩']];
+const CAT_US=[['MSFT','微软'],['AMZN','亚马逊'],['NFLX','奈飞'],['COIN','Coinbase'],['MSTR','微策略'],['PLTR','帕兰提尔'],['SMCI','超微'],['ARM','安谋'],['INTC','英特尔'],['DIS','迪士尼'],['PYPL','贝宝'],['HOOD','罗宾汉'],['AVGO','博通'],['ORCL','甲骨文'],['SPY','标普500'],['TSM','台积电'],['NIO','蔚来'],['PDD','拼多多'],['BIDU','百度'],['NVDA','英伟达'],['TSLA','特斯拉'],['AAPL','苹果'],['GOOGL','谷歌'],['META','脸书'],['AMD','超威'],['MU','美光'],['QQQ','纳指ETF']];
+const CAT_PERP=[['SOL','索拉纳'],['XRP','瑞波币'],['DOGE','狗狗币'],['ADA','艾达币'],['LINK','链环'],['AVAX','雪崩'],['DOT','波卡'],['LTC','莱特币'],['BCH','比特币现金'],['NEAR','Near'],['UNI','Uniswap'],['SUI','Sui'],['PEPE','佩佩'],['SHIB','柴犬币'],['TRX','波场'],['HYPE','Hyperliquid'],['WLD','世界币'],['ONDO','Ondo'],['ENA','Ethena'],['ARB','Arbitrum'],['OP','Optimism'],['INJ','Injective'],['APT','Aptos'],['SEI','Sei'],['TIA','Celestia'],['RENDER','Render'],['BNB','币安币']];
+const CAT_USOPT=['QQQ','SPY','NVDA','TSLA','MU','GOOGL','META','AAPL','AMD'];
+const _bindMineCat=bindMine;
+bindMine=function(){
+ _bindMineCat();
+ const inp=$('#myNewSym');if(!inp||$('#catPanel'))return;
+ const card=inp.closest('.card');if(!card)return;
+ const chip=(x,attr)=>'<button class="btn" '+attr+'="'+x[0]+'" style="margin:4px 4px 0 0;padding:6px 12px;font-size:13px">'+esc(x[1])+' '+x[0]+'</button>';
+ const sec=(t,list,attr)=>'<div style="margin-top:12px"><div style="font-weight:900">'+t+'</div><div>'+list.map(x=>chip(x,attr)).join('')+'</div></div>';
+ const d=document.createElement('div');d.id='catPanel';
+ d.innerHTML='<div style="border-top:1px solid #eee;margin-top:12px;padding-top:4px"><b>📚 点选添加（照空间版分类）</b>'
+  +'<div class="small mut" style="margin-top:4px">点一下就加进你的赛季品种池；美股期权那组点一下去期权页看它的期权链。搜不到的用上方输入框输中文名或代码。</div>'
+  +sec('🔥 热门品种',CAT_HOT,'data-catadd')
+  +sec('🇺🇸 美股',CAT_US,'data-catadd')
+  +sec('🪙 永续品种',CAT_PERP,'data-catadd')
+  +'<div style="margin-top:12px"><div style="font-weight:900">🇺🇸 美股期权标的</div><div>'
+  +CAT_USOPT.map(c=>'<button class="btn" data-catopt="'+c+'" style="margin:4px 4px 0 0;padding:6px 12px;font-size:13px">'+c+' '+esc(NAMES[c]||'')+' 期权链</button>').join('')
+  +'</div></div></div>';
+ card.appendChild(d);
+ d.querySelectorAll('[data-catadd]').forEach(b=>b.onclick=()=>{
+  const i2=$('#myNewSym');if(i2){i2.value=b.dataset.catadd;const btn=$('#myAddSymBtn');if(btn)btn.click()}
+ });
+ d.querySelectorAll('[data-catopt]').forEach(b=>b.onclick=()=>{
+  usSym=b.dataset.catopt;usSel=null;curTab='opt';optView='us';render();window.scrollTo(0,0);
+ });
+};
+
 </script>
 </body>
 </html>
