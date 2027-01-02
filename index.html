@@ -1133,7 +1133,9 @@
     <div class="card"><h2>老师中心</h2>
       <p class="lead">老师入驻先考试、再人工审核；通过后可上传课程、挂服务项目与价格时长。</p>
       <label style="display:flex;gap:8px;align-items:center;font-size:14.5px;margin:10px 0"><input type="checkbox" id="xjTeacherOnlineToggle"> 老师在线（关掉后暂停派单，仍可留言）</label>
-      <div class="xj-crow"><button class="xj-btn" type="button" id="xjTeacherApplyBtn">申请老师入驻</button>
+      <p class="note" id="xjTeacherCloudStatus" style="margin:6px 0">老师资料云端状态：正在连接服务器…</p>
+      <div class="xj-crow"><button class="xj-btn" type="button" id="xjTeacherProfileBtn">注册 / 编辑老师资料</button>
+      <button class="xj-btn ghost2" type="button" id="xjTeacherApplyBtn">申请老师入驻</button>
       <button class="xj-btn ghost2" type="button" id="xjCourseUploadBtn">上传课程</button>
       <button class="xj-btn ghost2" type="button" id="xjTeacherServicesBtn">挂服务项目</button></div>
     </div>
@@ -7252,9 +7254,102 @@ function svcMeta(x){
   if(x.price)parts.push(x.price);
   return parts.length?parts.join(" · "):"价格与时长私聊确认";
 }
-var chatKey="xj-chat-teacher",chatTitle="文華堂老师";
-function openChat(key,title,sub,avatar){
-  chatKey=key;chatTitle=title;
+/* ---------- 老师资料云端（Supabase，跨手机可见） ---------- */
+var cloudTeachers=null; /* null=还没拉到，[]=服务器暂无老师 */
+function teacherSecret(){
+  var k=store("xj-teacher-secret");
+  if(!k||k.length<16){k="";var a=new Uint8Array(24);
+    if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);
+    else for(var i=0;i<a.length;i++)a[i]=Math.floor(Math.random()*256);
+    for(var j=0;j<a.length;j++)k+=("0"+a[j].toString(16)).slice(-2);
+    store("xj-teacher-secret",k);}
+  return k;
+}
+function myTeacherProfile(){
+  var t=storeJson("xj-teacher-profile",null);
+  if(!t||typeof t!=="object")t={nick:"",spec:"",bio:""};
+  return t;
+}
+function hasContactText(txt){
+  return /(1[3-9]\d{9}|微信|wechat|wx[:：]|telegram|t\.me|https?:\/\/)/i.test(String(txt||""));
+}
+function teacherCloudStatus(msg){
+  var el=$("xjTeacherCloudStatus");if(el)el.textContent=msg;
+}
+function syncTeacherToCloud(quiet){
+  var t=myTeacherProfile();
+  var nick=(t.nick||"").trim();
+  if(!nick){var p=storeJson("xj-profile",{});nick=(p&&p.nick&&p.nick!=="玄机阁朋友")?p.nick:"文華堂老师";}
+  var payload={p_id:myUid(),p_secret:teacherSecret(),p_nickname:nick,
+    p_spec:(t.spec||"数字能量 · 八字 · 手机号分析与换号咨询"),
+    p_bio:(t.bio||""),
+    p_online:store("xj-teacher-online")!=="0",
+    p_services:teacherServices()};
+  if(hasContactText(payload.p_nickname+" "+payload.p_spec+" "+payload.p_bio+" "+JSON.stringify(payload.p_services))){
+    if(!quiet)toast("老师资料里不要留手机号、微信等联系方式");
+    return Promise.resolve(false);
+  }
+  return rpc("upsert_teacher",payload).then(function(res){
+    if(res==="ok"){
+      store("xj-teacher-registered","1");
+      try{localStorage.removeItem("xj-teacher-pending");}catch(e){}
+      teacherCloudStatus("老师资料已存服务器，朋友打开网页就能看到你的老师卡和价格时长。");
+      if(!quiet)toast("老师资料已存服务器，换手机也能看到");
+      return fetchCloudTeachers().then(function(){return true;});
+    }
+    store("xj-teacher-pending","1");
+    teacherCloudStatus("老师资料先存本机，服务器还没确认（"+res+"），联网后自动重试。");
+    if(!quiet)toast(res==="contact_not_allowed"?"资料里不要留联系方式":"服务器暂时没确认，已先存本机");
+    return false;
+  }).catch(function(){
+    store("xj-teacher-pending","1");
+    teacherCloudStatus("网络暂时连不上，老师资料先存本机，联网后自动同步上服务器。");
+    if(!quiet)toast("网络连不上，已先存本机，联网后自动同步");
+    return false;
+  });
+}
+function fetchCloudTeachers(){
+  return rpc("list_teachers",{}).then(function(rows){
+    cloudTeachers=Array.isArray(rows)?rows:[];
+    saveJson("xj-teachers-cloud-cache",cloudTeachers);
+    renderTeachers();
+    return cloudTeachers;
+  }).catch(function(){
+    if(cloudTeachers===null){
+      var cache=storeJson("xj-teachers-cloud-cache",null);
+      if(Array.isArray(cache)&&cache.length){cloudTeachers=cache;renderTeachers();}
+    }
+    return null;
+  });
+}
+function initTeacherCloud(){
+  var localSaved=store("xj-teacher-services");
+  var registered=store("xj-teacher-registered")==="1";
+  var pending=store("xj-teacher-pending")==="1";
+  fetchCloudTeachers().then(function(rows){
+    if(rows===null){
+      teacherCloudStatus("网络暂时连不上，先显示本机资料，联网后自动同步。");
+      return;
+    }
+    if(pending||registered){syncTeacherToCloud(true);return;}
+    if(localSaved){
+      /* 本机以前填过服务项目：迁移上云 */
+      syncTeacherToCloud(true).then(function(ok){
+        if(ok)teacherCloudStatus("本机已填的老师项目已迁移到服务器，朋友打开网页就能看到。");
+      });
+      return;
+    }
+    teacherCloudStatus("还没注册老师资料：点「注册 / 编辑老师资料」填好存服务器，朋友打开网页就能看到。");
+  });
+}
+window.addEventListener("online",function(){
+  if(store("xj-teacher-pending")==="1")syncTeacherToCloud(true);
+  fetchCloudTeachers();
+});
+
+var chatKey="xj-chat-teacher",chatTitle="文華堂老师",chatServices=null;
+function openChat(key,title,sub,avatar,services){
+  chatKey=key;chatTitle=title;chatServices=(services&&services.length)?services:null;
   $("xjChatTitle").textContent=title;
   $("xjChatSub").textContent=sub||"留言咨询 · 老师看到后回复";
   if(avatar&&/^(male|female)-/.test(avatar))$("xjChatAvatar").innerHTML=cartoonAvatarSvg(avatar);
@@ -7273,7 +7368,7 @@ function renderChat(){
       ?'<h4>欢迎来到'+esc(chatTitle)+'</h4><p>群里文明交流，勿发联系方式。先文字聊天，语音连麦开放后可上麦群聊。</p>'
       :isTeacher
       ?'<h4>你好，我是'+esc(chatTitle)+'</h4><p>点下面任意一项直接发咨询，也可以发语音消息。价格与时长先在私聊里问清，确认好再下单。</p>'
-      +teacherServices().map(function(x){return '<button type="button" class="xj-svc-row" data-xj-quick="我想咨询'+esc(x.name)+(x.duration||x.price?'（'+esc(svcMeta(x))+'）':'，价格和时长麻烦告诉我')+'"><b>'+esc(x.name)+'</b><span>'+esc(svcMeta(x))+' ›</span></button>';}).join("")
+      +(chatServices||teacherServices()).map(function(x){return '<button type="button" class="xj-svc-row" data-xj-quick="我想咨询'+esc(x.name)+(x.duration||x.price?'（'+esc(svcMeta(x))+'）':'，价格和时长麻烦告诉我')+'"><b>'+esc(x.name)+'</b><span>'+esc(svcMeta(x))+' ›</span></button>';}).join("")
       :'<h4>和'+esc(chatTitle)+'打个招呼吧</h4><p>文字、语音消息都可以，语音连麦开放后能实时通话。</p>';
     var quicks=isRoom?["大家好，我是新来的","今晚聊什么话题？","我先上麦打个招呼"]
       :isTeacher?["老师，我的号码尾号好不好？","换号要注意什么？","八字喜用神怎么看？","咨询怎么收费、多久？"]
@@ -7302,42 +7397,84 @@ $("xjChatBack").addEventListener("click",function(){$("xjChat").classList.remove
 /* ---------- 老师页 ---------- */
 var TEACHER_CATS=["全部","数字能量","八字","星座","塔罗","紫微","奇门","生命灵数"];
 var teacherCat="全部";
+function teacherCardHtml(t,rank){
+  var services=(t.services&&t.services.length)?t.services:[];
+  var nick=t.nickname||"老师";
+  return '<div class="xj-teacher"><span class="xj-rank">No.'+rank+'</span>'
+    +'<div class="xj-thead"><span class="xj-avatar" data-teacher-avatar></span><div style="min-width:0">'
+    +'<p class="xj-tname">'+esc(nick)+'<span class="xj-online">'+(t.online?"在线":"不在线 · 可留言")+'</span></p>'
+    +'<p class="xj-tspec">'+esc(t.spec||"")+'</p></div></div>'
+    +'<div class="xj-tstats"><div><b>—</b><span>评分</span></div>'
+    +'<div><b>—</b><span>服务人数</span></div><div><b>—</b><span>好评率</span></div></div>'
+    +(t.bio?'<p class="xj-tbio">'+esc(t.bio)+'</p>':"")
+    +(services.length?'<div style="margin-top:10px">'+services.map(function(x){return '<div class="xj-service-row"><b>'+esc(x.name)+'</b><span>'+esc(svcMeta(x))+'</span></div>';}).join("")+'</div>'
+      :'<p class="note" style="margin:10px 0 0">服务项目价格与时长私聊确认</p>')
+    +'<div class="xj-crow"><button class="xj-btn ghost2" type="button" data-teacher-rate="'+esc(t.id||"")+'" data-teacher-nick="'+esc(nick)+'">服务后评价</button></div>'
+    +'<button class="xj-chat-btn" type="button" data-teacher-chat="'+esc(t.id||"")+'">立即私聊</button></div>';
+}
 function renderTeachers(){
-  $("xjTeacherCats").innerHTML=TEACHER_CATS.map(function(c){
+  var catsEl=$("xjTeacherCats");if(!catsEl)return;
+  catsEl.innerHTML=TEACHER_CATS.map(function(c){
     return '<button type="button" class="xj-chip" data-cat="'+c+'" aria-pressed="'+(c===teacherCat)+'">'+c+"</button>";
   }).join("");
-  $("xjTeacherCats").querySelectorAll("[data-cat]").forEach(function(b){
+  catsEl.querySelectorAll("[data-cat]").forEach(function(b){
     b.addEventListener("click",function(){teacherCat=b.getAttribute("data-cat");renderTeachers();});
   });
-  var show=teacherCat==="全部"||teacherCat==="数字能量"||teacherCat==="八字";
+  var list=(cloudTeachers&&cloudTeachers.length)?cloudTeachers:null;
   var html="";
-  if(show){
-    html='<div class="xj-teacher"><span class="xj-rank">No.1</span>'
-      +'<div class="xj-thead"><span class="xj-avatar" data-teacher-avatar></span><div style="min-width:0">'
-      +'<p class="xj-tname">文華堂老师<span class="xj-online" data-teacher-online>'+(store("xj-teacher-online")==="0"?"不在线 · 可留言":"在线")+'</span></p><p class="xj-tspec">数字能量 · 八字 · 手机号分析与换号咨询</p></div></div>'
-      +'<div class="xj-tstats"><div><b>—</b><span>评分</span></div>'
-      +'<div><b>—</b><span>服务人数</span></div><div><b>—</b><span>好评率</span></div></div>'
-      +'<p class="xj-tbio">自 2013 年专注手机号能量：数字能量八星、81 数理、易经卦象与五行四法对照判读号码，结合生辰、行业与所求方向给换号建议。首批入驻老师，服务记录积累中。</p>'
-      +'<div style="margin-top:10px">'+teacherServices().map(function(x){return '<div class="xj-service-row"><b>'+esc(x.name)+'</b><span>'+esc(svcMeta(x))+'</span></div>';}).join("")+'</div>'
-      +'<div class="xj-crow"><button class="xj-btn ghost2" type="button" id="xjTeacherRateBtn">服务后评价</button></div>'
-      +'<button class="xj-chat-btn" type="button" id="xjTeacherChatBtn">立即私聊</button></div>';
+  if(list){
+    var shown=list.filter(function(t){
+      return teacherCat==="全部"||String(t.spec||"").indexOf(teacherCat)>=0;
+    });
+    var onlineCount=list.filter(function(t){return t.online;}).length;
+    var on=$("xjTeacherOnlineNote");
+    if(on)on.textContent=(onlineCount?"现在有 "+onlineCount+" 位老师在线 · ":"")+"点老师直接私聊留言";
+    if(shown.length){
+      html=shown.map(function(t,i){return teacherCardHtml(t,i+1);}).join("");
+    }else{
+      html='<div class="xj-empty">'+esc(teacherCat)+'方向的老师正在入驻中，敬请期待。<br>先在首页免费自测，或给其他老师留言咨询。</div>';
+    }
   }else{
-    html='<div class="xj-empty">'+esc(teacherCat)+'方向的老师正在入驻中，敬请期待。<br>先在首页免费自测，或给文華堂老师留言咨询。</div>';
+    var show=teacherCat==="全部"||teacherCat==="数字能量"||teacherCat==="八字";
+    if(show){
+      var t=myTeacherProfile();
+      html=teacherCardHtml({id:myUid(),
+        nickname:(t.nick||"文華堂老师"),
+        spec:(t.spec||"数字能量 · 八字 · 手机号分析与换号咨询"),
+        bio:(t.bio||"自 2013 年专注手机号能量：数字能量八星、81 数理、易经卦象与五行四法对照判读号码，结合生辰、行业与所求方向给换号建议。首批入驻老师，服务记录积累中。"),
+        online:store("xj-teacher-online")!=="0",
+        services:teacherServices()},1);
+    }else{
+      html='<div class="xj-empty">'+esc(teacherCat)+'方向的老师正在入驻中，敬请期待。<br>先在首页免费自测，或给文華堂老师留言咨询。</div>';
+    }
   }
   $("xjTeacherList").innerHTML=html;
-  var btn=$("xjTeacherChatBtn");
-  if(btn)btn.addEventListener("click",function(){openChat("xj-chat-teacher","文華堂老师",(store("xj-teacher-online")==="0"?"不在线 · 留言后回复":"在线 · 可文字 / 语音连麦"),"male-1");});
-  var rateBtn=$("xjTeacherRateBtn");
-  if(rateBtn)rateBtn.addEventListener("click",function(){
-    var old=storeJson("xj-teacher-rating",null);
-    openInfo("服务后评价",'<p>服务完成后，给文華堂老师打 1–10 分。'+(old?'你上次打了 '+old.score+' 分。':'')+'</p>'
-      +'<label class="fld-label" for="xjRateScore">评分（1–10）</label><input class="xj-input" id="xjRateScore" type="number" min="1" max="10" value="'+(old?old.score:10)+'">'
-      +'<label class="fld-label" for="xjRateText">评价</label><textarea class="xj-input" id="xjRateText" maxlength="200" placeholder="说说这次咨询的感受">'+esc(old?old.text:"")+'</textarea>'
-      +'<button class="xj-btn" type="button" id="xjRateSave" style="margin-top:14px">保存评价</button>');
-    $("xjRateSave").addEventListener("click",function(){
-      var score=Math.max(1,Math.min(10,Number($("xjRateScore").value)||10));
-      saveJson("xj-teacher-rating",{score:score,text:$("xjRateText").value.trim(),at:Date.now()});
-      closeInfo();toast("评价已保存，谢谢");
+  $("xjTeacherList").querySelectorAll("[data-teacher-chat]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var id=btn.getAttribute("data-teacher-chat");
+      var t=(cloudTeachers||[]).filter(function(x){return x.id===id;})[0];
+      if(t){
+        openChat("xj-chat-teacher-"+id,t.nickname,(t.online?"在线 · 可文字 / 语音连麦":"不在线 · 留言后回复"),"male-1",t.services);
+      }else{
+        openChat("xj-chat-teacher","文華堂老师",(store("xj-teacher-online")==="0"?"不在线 · 留言后回复":"在线 · 可文字 / 语音连麦"),"male-1");
+      }
+    });
+  });
+  $("xjTeacherList").querySelectorAll("[data-teacher-rate]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var id=btn.getAttribute("data-teacher-rate")||"local";
+      var nick=btn.getAttribute("data-teacher-nick")||"老师";
+      var key="xj-teacher-rating-"+id;
+      var old=storeJson(key,null);
+      openInfo("服务后评价",'<p>服务完成后，给'+esc(nick)+'打 1–10 分。'+(old?'你上次打了 '+old.score+' 分。':'')+'</p>'
+        +'<label class="fld-label" for="xjRateScore">评分（1–10）</label><input class="xj-input" id="xjRateScore" type="number" min="1" max="10" value="'+(old?old.score:10)+'">'
+        +'<label class="fld-label" for="xjRateText">评价</label><textarea class="xj-input" id="xjRateText" maxlength="200" placeholder="说说这次咨询的感受">'+esc(old?old.text:"")+'</textarea>'
+        +'<button class="xj-btn" type="button" id="xjRateSave" style="margin-top:14px">保存评价</button>');
+      $("xjRateSave").addEventListener("click",function(){
+        var score=Math.max(1,Math.min(10,Number($("xjRateScore").value)||10));
+        saveJson(key,{score:score,text:$("xjRateText").value.trim(),at:Date.now()});
+        closeInfo();toast("评价已保存，谢谢");
+      });
     });
   });
 }
@@ -8180,11 +8317,33 @@ $("xjTeacherServicesBtn").addEventListener("click",function(){
       var list=items.filter(function(x){return x.name;});
       if(!list.length){toast("先填至少一个项目名称");return;}
       saveJson("xj-teacher-services",list);
-      closeInfo();renderTeachers();toast("服务项目已保存，老师卡和私聊里都能看到");
+      closeInfo();renderTeachers();
+      toast("服务项目已保存，正在同步到服务器…");
+      syncTeacherToCloud(false);
     });
   }
   draw();
 });
+$("xjTeacherProfileBtn").addEventListener("click",function(){
+  var t=myTeacherProfile();
+  openInfo("注册 / 编辑老师资料",
+    '<p>填好保存就存到服务器，朋友打开网页在「找老师」里就能看到你的老师卡、服务项目和价格时长。不要留手机号、微信等联系方式，咨询走站内私聊。</p>'
+    +'<label class="fld-label" for="xjTNick">老师昵称</label><input class="xj-input" id="xjTNick" maxlength="30" placeholder="如：文華堂老师" value="'+esc(t.nick||"")+'">'
+    +'<label class="fld-label" for="xjTSpec">擅长方向</label><input class="xj-input" id="xjTSpec" maxlength="60" placeholder="如：数字能量 · 八字 · 手机号分析与换号咨询" value="'+esc(t.spec||"")+'">'
+    +'<label class="fld-label" for="xjTBio">简介</label><textarea class="xj-input" id="xjTBio" maxlength="500" placeholder="介绍你的经历和服务方式，不要留联系方式">'+esc(t.bio||"")+'</textarea>'
+    +'<p class="note">服务项目、时长点选和价格在「挂服务项目」里填，在线状态用上面的开关。</p>'
+    +'<button class="xj-btn" type="button" id="xjTProfileSave" style="margin-top:14px">保存并同步到服务器</button>');
+  $("xjTProfileSave").addEventListener("click",function(){
+    var nick=$("xjTNick").value.trim(),spec=$("xjTSpec").value.trim(),bio=$("xjTBio").value.trim();
+    if(!nick){toast("先填老师昵称");return;}
+    if(hasContactText(nick+" "+spec+" "+bio)){toast("资料里不要留手机号、微信等联系方式");return;}
+    saveJson("xj-teacher-profile",{nick:nick,spec:spec,bio:bio});
+    closeInfo();renderTeachers();
+    toast("资料已保存，正在同步到服务器…");
+    syncTeacherToCloud(false);
+  });
+});
+initTeacherCloud();
 $("xjCourseUploadBtn").addEventListener("click",function(){
   openInfo("上传课程",'<p>已通过入驻审核的老师可提交课程，审核通过后进课堂列表。分成老师 70%、平台 30%，7 天账期，每月 1–7 日结算。</p>'
     +'<label class="fld-label" for="xjCourseTitle">课程标题</label><input class="xj-input" id="xjCourseTitle" maxlength="60" placeholder="如：塔罗入门系统课">'
@@ -8460,8 +8619,9 @@ var ot=$("xjTeacherOnlineToggle");
 if(ot){ot.checked=store("xj-teacher-online")!=="0";
   ot.addEventListener("change",function(){store("xj-teacher-online",ot.checked?"1":"0");
     document.querySelectorAll("[data-teacher-online]").forEach(function(el){el.textContent=ot.checked?"在线":"不在线 · 可留言";});
-    var on=$("xjTeacherOnlineNote");if(on)on.textContent=(ot.checked?"现在有 1 位老师在线 · ":"")+"总排名按服务人数排序 · 点老师直接私聊留言";
-    toast(ot.checked?"已上线，开始接单":"已下线，暂停派单，仍可留言");});}
+    toast(ot.checked?"已上线，开始接单":"已下线，暂停派单，仍可留言");
+    if(store("xj-teacher-registered")==="1"||store("xj-teacher-services"))syncTeacherToCloud(true);
+    else renderTeachers();});}
 /* 快捷语 / 服务项目点选直接发送 */
 document.addEventListener("click",function(e){
   var b=e.target.closest?e.target.closest("[data-xj-quick]"):null;if(!b)return;
