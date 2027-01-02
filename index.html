@@ -8261,7 +8261,7 @@ if($("phoneResult"))phoneObs.observe($("phoneResult"),{childList:true});
 </script>
 
 <script>
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=20270102e',{updateViaCache:'none'}).catch(function(){});}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=20270102f',{updateViaCache:'none'}).catch(function(){});}
 </script>
 
 <script>
@@ -8441,7 +8441,7 @@ function goPanel(name){if(typeof window.showPanel==="function")window.showPanel(
     +'<div id="xjHlHomeBody"></div>';
   strip.parentNode.insertBefore(card,strip.nextSibling);
   strip.style.display="none";
-  function sync(){var b=$("xjHlHomeBody");if(b&&hl.innerHTML)b.innerHTML=hl.innerHTML;}
+  function sync(){var b=$("xjHlHomeBody");if(b&&hl.innerHTML){b.innerHTML=hl.innerHTML;var dup=b.querySelector(".xj-auto-share");if(dup)dup.remove();}}
   sync();
   /* hlBody 若被改回今天则同步；查其他日期时首页保持今日快照 */
   var todayHtml=hl.innerHTML;
@@ -8747,6 +8747,357 @@ function goPanel(name){if(typeof window.showPanel==="function")window.showPanel(
   new MutationObserver(function(){apply();}).observe(grid,{childList:true});
   var westBox=$("xjWestBooks");
   if(westBox)new MutationObserver(function(){apply();}).observe(westBox,{childList:true});
+})();
+})();
+</script>
+
+<style>
+/* align4 我的 / 分享 */
+.xj-rebate-bar{display:flex;align-items:center;gap:12px;width:100%;margin-top:16px;padding:18px;border:0;border-radius:16px;background:linear-gradient(135deg,#8c2f2f,#b8860b);color:#fff;font:inherit;text-align:left;cursor:pointer}
+.xj-rebate-bar b{font-size:19px;display:block}.xj-rebate-bar span{font-size:13px;opacity:.92;line-height:1.6;display:block;margin-top:3px}
+.xj-rebate-bar .pct{margin-left:auto;font-family:var(--serif);font-size:34px;font-weight:800;flex:none}
+.xj-first-bar{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:14px 16px;border:1.5px dashed var(--gold);border-radius:14px;background:#fff8e6;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.xj-first-bar b{color:#8a6408}.xj-first-bar span{flex:1;font-size:13px;color:var(--ink2)}
+.xj-shortcuts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.xj-shortcuts button{padding:14px 2px;border:1px solid var(--line);border-radius:13px;background:var(--card);font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
+.xj-shortcuts b{display:block;font-family:var(--serif);font-size:20px;color:var(--red);margin-bottom:4px}
+.xj-partner-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.xj-partner-stats div{background:var(--paper2);border-radius:12px;padding:12px 2px;text-align:center}
+.xj-partner-stats b{display:block;font-size:17px;color:var(--red)}
+.xj-partner-stats span{font-size:11.5px;color:var(--ink2)}
+.xj-merge-tabs{display:flex;gap:8px;margin-bottom:6px}
+.xj-merge-tabs button{flex:1;min-height:46px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font:inherit;font-size:16px;color:var(--ink2);cursor:pointer}
+.xj-merge-tabs button[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.xj-unbind{margin-left:8px}
+.xj-legal-full h4{margin:16px 0 6px;color:var(--ink);font-size:15.5px}
+.xj-legal-full p{margin:0 0 8px}
+</style>
+<script>
+/* align4: 我的补齐 / 协议全文 / 分享卡五套 / 分享入口补齐 */
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+function toast(msg){var t=$("xjToast");if(!t)return;t.textContent=msg;t.classList.add("on");setTimeout(function(){t.classList.remove("on");},2600);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function goPanel(name){if(typeof window.showPanel==="function")window.showPanel(name);}
+
+/* ---- 去掉空间没有的「关于玄机阁」卡 + 历史文案修正 ---- */
+document.querySelectorAll("#panel-mine .card h2").forEach(function(h){
+  if(h.textContent.trim()==="关于玄机阁")h.closest(".card").remove();
+  if(h.textContent.trim()==="测算记录"){
+    var lead=h.parentNode.querySelector(".lead");
+    if(lead)lead.textContent="保存在这台手机里，关掉页面也不会清。可搜索、按工具筛选、点开回看、逐条删除。";
+  }
+});
+
+/* ---- 会员权益补齐 9 条 ---- */
+var PERKS=["全部测算工具深度解读不限次","每日星座、黄历专属提醒","社区发帖 2000 字、图片 9 张","老师咨询优先回复","课堂新课抢先看","老师服务享会员九折","星缘匹配优先推荐同频朋友","会员专属徽章与主页标识","客服优先处理"];
+document.querySelectorAll(".xj-perks").forEach(function(ul){
+  ul.innerHTML=PERKS.map(function(p){return "<li>"+p+"</li>";}).join("");
+});
+
+/* ---- 推荐返佣大条 / 首单8折条 / 快捷入口 ---- */
+(function(){
+  var mine=$("panel-mine");if(!mine||$("xjRebateBar"))return;
+  var profileCard=mine.querySelector(".card");
+  var bar=document.createElement("button");
+  bar.type="button";bar.className="xj-rebate-bar";bar.id="xjRebateBar";
+  bar.innerHTML='<span style="flex:1"><b>推荐返佣 · 合伙人中心</b><span>好友通过你的链接开通会员或购买服务，你得实际到账金额 20% 返佣</span></span><span class="pct">20%</span>';
+  profileCard.parentNode.insertBefore(bar,profileCard.nextSibling);
+  bar.addEventListener("click",function(){
+    var inv=$("xjInviteCard");if(inv)inv.scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  var first=document.createElement("button");
+  first.type="button";first.className="xj-first-bar";first.id="xjFirstBar";
+  first.innerHTML="<b>首单 8 折</b><span>新用户第一次预约老师服务或报名课程，下单时享 8 折</span><span>去看看 ›</span>";
+  bar.parentNode.insertBefore(first,bar.nextSibling);
+  first.addEventListener("click",function(){goPanel("teachers");});
+  var quick=document.querySelector(".xj-quick");
+  if(quick&&!$("xjShortcuts")){
+    var sc=document.createElement("div");
+    sc.className="xj-shortcuts";sc.id="xjShortcuts";
+    sc.innerHTML='<button type="button" data-sc="orders"><b>单</b>订单与记录</button>'
+      +'<button type="button" data-sc="course"><b>课</b>我的课程</button>'
+      +'<button type="button" data-sc="teachers"><b>师</b>找老师</button>'
+      +'<button type="button" data-sc="support"><b>客</b>联系客服</button>';
+    quick.parentNode.insertBefore(sc,quick.nextSibling);
+    sc.querySelectorAll("[data-sc]").forEach(function(b){
+      b.addEventListener("click",function(){
+        var k=b.getAttribute("data-sc");
+        if(k==="orders"){var el=$("xjMergeCard");if(el)el.scrollIntoView({behavior:"smooth"});}
+        else if(k==="course")goPanel("learn");
+        else if(k==="teachers")goPanel("teachers");
+        else{var f=document.querySelector('[data-info="faq"]');if(f)f.click();}
+      });
+    });
+  }
+})();
+
+/* ---- 合伙人中心版式 ---- */
+(function(){
+  var inv=$("xjInviteCard");if(!inv||$("xjPartnerStats"))return;
+  var h=inv.querySelector("h2");if(h)h.textContent="合伙人中心 · 邀请好友返佣 20%";
+  var stats=document.createElement("div");
+  stats.className="xj-partner-stats";stats.id="xjPartnerStats";
+  stats.innerHTML="<div><b>¥0</b><span>累计返佣</span></div><div><b>¥0</b><span>待结算</span></div>"
+    +"<div><b>20%</b><span>返佣比例</span></div><div><b>每月1–7日</b><span>结算打款</span></div>";
+  var lead=inv.querySelector(".lead");
+  if(lead&&lead.nextSibling)inv.insertBefore(stats,lead.nextSibling);else inv.appendChild(stats);
+  var note=document.createElement("p");note.className="note";
+  note.textContent="返佣按好友实际到账金额计算；付款满 7 天没退款进入结算，每月 1–7 日集中打款。退款订单不计返佣，已结算的会扣回。";
+  inv.appendChild(note);
+  var row=document.createElement("div");row.className="xj-crow";
+  row.innerHTML='<button class="xj-btn ghost2" type="button" id="xjWithdrawBtn">申请提现</button>';
+  inv.appendChild(row);
+  row.querySelector("#xjWithdrawBtn").addEventListener("click",function(){
+    openLegal("申请提现","<p>当前可提现余额 ¥0。邀请好友开通会员或购买服务产生返佣后，结算金额会出现在这里，届时可申请提现到银行卡或 PayPal。</p><p>结算规则：好友付款满 7 天没退款进入结算，每月 1–7 日集中打款；退款订单不计返佣。</p>");
+  });
+})();
+
+/* ---- 订单与记录合并子页 ---- */
+(function(){
+  var orderCats=$("xjOrderCats"),hist=$("mineHistory");
+  if(!orderCats||!hist||$("xjMergeCard"))return;
+  var orderCard=orderCats.closest(".card"),histCard=hist.closest(".card");
+  if(!orderCard||!histCard||orderCard===histCard)return;
+  var wrap=document.createElement("div");
+  wrap.className="card";wrap.id="xjMergeCard";
+  wrap.innerHTML='<h2>订单与记录</h2><div class="xj-merge-tabs" role="group" aria-label="订单与记录">'
+    +'<button type="button" data-merge="orders" aria-pressed="true">订单中心</button>'
+    +'<button type="button" data-merge="history" aria-pressed="false">测算记录</button></div>'
+    +'<div id="xjMergeOrders"></div><div id="xjMergeHistory" hidden></div>';
+  orderCard.parentNode.insertBefore(wrap,orderCard);
+  [orderCard,histCard].forEach(function(c){
+    var h=c.querySelector("h2");if(h)h.style.display="none";
+    c.classList.remove("card");c.style.marginTop="6px";
+  });
+  wrap.querySelector("#xjMergeOrders").appendChild(orderCard);
+  wrap.querySelector("#xjMergeHistory").appendChild(histCard);
+  wrap.querySelectorAll("[data-merge]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var k=b.getAttribute("data-merge");
+      wrap.querySelectorAll("[data-merge]").forEach(function(x){
+        x.setAttribute("aria-pressed",String(x===b));
+      });
+      wrap.querySelector("#xjMergeOrders").hidden=k!=="orders";
+      wrap.querySelector("#xjMergeHistory").hidden=k!=="history";
+    });
+  });
+})();
+
+/* ---- 解绑按钮 ---- */
+(function(){
+  function renderUnbind(){
+    [["xjBindPhoneBtn","xj-acct-phone","手机号","xjAcctPhone","绑定手机"],
+     ["xjBindEmailBtn","xj-acct-email","邮箱","xjAcctEmail","绑定邮箱"]].forEach(function(cfg){
+      var btn=$(cfg[0]);if(!btn)return;
+      var row=btn.closest(".xj-acct-row")||btn.parentNode;
+      var existing=row.querySelector(".xj-unbind");
+      var bound=!!store(cfg[1]);
+      if(bound&&!existing){
+        var u=document.createElement("button");
+        u.type="button";u.className="xj-btn ghost2 xj-unbind";u.textContent="解绑";
+        btn.parentNode.insertBefore(u,btn.nextSibling);
+        u.addEventListener("click",function(){
+          if(!window.confirm("确认解绑"+cfg[2]+"吗？解绑后换手机找回账号会受影响。"))return;
+          try{localStorage.removeItem(cfg[1]);}catch(e){}
+          var span=$(cfg[3]);if(span)span.textContent="未绑定";
+          btn.textContent=cfg[4];u.remove();toast(cfg[2]+"已解绑");
+        });
+      }else if(!bound&&existing)existing.remove();
+    });
+  }
+  renderUnbind();
+  document.addEventListener("click",function(){setTimeout(renderUnbind,300);});
+})();
+
+/* ---- 签到「今日运势」钮 ---- */
+(function(){
+  var btn=$("xjSignBtn");if(!btn||$("xjTodayFortuneBtn"))return;
+  var b=document.createElement("button");
+  b.type="button";b.className="xj-btn ghost2";b.id="xjTodayFortuneBtn";b.textContent="看今日运势";
+  b.style.marginLeft="10px";
+  btn.parentNode.insertBefore(b,btn.nextSibling);
+  b.addEventListener("click",function(){
+    goPanel("home");
+    setTimeout(function(){var z=$("zodiacCard");if(z)z.scrollIntoView({behavior:"smooth"});},80);
+  });
+})();
+
+/* ---- 协议全文弹窗 ---- */
+function openLegal(title,html){
+  $("xjInfoTitle").textContent=title;
+  $("xjInfoBody").innerHTML='<div class="xj-legal-full">'+html+"</div>";
+  $("xjInfoOverlay").classList.add("on");
+}
+var LEGAL={
+privacy:"<h4>一、我们收集什么</h4><p>玄机阁 / Xuanji Pavilion 提供黄历、星座、数字能量、八字排盘、塔罗、生命灵数等工具与真人老师咨询。你填写的生日、手机号、姓名等测算输入，只用于生成测算结果；测算记录、个人资料、照片墙、动态与聊天留言保存在你的手机本地。</p>"
++"<h4>二、云端保存的数据</h4><p>邀请绑定关系（你的邀请码、邀请人、绑定时间）保存在云端服务器，用于计算推荐返佣与换手机找回。除此之外，测算输入不上传服务器。</p>"
++"<h4>三、我们不会做什么</h4><p>我们不会出售你的个人信息，不会把你的生日、手机号等测算输入提供给第三方做营销。老师只能看到你主动私聊发送的内容，看不到你的测算记录。</p>"
++"<h4>四、联系方式登记</h4><p>绑定手机、邮箱只是联系方式登记，用于换手机找回账号、订单与会员；绑定时不发送验证码。请勿在个人简介、社区动态中公开微信、电话等联系方式，系统会自动拦截。</p>"
++"<h4>五、你的权利</h4><p>你可以在「我的 → 设置与帮助 → 账号与数据删除」中清除本机资料、照片、动态、留言与测算记录。需要删除云端邀请绑定关系时，可通过联系客服留言申请，我们核实后处理。</p>"
++"<h4>六、未成年人</h4><p>未满 18 周岁请在监护人陪同下使用；付费服务需经监护人同意。</p>"
++"<h4>七、政策更新</h4><p>本政策更新时会在本页公布新版，重大变更会提前提示。继续使用即视为接受新版。</p>",
+terms:"<h4>一、服务内容</h4><p>玄机阁提供黄历、每日星座、手机号数字能量测算、八字排盘、塔罗、西方星盘、生命灵数等传统文化工具，以及真人老师一对一咨询、课程与社区服务。</p>"
++"<h4>二、测算性质</h4><p>全部测算结果为传统文化参考，口径在页面公示、可复算，不构成医疗、法律、投资、婚姻等专业建议，也不承诺改运、赚钱或任何确定结果。重要决定请结合现实情况判断。</p>"
++"<h4>三、会员与价格</h4><p>会员月卡 ¥29.9（US$4.99）、年卡 ¥199（US$29.99），到期不自动续费，权益以会员中心页面为准。老师服务价格与时长由老师公布、私聊确认后再下单；课程价格以课堂页面标注为准。</p>"
++"<h4>四、老师与分成</h4><p>老师入驻免费，先考试、再人工审核。老师服务与课程收入按老师 70%、平台 30% 分成；有分享人时按老师 70%、分享人 20%、平台 10% 分配。付款满 7 天没退款进入结算，每月 1–7 日打款。</p>"
++"<h4>五、退款</h4><p>未开始的老师服务、未解锁的课程可申请退款；已提供的咨询与已观看的课程内容原则上不退，确有服务质量问题可联系客服核查处理。退款订单不计返佣。</p>"
++"<h4>六、账号与行为</h4><p>请妥善保管账号。禁止冒充他人、发布联系方式私域引流、保证赚钱或改运承诺、辱骂骚扰与违法内容。违规可被举报、屏蔽、禁言直至封禁。</p>"
++"<h4>七、服务评价</h4><p>服务完成后可给老师打 1–10 分并留言评价，评价应真实客观，不得恶意刷评。</p>"
++"<h4>八、协议更新</h4><p>本协议更新时会在本页公布新版。继续使用即视为接受新版；不同意可停止使用并申请删除数据。</p>",
+rules:"<h4>一、发帖规则</h4><p>普通用户每帖 500 字、会员 2000 字，图片最多 9 张，不开放视频。广场瞬间、话题讨论、派对房间与私信均适用本规范。</p>"
++"<h4>二、禁止内容</h4><p>禁止发布微信、电话、QQ、Telegram、WhatsApp 等联系方式引流；禁止保证赚钱、保证改运、包治百病等承诺；禁止辱骂、骚扰、歧视、色情、赌博与违法内容；禁止冒充老师或他人。</p>"
++"<h4>三、互动礼仪</h4><p>别人的帖子可以点赞、评论、举报；自己的帖子可以删除。星缘匹配、好友合盘请文明交流，聊不来礼貌告别，不纠缠。</p>"
++"<h4>四、派对房间</h4><p>派对房间由官方开设，管理员可撤回违规消息、踢人、禁言。连麦时请注意言行，不播放噪音、不骚扰他人。</p>"
++"<h4>五、处理方式</h4><p>违规内容可被自动拦截、举报核查、撤回；严重或多次违规者限制发帖、禁言直至封禁。被处理者可联系客服申诉。</p>"
+};
+document.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-info]"):null;
+  if(!b)return;
+  var k=b.getAttribute("data-info");
+  if(LEGAL[k]){
+    e.stopImmediatePropagation();e.preventDefault();
+    openLegal({privacy:"隐私政策",terms:"用户协议",rules:"社区规范"}[k],LEGAL[k]);
+  }
+},true);
+
+/* ---- 分享卡五套版式 ---- */
+var SHARE_STYLES=[
+  {match:/黄历|星座|运势/,bg:"#f7f1e3",band:"#8c2f2f",ink:"#1f2a28",accent:"#8c2f2f",sub:"#6b7a76",glyph:"历"},
+  {match:/手机号|测号|八字|号码|尾号|车牌|批量/,bg:"#eef6f3",band:"#0d6e5c",ink:"#1f2a28",accent:"#0d6e5c",sub:"#6b7a76",glyph:"数"},
+  {match:/塔罗|星盘|灵数|合盘/,bg:"#17102e",band:"#b8860b",ink:"#f3ead2",accent:"#e8c877",sub:"#b9aed6",glyph:"星"},
+  {match:/邀请|合伙人|返佣/,bg:"#fdf3e0",band:"#b8860b",ink:"#3a2a12",accent:"#9a6b08",sub:"#8a7a5a",glyph:"缘"},
+  {match:/./,bg:"#eef1f6",band:"#245b8f",ink:"#1c2733",accent:"#245b8f",sub:"#68788a",glyph:"玄"}
+];
+function wrapLines(ctx,text,x,y,maxW,lineH,maxLines){
+  var lines=[],cur="";
+  String(text).split("").forEach(function(ch){
+    if(ctx.measureText(cur+ch).width>maxW&&cur){lines.push(cur);cur=ch;}else cur+=ch;
+  });
+  if(cur)lines.push(cur);
+  lines.slice(0,maxLines).forEach(function(l,i){ctx.fillText(l,x,y+i*lineH);});
+  return Math.min(lines.length,maxLines);
+}
+function drawShareCard(title,lines){
+  var st=SHARE_STYLES.filter(function(s){return s.match.test(title);})[0]||SHARE_STYLES[4];
+  var cv=document.createElement("canvas");cv.width=750;cv.height=1000;
+  var ctx=cv.getContext("2d");if(!ctx)return "";
+  ctx.fillStyle=st.bg;ctx.fillRect(0,0,750,1000);
+  ctx.fillStyle=st.band;ctx.fillRect(0,0,750,14);ctx.fillRect(0,986,750,14);
+  ctx.strokeStyle=st.band;ctx.lineWidth=3;ctx.strokeRect(30,30,690,940);
+  ctx.textAlign="center";
+  ctx.beginPath();ctx.arc(375,128,52,0,Math.PI*2);
+  ctx.strokeStyle=st.band;ctx.lineWidth=3;ctx.stroke();
+  ctx.fillStyle=st.accent;
+  ctx.font="700 52px 'Songti SC','STSong','Noto Serif CJK SC',serif";
+  ctx.fillText(st.glyph,375,148);
+  ctx.font="700 46px 'Songti SC','STSong','Noto Serif CJK SC',serif";
+  ctx.fillText("玄 机 阁",375,238);
+  ctx.font="24px 'Songti SC','STSong',serif";ctx.fillStyle=st.sub;
+  ctx.fillText("Xuanji Pavilion",375,276);
+  ctx.fillStyle=st.accent;
+  ctx.font="700 44px -apple-system,'PingFang SC','Microsoft YaHei',sans-serif";
+  var used=wrapLines(ctx,title,375,362,620,56,2);
+  ctx.fillStyle=st.ink;
+  ctx.font="33px -apple-system,'PingFang SC','Microsoft YaHei',sans-serif";
+  var y=362+used*56+44;
+  lines.slice(0,5).forEach(function(l){
+    if(y>830)return;
+    var n=wrapLines(ctx,l,375,y,620,48,3);y+=n*48+20;
+  });
+  ctx.fillStyle=st.sub;ctx.font="25px -apple-system,'PingFang SC',sans-serif";
+  ctx.fillText("号码好不好，先测再说 · wenhuatang.com",375,928);
+  return cv.toDataURL("image/png");
+}
+function openShare2(title,lines){
+  var code=store("xj-my-invite")||"";
+  var link=location.origin+location.pathname+(code?"?invite="+code:"");
+  var text=title+"\n"+lines.join("\n")+"\n—— 玄机阁 Xuanji Pavilion\n"+link;
+  $("xjShareTitle").textContent="分享 · "+title;
+  $("xjShareText").value=text;
+  $("xjShareTip").style.display="none";
+  try{$("xjShareImg").src=drawShareCard(title,lines);}catch(e){}
+  $("xjShareOverlay").classList.add("on");
+}
+/* 已有分享入口也换五套版式：打开后按标题重绘 */
+(function(){
+  var img=$("xjShareImg"),overlay=$("xjShareOverlay");
+  if(!img||!overlay)return;
+  var lastTitle="";
+  new MutationObserver(function(){
+    if(!overlay.classList.contains("on"))return;
+    var title=($("xjShareTitle").textContent||"").replace(/^分享 · /,"");
+    if(!title||title===lastTitle&&img.getAttribute("data-align4")==="1")return;
+    var lines=($("xjShareText").value||"").split("\n").slice(1,-2).filter(Boolean);
+    try{
+      img.src=drawShareCard(title,lines.length?lines:[title]);
+      img.setAttribute("data-align4","1");lastTitle=title;
+    }catch(e){}
+  }).observe(overlay,{attributes:true,attributeFilter:["class"]});
+})();
+
+/* ---- 补齐各工具分享入口 ---- */
+(function(){
+  var TARGETS=[
+    ["phoneResult","手机号测算"],["batchResult","批量测号"],["tailResult","选全吉尾号"],
+    ["plateResult","车牌门牌测算"],["bzResult","八字排盘"],["hlBody","今日黄历"],
+    ["xjHlHomeBody","今日黄历"]
+  ];
+  function addShare(container,title){
+    if(!container||container.querySelector(":scope > .xj-auto-share"))return;
+    if((container.textContent||"").trim().length<30)return;
+    var row=document.createElement("div");
+    row.className="xj-share-row xj-auto-share";
+    row.innerHTML='<button class="xj-share-btn" type="button">分享'+esc(title)+'</button>';
+    container.appendChild(row);
+    row.querySelector("button").addEventListener("click",function(){
+      var txt=(container.innerText||container.textContent||"")
+        .replace(/分享[^\n]*/g,"").replace(/\s+/g," ").trim();
+      openShare2(title,[txt.slice(0,150)]);
+    });
+  }
+  function scan(){
+    TARGETS.forEach(function(t){addShare($(t[0]),t[1]);});
+    /* 通用工具页结果（运势/公司/开业/住宅/紫微/奇门/六爻/梅花/小六壬/万年历/择吉/姓名/起名/罗盘/八宅/玄空/合盘） */
+    var toolBody=$("toolBody");
+    if(toolBody){
+      var head=toolBody.querySelector("h2");
+      var results=toolBody.querySelectorAll('[id$="Result"]');
+      results.forEach(function(r){
+        addShare(r,head?head.textContent.trim():"测算结果");
+      });
+    }
+    /* 课堂 / 书局 / 老师卡 */
+    var lesson=$("lessonList");
+    if(lesson&&!document.querySelector(".xj-course-share")){
+      var row=document.createElement("div");
+      row.className="xj-share-row xj-course-share";
+      row.innerHTML='<button class="xj-share-btn" type="button">分享数字能量课</button>';
+      lesson.parentNode.insertBefore(row,lesson);
+      row.querySelector("button").addEventListener("click",function(){
+        openShare2("数字能量课程",["手机号能量系统课共 15 集，前 5 集免费试看。","八星磁场全解，学完能自己判读号码。"]);
+      });
+    }
+    var reader=$("bookReader");
+    if(reader&&reader.style.display!=="none"&&reader.textContent.trim().length>30){
+      var bh=reader.querySelector("h2");
+      addShare(reader,bh?bh.textContent.trim():"书局");
+    }
+    var westReader=$("xjWestReader");
+    if(westReader&&westReader.textContent.trim().length>30){
+      var wh=westReader.querySelector("h2");
+      addShare(westReader,wh?wh.textContent.trim():"西方书局");
+    }
+    var teacher=document.querySelector(".xj-teacher");
+    if(teacher)addShare(teacher,"文華堂老师");
+  }
+  var timer=null;
+  new MutationObserver(function(){
+    clearTimeout(timer);timer=setTimeout(scan,250);
+  }).observe(document.body,{childList:true,subtree:true});
+  scan();
 })();
 })();
 </script>
