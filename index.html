@@ -8143,8 +8143,10 @@ if($("phoneResult"))phoneObs.observe($("phoneResult"),{childList:true});
   try{if(localStorage.getItem('wht-pwa-dismissed')==='1') return;}catch(e){}
   var box=document.getElementById('pwa-install'),btn=document.getElementById('pwa-install-btn'),tip=document.getElementById('pwa-install-tip'),deferred=null;
   var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
-  if(isIOS){tip.textContent='📱 装到桌面：分享 → 添加到主屏幕';box.style.display='block';}
-  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;btn.style.display='block';box.style.display='block';});
+  var isWeChat=/micromessenger/i.test(navigator.userAgent);
+  if(isWeChat){tip.textContent='📱 点右上角…在浏览器打开，再添加到主屏幕';btn.style.display='none';box.style.display='block';}
+  else if(isIOS){tip.textContent='📱 装到桌面：分享 → 添加到主屏幕';box.style.display='block';}
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();if(isWeChat)return;deferred=e;btn.style.display='block';box.style.display='block';});
   btn.addEventListener('click',function(){if(!deferred)return;deferred.prompt();deferred.userChoice.then(function(){box.style.display='none';deferred=null;});});
   document.getElementById('pwa-install-close').addEventListener('click',function(){box.style.display='none';try{localStorage.setItem('wht-pwa-dismissed','1');}catch(e){}});
 })();
