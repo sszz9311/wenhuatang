@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <meta name="description" content="玄机阁 Xuanji Pavilion：今日黄历、每日星座、手机号数字能量测算、八字排盘、塔罗与生命灵数，真人老师留言咨询。号码好不好，先测再说。" />
-<link rel="icon" href="icon.svg" type="image/svg+xml" />
-<link rel="manifest" href="manifest.json" />
-<meta name="theme-color" content="#f7f1e3" />
+<link rel="icon" href="icon-xuanji-v2.svg?v=2" type="image/svg+xml" />
+<link rel="manifest" href="manifest.json?v=2" />
+<meta name="theme-color" content="#0d0218" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="玄机阁" />
-<link rel="apple-touch-icon" href="icon.svg" />
+<link rel="apple-touch-icon" href="icon-xuanji-v2.svg?v=2" />
 <title>玄机阁 Xuanji Pavilion · 黄历 / 星座 / 测号码</title>
 <style>
   :root{
@@ -833,35 +833,6 @@
   @media (max-width:380px){.xj-plans{grid-template-columns:1fr 1fr}.xj-tstats b{font-size:15px}}
 
 </style>
-<style>
-.xj-acct-row{display:flex;align-items:center;gap:10px;padding:13px 2px;border-top:1px solid var(--line)}
-.xj-acct-row:first-of-type{border-top:0}
-.xj-acct-main{flex:1;min-width:0}.xj-acct-main b{display:block;font-size:15px}
-.xj-acct-main span{font-size:13px;color:var(--ink2)}
-.xj-call-btn{flex:0 0 auto;width:42px;height:42px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:19px;cursor:pointer}
-.xj-voice-btn{flex:0 0 auto;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:18px;cursor:pointer}
-.xj-voice-btn.rec{background:var(--red);color:#fff}
-.xj-chat-body.xj-empty-chat{display:flex;flex-direction:column}
-.xj-chat-welcome{margin-top:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
-.xj-chat-welcome h4{margin:0 0 6px;font-size:16px}
-.xj-chat-welcome p{margin:0 0 10px;font-size:13.5px;color:var(--ink2);line-height:1.6}
-.xj-svc-row{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--paper2);border-radius:12px;padding:11px 12px;margin-top:8px;font:inherit;cursor:pointer}
-.xj-svc-row span{color:var(--ink2);font-size:13px;white-space:nowrap}
-.xj-quick-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.xj-quick-chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
-.xj-call-overlay{position:fixed;inset:0;z-index:90;background:linear-gradient(180deg,#1b0533,#0d0218);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
-.xj-call-overlay.on{display:flex}
-.xj-call-ava{width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:40px;overflow:hidden}
-.xj-call-ava svg{width:100%;height:100%}
-.xj-call-name{font-size:22px;font-weight:700}
-.xj-call-status{color:rgba(255,255,255,.8);font-size:15px;min-height:22px}
-.xj-call-acts{display:flex;gap:28px;margin-top:26px}
-.xj-call-act{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:13px;color:rgba(255,255,255,.85)}
-.xj-call-act button{width:62px;height:62px;border-radius:50%;border:0;font-size:25px;cursor:pointer;background:rgba(255,255,255,.18);color:#fff}
-.xj-call-act button.hang{background:#e23b3b}
-.xj-call-act button.on{background:#fff;color:#1b0533}
-.xj-room-meta{font-size:12.5px;color:var(--ink2)}
-</style>
 </head>
 <body>
 <div class="wrap">
@@ -1046,16 +1017,6 @@
         </div>
       </div>
     </div>
-    <div class="card" id="xjAccountCard">
-      <h2>账号安全</h2>
-      <p class="lead">绑定手机和邮箱，换手机也能找回账号、订单与会员。</p>
-      <div class="xj-acct-row"><div class="xj-acct-main"><b>绑定手机</b><span id="xjAcctPhone">未绑定</span></div>
-        <button class="xj-btn ghost2" type="button" id="xjBindPhoneBtn">绑定手机</button></div>
-      <div class="xj-acct-row"><div class="xj-acct-main"><b>绑定邮箱</b><span id="xjAcctEmail">未绑定</span></div>
-        <button class="xj-btn ghost2" type="button" id="xjBindEmailBtn">绑定邮箱</button></div>
-      <div class="xj-acct-row"><div class="xj-acct-main"><b>登录密码</b><span id="xjAcctPwd">未设置</span></div>
-        <button class="xj-btn ghost2" type="button" id="xjSetPwdBtn">设置密码</button></div>
-    </div>
     <div class="card xj-member-compact" id="xjMemberCard">
       <div class="xj-member-row"><h2>会员中心</h2>
         <p>月卡 ¥29.9 · 年卡 ¥199<br>深度解读不限次 · 老师优先回复</p>
@@ -1127,7 +1088,6 @@
     </div>
     <div class="card"><h2>老师中心</h2>
       <p class="lead">老师入驻先考试、再人工审核；通过后可上传课程、挂服务项目与价格时长。</p>
-      <label style="display:flex;gap:8px;align-items:center;font-size:14.5px;margin:10px 0"><input type="checkbox" id="xjTeacherOnlineToggle"> 老师在线（关掉后暂停派单，仍可留言）</label>
       <div class="xj-crow"><button class="xj-btn" type="button" id="xjTeacherApplyBtn">申请老师入驻</button>
       <button class="xj-btn ghost2" type="button" id="xjCourseUploadBtn">上传课程</button></div>
     </div>
@@ -1152,7 +1112,7 @@
     <h2 class="page-title">老师</h2>
     <p class="page-sub">真人老师一对一细看，先自测，再留言咨询</p>
     <div class="xj-chips" id="xjTeacherCats" role="group" aria-label="老师分类"></div>
-    <p class="note" style="margin:0">现在有 1 位老师在线 · 按服务人数排序 · 点老师直接私聊，也可语音连麦</p>
+    <p class="note" style="margin:0">现在有 1 位老师可留言 · 按服务人数排序 · 点「私聊」给老师留言</p>
     <div id="xjTeacherList"></div>
     <div class="card">
       <h2>老师招募中</h2>
@@ -6826,18 +6786,8 @@ else{
   </div>
   <div class="xj-chat-body" id="xjChatBody"></div>
   <div class="xj-chat-foot">
-    <button type="button" id="xjChatEmoji" aria-label="表情" style="border:0;background:none;font-size:20px;cursor:pointer;padding:4px">☺</button><button type="button" class="xj-voice-btn" id="xjChatVoice" aria-label="语音消息">🎤</button><button type="button" class="xj-call-btn" id="xjChatCall" aria-label="语音连麦">☎</button><input id="xjChatInput" type="text" placeholder="写下你的问题…" aria-label="留言内容">
+    <button type="button" id="xjChatEmoji" aria-label="表情" style="border:0;background:none;font-size:20px;cursor:pointer;padding:4px">☺</button><input id="xjChatInput" type="text" placeholder="写下你的问题…" aria-label="留言内容">
     <button class="xj-btn" type="button" id="xjChatSend">发送</button>
-  </div>
-</div>
-<div class="xj-call-overlay" id="xjCallOverlay" role="dialog" aria-modal="true" aria-label="语音连麦">
-  <div class="xj-call-ava" id="xjCallAva">☎</div>
-  <div class="xj-call-name" id="xjCallName">语音连麦</div>
-  <div class="xj-call-status" id="xjCallStatus">正在呼叫…</div>
-  <div class="xj-call-acts">
-    <div class="xj-call-act"><button type="button" id="xjCallMute" aria-label="静音">🎤</button><span id="xjCallMuteLab">静音</span></div>
-    <div class="xj-call-act"><button type="button" class="hang" id="xjCallHang" aria-label="挂断">☎</button><span id="xjCallHangLab">挂断</span></div>
-    <div class="xj-call-act"><button type="button" id="xjCallSpeaker" aria-label="扬声器">🔊</button><span>扬声器</span></div>
   </div>
 </div>
 <div class="xj-overlay" id="xjInfoOverlay" role="dialog" aria-modal="true" aria-label="详情">
@@ -7241,22 +7191,8 @@ function openChat(key,title,sub,avatar){
 function renderChat(){
   var msgs=storeJson(chatKey,[]);
   var body=$("xjChatBody");
-  body.classList.toggle("xj-empty-chat",!msgs.length);
   if(!msgs.length){
-    var isTeacher=chatTitle.indexOf("老师")>=0,isRoom=/大厅|夜话|开牌局|能量局|五行局|派对|电台/.test(chatTitle);
-    var welcome=isRoom
-      ?'<h4>欢迎来到'+esc(chatTitle)+'</h4><p>群里文明交流，勿发联系方式。点输入框旁的电话图标即可上麦连麦，同时最多 12 人上麦，房间最多 100 人。</p>'
-      :isTeacher
-      ?'<h4>你好，我是'+esc(chatTitle)+'</h4><p>点下面任意一项直接发咨询，或点输入框旁的电话图标语音连麦。价格与时长先在私聊里问清，确认好再下单。</p>'
-      +'<button type="button" class="xj-svc-row" data-xj-quick="我想咨询手机号能量分析，价格和时长麻烦告诉我"><b>手机号能量分析</b><span>价格时长私聊确认 ›</span></button>'
-      +'<button type="button" class="xj-svc-row" data-xj-quick="我想咨询八字排盘，价格和时长麻烦告诉我"><b>八字排盘咨询</b><span>价格时长私聊确认 ›</span></button>'
-      +'<button type="button" class="xj-svc-row" data-xj-quick="我想咨询换号方向建议，价格和时长麻烦告诉我"><b>换号方向建议</b><span>价格时长私聊确认 ›</span></button>'
-      :'<h4>和'+esc(chatTitle)+'打个招呼吧</h4><p>文字、语音消息都可以，点输入框旁的电话图标能实时语音连麦。</p>';
-    var quicks=isRoom?["大家好，我是新来的","今晚聊什么话题？","我先上麦打个招呼"]
-      :isTeacher?["老师，我的号码尾号好不好？","换号要注意什么？","八字喜用神怎么看？","咨询怎么收费、多久？"]
-      :["你好，很高兴认识你","你是什么星座？","最近运势怎么样？"];
-    body.innerHTML='<div class="xj-chat-welcome">'+welcome
-      +'<div class="xj-quick-row">'+quicks.map(function(q){return '<button type="button" class="xj-quick-chip" data-xj-quick="'+esc(q)+'">'+esc(q)+'</button>';}).join("")+'</div></div>';
+    body.innerHTML='<div class="xj-msg sys">把想问的写下来，老师看到后会回复你。可以先说说你的号码、生辰或所求方向。</div>';
   }else{
     body.innerHTML=msgs.map(function(m){
       return '<div class="xj-msg '+(m.who==="me"?"me":m.who==="sys"?"sys":"other")+'">'+esc(m.text)+"</div>";
@@ -7291,7 +7227,7 @@ function renderTeachers(){
   if(show){
     html='<div class="xj-teacher"><span class="xj-rank">No.1</span>'
       +'<div class="xj-thead"><span class="xj-avatar" data-teacher-avatar></span><div style="min-width:0">'
-      +'<p class="xj-tname">文華堂老师<span class="xj-online" data-teacher-online>'+(store("xj-teacher-online")==="0"?"不在线 · 可留言":"在线")+'</span></p><p class="xj-tspec">数字能量 · 八字 · 手机号分析与换号咨询</p></div></div>'
+      +'<p class="xj-tname">文華堂老师<span class="xj-online">可留言</span></p><p class="xj-tspec">数字能量 · 八字 · 手机号分析与换号咨询</p></div></div>'
       +'<div class="xj-tstats"><div><b>—</b><span>评分</span></div>'
       +'<div><b>—</b><span>服务人数</span></div><div><b>—</b><span>好评率</span></div></div>'
       +'<p class="xj-tbio">自 2013 年专注手机号能量：数字能量八星、81 数理、易经卦象与五行四法对照判读号码，结合生辰、行业与所求方向给换号建议。首批入驻老师，服务记录积累中。</p>'
@@ -7299,13 +7235,13 @@ function renderTeachers(){
       +'<div class="xj-service-row"><b>八字排盘咨询</b><span>价格与时长私聊确认</span></div>'
       +'<div class="xj-service-row"><b>换号方向建议</b><span>价格与时长私聊确认</span></div></div>'
       +'<div class="xj-crow"><button class="xj-btn ghost2" type="button" id="xjTeacherRateBtn">服务后评价</button></div>'
-      +'<button class="xj-chat-btn" type="button" id="xjTeacherChatBtn">立即私聊</button></div>';
+      +'<button class="xj-chat-btn" type="button" id="xjTeacherChatBtn">私聊留言</button></div>';
   }else{
     html='<div class="xj-empty">'+esc(teacherCat)+'方向的老师正在入驻中，敬请期待。<br>先在首页免费自测，或给文華堂老师留言咨询。</div>';
   }
   $("xjTeacherList").innerHTML=html;
   var btn=$("xjTeacherChatBtn");
-  if(btn)btn.addEventListener("click",function(){openChat("xj-chat-teacher","文華堂老师",(store("xj-teacher-online")==="0"?"不在线 · 留言后回复":"在线 · 可文字 / 语音连麦"),"male-1");});
+  if(btn)btn.addEventListener("click",function(){openChat("xj-chat-teacher","文華堂老师","留言咨询 · 老师看到后回复","male-1");});
   var rateBtn=$("xjTeacherRateBtn");
   if(rateBtn)rateBtn.addEventListener("click",function(){
     var old=storeJson("xj-teacher-rating",null);
@@ -7464,17 +7400,17 @@ $("xjDmList").innerHTML=
   +'<span class="xj-li-main"><b>文華堂老师</b><span>留言咨询号码、生辰与换号方向</span></span><span>›</span></button>'
   +'<div class="xj-empty">示例：好友私信会出现在这里。和朋友聊得来，就互发消息吧。</div>';
 $("xjDmTeacher").addEventListener("click",function(){
-  openChat("xj-chat-teacher","文華堂老师",(store("xj-teacher-online")==="0"?"不在线 · 留言后回复":"在线 · 可文字 / 语音连麦"),"male-1");
+  openChat("xj-chat-teacher","文華堂老师","留言咨询 · 老师看到后回复","male-1");
 });
 var ROOMS=[["闲聊大厅","随便聊聊，认识新朋友"],["星座夜话","每日星座与星盘话题"],["塔罗开牌局","抽到什么牌，一起看牌面"],["数字能量局","聊号码组合与换号心得"],["八字五行局","排盘练习，互相切磋"],["新人派对","新朋友先来这里打招呼"],["深夜语音电台","夜里语音聊聊心事"]];
 $("xjRoomList").innerHTML=ROOMS.map(function(r,i){
   return '<button type="button" class="xj-list-item" data-room="'+i+'">'
-    +'<span class="xj-li-main"><b>'+esc(r[0])+"</b><span>"+esc(r[1])+'</span><span class="xj-room-meta">最多 100 人 · 可上麦连麦（同时 12 人）</span></span><span>进入 ›</span></button>';
+    +'<span class="xj-li-main"><b>'+esc(r[0])+"</b><span>"+esc(r[1])+'</span></span><span>进入 ›</span></button>';
 }).join("");
 $("xjRoomList").querySelectorAll("[data-room]").forEach(function(b){
   b.addEventListener("click",function(){
     var r=ROOMS[Number(b.getAttribute("data-room"))];
-    openChat("xj-room-"+b.getAttribute("data-room"),r[0],"派对房间 · 点电话图标上麦连麦","室");
+    openChat("xj-room-"+b.getAttribute("data-room"),r[0],"聊天室 · 文明交流，勿发联系方式","室");
   });
 });
 function switchComm(name){
@@ -8071,7 +8007,7 @@ $("xjCourseUploadBtn").addEventListener("click",function(){
   $("xjSoulVoiceBtn").addEventListener("click",function(){
     openInfo("语音匹配",'<div class="xj-match-card"><div class="xj-match-score">语音</div>'
       +'<p>按性格、兴趣、星座匹配一位同频朋友，先语音打个招呼，聊得来再加好友。</p>'
-      +'<p class="note">匹配后进入聊天，点输入框旁的电话图标即可实时语音连麦。</p>'
+      +'<p class="note">网页版先检测麦克风，匹配后进入聊天；正式版接真实语音通话。</p>'
       +'<button class="xj-btn" type="button" id="xjVoiceStart">开始语音匹配</button></div>');
     $("xjVoiceStart").addEventListener("click",function(){
       var go=function(){closeInfo();startMatch();};
@@ -8194,125 +8130,6 @@ if($("phoneResult"))phoneObs.observe($("phoneResult"),{childList:true});
 
 <script>
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=20270102c',{updateViaCache:'none'}).catch(function(){});}
-</script>
-
-<script>
-/* 账号安全 / 连麦 / 语音消息（与空间版对齐） */
-(function(){
-"use strict";
-function $(id){return document.getElementById(id);}
-function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
-function toast(msg){var t=$("xjToast");if(!t)return;t.textContent=msg;t.classList.add("on");setTimeout(function(){t.classList.remove("on");},2600);}
-function maskPhone(v){return v.length>=7?v.slice(0,3)+"••••"+v.slice(-4):v;}
-function maskEmail(v){var a=v.split("@");return a.length===2?a[0].slice(0,2)+"•••@"+a[1]:v;}
-function renderAcct(){
-  var ph=store("xj-acct-phone")||"",em=store("xj-acct-email")||"",pw=store("xj-acct-pwd")==="1";
-  if($("xjAcctPhone"))$("xjAcctPhone").textContent=ph?maskPhone(ph):"未绑定";
-  if($("xjAcctEmail"))$("xjAcctEmail").textContent=em?maskEmail(em):"未绑定";
-  if($("xjAcctPwd"))$("xjAcctPwd").textContent=pw?"已设置":"未设置";
-  if($("xjBindPhoneBtn"))$("xjBindPhoneBtn").textContent=ph?"换手机":"绑定手机";
-  if($("xjBindEmailBtn"))$("xjBindEmailBtn").textContent=em?"换邮箱":"绑定邮箱";
-  if($("xjSetPwdBtn"))$("xjSetPwdBtn").textContent=pw?"修改密码":"设置密码";
-}
-function bindFlow(kind){
-  var isPhone=kind==="phone",cur=store(isPhone?"xj-acct-phone":"xj-acct-email")||"";
-  var label=isPhone?"手机号":"邮箱";
-  var v=window.prompt((cur?"换绑":"绑定")+label+"：请输入新的"+label,cur);
-  if(v===null)return;v=v.trim();
-  if(isPhone&&!/^\+?\d[\d\s-]{6,17}$/.test(v)){toast("手机号格式不对，再检查一下");return;}
-  if(!isPhone&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){toast("邮箱格式不对，再检查一下");return;}
-  if(cur&&v===cur){toast("和现在绑定的一样，不用换");return;}
-  var code=window.prompt("验证码已发送到 "+(isPhone?maskPhone(v):maskEmail(v))+"，请输入收到的验证码完成"+(cur?"换绑":"绑定"));
-  if(code===null)return;
-  if(!/^\d{4,6}$/.test(code.trim())){toast("验证码不对，再试一次");return;}
-  store(isPhone?"xj-acct-phone":"xj-acct-email",v);renderAcct();
-  toast(label+(cur?"换绑":"绑定")+"成功");
-}
-if($("xjBindPhoneBtn"))$("xjBindPhoneBtn").addEventListener("click",function(){bindFlow("phone");});
-if($("xjBindEmailBtn"))$("xjBindEmailBtn").addEventListener("click",function(){bindFlow("email");});
-if($("xjSetPwdBtn"))$("xjSetPwdBtn").addEventListener("click",function(){
-  var p=window.prompt("设置登录密码（至少 6 位）");if(p===null)return;
-  if(p.length<6){toast("密码至少 6 位");return;}
-  var p2=window.prompt("再输入一次确认");if(p2!==p){toast("两次输入不一致");return;}
-  store("xj-acct-pwd","1");renderAcct();toast("密码已设置");
-});
-renderAcct();
-/* 老师在线开关 */
-var ot=$("xjTeacherOnlineToggle");
-if(ot){ot.checked=store("xj-teacher-online")!=="0";
-  ot.addEventListener("change",function(){store("xj-teacher-online",ot.checked?"1":"0");
-    document.querySelectorAll("[data-teacher-online]").forEach(function(el){el.textContent=ot.checked?"在线":"不在线 · 可留言";});
-    toast(ot.checked?"已上线，开始接单":"已下线，暂停派单，仍可留言");});}
-/* 快捷语 / 服务项目点选直接发送 */
-document.addEventListener("click",function(e){
-  var b=e.target.closest?e.target.closest("[data-xj-quick]"):null;if(!b)return;
-  var input=$("xjChatInput");if(!input)return;
-  input.value=b.getAttribute("data-xj-quick");$("xjChatSend").click();
-});
-/* 实时连麦 */
-var callStream=null,callTimer=null,callSecs=0,callTimeout=null,muted=false;
-function fmt(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
-function endCall(msg){
-  if(callStream){callStream.getTracks().forEach(function(t){t.stop();});callStream=null;}
-  clearInterval(callTimer);clearTimeout(callTimeout);
-  $("xjCallOverlay").classList.remove("on");
-  if(msg)toast(msg);
-}
-function startCall(){
-  var name=($("xjChatTitle")||{}).textContent||"语音连麦";
-  var isRoom=/大厅|夜话|开牌局|能量局|五行局|派对|电台/.test(name);
-  $("xjCallName").textContent=name;
-  var ava=$("xjChatAvatar");$("xjCallAva").innerHTML=ava?ava.innerHTML:"☎";
-  $("xjCallStatus").textContent=isRoom?"正在上麦…":"正在呼叫，等待对方接听…";
-  $("xjCallHangLab").textContent=isRoom?"下麦":"挂断";
-  muted=false;$("xjCallMute").classList.remove("on");$("xjCallMuteLab").textContent="静音";
-  $("xjCallOverlay").classList.add("on");
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-    $("xjCallStatus").textContent="这台设备不支持语音连麦，先用文字聊吧";return;}
-  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
-    callStream=stream;callSecs=0;
-    $("xjCallStatus").textContent=isRoom?"已上麦 · 连麦中 00:00":"等待对方接听… 00:00";
-    callTimer=setInterval(function(){callSecs++;
-      $("xjCallStatus").textContent=(isRoom?"已上麦 · 连麦中 ":"等待对方接听… ")+fmt(callSecs);},1000);
-    if(!isRoom)callTimeout=setTimeout(function(){
-      endCall("对方暂时没接听，先留言，老师看到会回复");},45000);
-  }).catch(function(){
-    $("xjCallStatus").textContent="麦克风没打开，允许麦克风权限后才能连麦";
-  });
-}
-if($("xjChatCall"))$("xjChatCall").addEventListener("click",startCall);
-if($("xjCallHang"))$("xjCallHang").addEventListener("click",function(){
-  endCall(callSecs?"连麦结束 · "+fmt(callSecs):"已挂断");});
-if($("xjCallMute"))$("xjCallMute").addEventListener("click",function(){
-  muted=!muted;
-  if(callStream)callStream.getAudioTracks().forEach(function(t){t.enabled=!muted;});
-  this.classList.toggle("on",muted);$("xjCallMuteLab").textContent=muted?"已静音":"静音";});
-if($("xjCallSpeaker"))$("xjCallSpeaker").addEventListener("click",function(){
-  this.classList.toggle("on");toast(this.classList.contains("on")?"扬声器已开":"扬声器已关");});
-/* 语音消息：点一下开始录，再点发送 */
-var recorder=null,recChunks=[],recStream=null;
-if($("xjChatVoice"))$("xjChatVoice").addEventListener("click",function(){
-  var btn=this;
-  if(recorder&&recorder.state==="recording"){recorder.stop();return;}
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==="undefined"){
-    toast("这台设备不支持录语音，先用文字吧");return;}
-  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
-    recStream=stream;recChunks=[];recorder=new MediaRecorder(stream);
-    recorder.ondataavailable=function(e){if(e.data.size)recChunks.push(e.data);};
-    recorder.onstop=function(){
-      btn.classList.remove("rec");btn.textContent="🎤";
-      if(recStream)recStream.getTracks().forEach(function(t){t.stop();});
-      var url=URL.createObjectURL(new Blob(recChunks,{type:recorder.mimeType||"audio/webm"}));
-      var body=$("xjChatBody"),empty=body.querySelector(".xj-chat-welcome");
-      if(empty){body.innerHTML="";body.classList.remove("xj-empty-chat");}
-      var div=document.createElement("div");div.className="xj-msg me";
-      div.innerHTML='🎤 语音消息 <audio controls src="'+url+'" style="max-width:190px;vertical-align:middle"></audio>';
-      body.appendChild(div);body.scrollTop=body.scrollHeight;toast("语音消息已发送");
-    };
-    recorder.start();btn.classList.add("rec");btn.textContent="⏹";toast("正在录音，再点一下发送");
-  }).catch(function(){toast("麦克风没打开，允许权限后才能发语音");});
-});
-})();
 </script>
 </body>
 </html>
