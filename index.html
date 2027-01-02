@@ -959,10 +959,10 @@
       <div id="xjStarResult"></div>
     </div>
     <div class="card"><h2>找真人老师一对一深度解读</h2>
-      <p class="lead">总排名与分类排名都按服务人数排。价格挂在老师卡上，看好再点老师直接私聊。认真判读，不断言改运赚钱。</p>
+      <p class="lead">玄机阁真人老师，总排名与分类排名都按服务人数排。价格挂在老师卡上，看好再点老师直接私聊。认真判读，不断言改运赚钱。</p>
       <button class="xj-btn" type="button" data-goto="teachers">看老师排名，点老师私聊 ›</button></div>
     <div class="card"><h2>星缘匹配 · 找同频的人聊天</h2>
-      <p class="lead">测星缘人格，按共同兴趣、星座和八字五行即时匹配文字/语音聊天，还能晒瞬间、进派对房间群聊。</p>
+      <p class="lead">测星缘人格，结合星座、八字五行与共同兴趣，匹配和你同频的人即时聊天，聊得来加好友私信，还能晒瞬间、进派对房间群聊。</p>
       <button class="xj-btn" type="button" data-goto="community">测性格，立即匹配 ›</button></div>
     <div class="xj-guide" id="xjGuide">
       <div style="flex:1"><b>第一次来？</b>测手机号 · 今日运势 · 找老师</div>
@@ -997,6 +997,7 @@
   <section class="panel" id="panel-books">
     <h2 class="page-title">书局</h2>
     <p class="page-sub">东方八本、西方四本，分章讲解，配合工具一起学</p>
+    <p style="margin:10px 0 0"><span class="xj-book-badge">自编分章讲解版 · 非原书全文</span></p>
     <p class="en-note" data-en-note hidden>Chinese library — book titles and chapter readings below are in Chinese (guided chapter summaries, not full original texts).</p>
     <div class="book-grid" id="bookGrid"></div>
     <div class="sec-head"><h2>西方书局</h2><span style="font-size:13px;color:var(--ink2)">塔罗 · 星座 · 占星 · 灵数</span></div>
@@ -1020,7 +1021,6 @@
         </div>
         <button class="xj-btn ghost2" type="button" id="xjEditProfileBtn">改资料</button>
       </div>
-      <div id="xjPhotoWall"></div>
       <div id="xjProfileForm" class="xj-profile-form" hidden>
         <label class="fld-label" for="xjNickInput">昵称</label>
         <input class="xj-input" id="xjNickInput" type="text" maxlength="16" placeholder="给自己起个昵称" autocomplete="nickname">
@@ -1042,6 +1042,7 @@
         <input class="xj-input" id="xjTagsInput" type="text" maxlength="60" placeholder="如：数字能量、八字、塔罗（用顿号或逗号分开）">
         <label class="fld-label">个人照片墙（最多 9 张）</label>
         <p class="xj-form-note" style="margin-top:0">上传生活照、工作照，别人点开你的主页就能通过照片了解你。想用某张照片当头像，点照片下面的「设为头像」。照片保存在这台手机。</p>
+        <div id="xjPhotoWall"></div>
         <div class="xj-photo-edit" id="xjPhotoEdit"></div>
         <div class="xj-crow"><label class="xj-btn ghost2" style="display:inline-flex;align-items:center;cursor:pointer">＋ 上传照片到照片墙
           <input type="file" id="xjPhotoFiles" accept="image/*" multiple hidden></label>
@@ -1145,12 +1146,14 @@
       <button class="xj-btn ghost2" type="button" id="xjTeacherServicesBtn">挂服务项目</button></div>
     </div>
     <div class="card"><h2>设置与帮助</h2>
-      <div class="xj-crow">
-        <button class="xj-btn ghost2" type="button" data-info="faq">联系客服</button>
-        <button class="xj-btn ghost2" type="button" data-info="privacy">隐私政策</button>
-        <button class="xj-btn ghost2" type="button" data-info="terms">用户协议</button>
-        <button class="xj-btn ghost2" type="button" data-info="rules">社区规范</button>
-        <button class="xj-btn ghost2" type="button" id="xjClearDataBtn">账号与数据删除</button>
+      <div class="xj-set-list">
+        <button type="button" data-info="faq"><span>联系客服</span><span class="ar">›</span></button>
+        <button type="button" data-info="privacy"><span>隐私政策</span><span class="ar">›</span></button>
+        <button type="button" data-info="terms"><span>用户协议</span><span class="ar">›</span></button>
+        <button type="button" data-info="rules"><span>社区规范</span><span class="ar">›</span></button>
+        <button type="button" id="xjGuideAgain2"><span>重看新手引导</span><span class="ar">›</span></button>
+        <button type="button" id="xjClearDataBtn"><span>清除本机数据</span><span class="ar">›</span></button>
+        <button type="button" id="xjDeleteAcctBtn"><span>账号注销</span><span class="ar">›</span></button>
       </div>
     </div>
     <div class="card">
@@ -1163,9 +1166,9 @@
   <!-- ============ 老师 ============ -->
   <section class="panel" id="panel-teachers">
     <h2 class="page-title">找老师</h2>
-    <p class="page-sub">总排名按服务人数排，点老师直接私聊；价格与时长看老师卡</p>
+    <p class="page-sub">看评分、服务人数和明码价格，选好老师直接一对一私聊。</p>
     <div class="xj-chips" id="xjTeacherCats" role="group" aria-label="老师分类"></div>
-    <p class="note" style="margin:0" id="xjTeacherOnlineNote">总排名按服务人数排序 · 点老师直接私聊留言</p>
+    <p class="note" style="margin:0" id="xjTeacherOnlineNote">总排名按服务人数排序 · 点老师直接一对一私聊</p>
     <div id="xjTeacherList"></div>
   </section>
 
@@ -1177,7 +1180,6 @@
       <button type="button" role="tab" data-comm="soul" aria-pressed="true">星缘匹配</button>
       <button type="button" role="tab" data-comm="square" aria-pressed="false">广场瞬间</button>
       <button type="button" role="tab" data-comm="topics" aria-pressed="false">话题</button>
-      <button type="button" role="tab" data-comm="dm" aria-pressed="false">私信</button>
       <button type="button" role="tab" data-comm="rooms" aria-pressed="false">派对房间</button>
       <button type="button" role="tab" data-comm="match" aria-pressed="false">好友合盘</button>
     </div>
@@ -1241,7 +1243,6 @@
   <!-- ============ 学习 ============ -->
   <section class="panel" id="panel-learn">
     <h2 class="page-title">学习</h2>
-    <p class="page-sub">课堂学方法，书局读经典</p>
     <div class="xj-seg" role="group" aria-label="学习">
       <button type="button" data-learn="class" aria-pressed="true">课堂</button>
       <button type="button" data-learn="books" aria-pressed="false">书局</button>
@@ -1443,7 +1444,7 @@
   <!-- ============ 西方占星测算页（点首页四卡真打开，卡片移入此处） ============ -->
   <section class="panel" id="panel-west">
     <button class="back-btn" type="button" id="xjWestBack">‹ 返回首页</button>
-    <h2 class="page-title" id="xjWestTitle">西方占星</h2>
+    <h2 class="page-title" id="xjWestTitle">西方工具</h2>
     <div id="xjWestSlot"></div>
   </section>
   <div class="xj-legal-foot"><button type="button" data-info="privacy">隐私政策</button>·<button type="button" data-info="terms">用户协议</button>·<button type="button" data-info="rules">社区规范</button>·<button type="button" data-info="faq">联系客服</button></div>
@@ -3626,23 +3627,58 @@ function zodiacDaily(idx,now){
     tomorrowScore:zodiacScore(idx,tomorrow).score};
 }
 var zodiacSel=0;
+var ZODIAC_STARTS=[[12,22],[1,20],[2,19],[3,21],[4,20],[5,21],[6,22],[7,23],[8,23],[9,23],[10,24],[11,23]];
+function zodiacFromMD(m,d){
+  var v=m*100+d,order=[[1222,9],[1123,8],[1024,7],[923,6],[823,5],[723,4],[622,3],[521,2],[420,1],[321,0],[219,11],[120,10]];
+  for(var i=0;i<order.length;i++){if(v>=order[i][0])return order[i][1];}
+  return 9;
+}
 function renderZodiacCard(){
   var box=$("zodiacCard");if(!box)return;
   var z=zodiacDaily(zodiacSel);
+  var st=ZODIAC_STARTS[zodiacSel];
+  var mOpts="",dOpts="",i;
+  for(i=1;i<=12;i++)mOpts+='<option value="'+i+'"'+(i===st[0]?" selected":"")+">"+i+" 月</option>";
+  for(i=1;i<=31;i++)dOpts+='<option value="'+i+'"'+(i===st[1]?" selected":"")+">"+i+" 日</option>";
   box.innerHTML='<div class="sec-head"><h2>每日星座运势</h2><span style="font-size:13px;color:var(--ink2)">'
-    +esc(z.sign[0])+" · "+esc(z.sign[1])+"</span></div>"
+    +"<b style='color:var(--red);font-size:16px'>"+z.score+" 分</b> · "+esc(z.sign[0])+" · "+esc(z.level)+" · 明日 "+z.tomorrowScore+" 分</span></div>"
     +'<div class="card"><div class="xj-zodiac-grid" role="group" aria-label="选择星座">'
     +ZODIAC_SIGNS.map(function(s,i){
       return '<button type="button" data-sign="'+i+'" aria-pressed="'+(i===zodiacSel)+'">'+s[0]+"<small>"+s[1]+"</small></button>";
     }).join("")+"</div>"
-    +'<div style="margin-top:16px">'+scoreHeroHtml(z.score,z.level,z.headline)+"</div>"
-    +'<p class="note" style="margin-top:10px">'+esc(z.sign[3])+" · "+z.sign[2]+"象星座 · 明日综合 "+z.tomorrowScore+" 分</p>"
+    +'<div class="xj-md-row"><label>只填月日</label>'
+    +'<select id="xjMdMonth" class="xj-md-sel" aria-label="出生月">'+mOpts+"</select>"
+    +'<select id="xjMdDay" class="xj-md-sel" aria-label="出生日">'+dOpts+"</select>"
+    +'<button class="xj-btn ghost2" type="button" id="xjMdGo">看我的星座</button></div>'
+    +'<p class="lead" style="margin-top:14px">'+esc(z.headline)+"</p>"
+    +'<p class="note" style="margin-top:6px">'+esc(z.sign[3])+" · "+z.sign[2]+"象星座 · "+esc(z.sign[1])+"</p>"
     +dimBarsHtml(z.dims)
     +factGridHtml([["幸运色",z.luckyColor],["幸运数字",String(z.luckyNumber)],
       ["幸运方位",z.luckyDir],["速配星座",z.matchSign],["今日宜",z.yi],["今日忌",z.ji]])
-    +'<p class="note">按当日干支五行对星座元素的生克推算，生我最吉、同气次之、克我最忌，口径公开可复算。</p></div>';
+    +'<p class="note">按当日干支五行对星座元素的生克推算，生我最吉、同气次之、克我最忌，口径公开可复算。</p>'
+    +'<div class="xj-crow" style="margin-top:14px">'
+    +'<button class="xj-btn" type="button" id="xjZodiacShare">分享今日运势卡</button>'
+    +'<button class="xj-btn ghost2" type="button" data-zod-go="phone">测我的手机号</button>'
+    +'<button class="xj-btn ghost2" type="button" data-zod-go="bazi">八字排盘</button></div></div>';
   box.querySelectorAll("[data-sign]").forEach(function(b){
     b.addEventListener("click",function(){zodiacSel=Number(b.getAttribute("data-sign"));renderZodiacCard();});
+  });
+  var go=$("xjMdGo");
+  if(go)go.addEventListener("click",function(){
+    var m=Number($("xjMdMonth").value),d=Number($("xjMdDay").value);
+    zodiacSel=zodiacFromMD(m,d);renderZodiacCard();
+    box.scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  var share=$("xjZodiacShare");
+  if(share)share.addEventListener("click",function(){
+    openShare("每日星座运势",[
+      z.sign[0]+"今日运势 "+z.score+" 分 · "+z.level,
+      z.dims.map(function(x){return x.label+" "+x.score;}).join(" · "),
+      "幸运色 "+z.luckyColor+" · 幸运数字 "+z.luckyNumber+" · 速配 "+z.matchSign,
+      "今日宜："+z.yi]);
+  });
+  box.querySelectorAll("[data-zod-go]").forEach(function(b){
+    b.addEventListener("click",function(){showPanel(b.getAttribute("data-zod-go"));});
   });
 }
 renderZodiacCard();
@@ -7407,7 +7443,11 @@ function sendChat(){
   if(!text)return;
   var msgs=storeJson(chatKey,[]);
   msgs.push({who:"me",text:text,at:Date.now()});
-  msgs.push({who:"sys",text:"留言已记下，老师看到后回复你",at:Date.now()});
+  var sysText=/^xj-(friend|match)-/.test(chatKey)
+    ?"对方是示例好友，这里先在本机演示聊天；正式版上线后可实时收发"
+    :/^xj-room-/.test(chatKey)?"消息已发到房间（本机演示，房间里暂时只有你）"
+    :"留言已记下，老师看到后回复你";
+  msgs.push({who:"sys",text:sysText,at:Date.now()});
   saveJson(chatKey,msgs);input.value="";renderChat();
 }
 $("xjChatSend").addEventListener("click",sendChat);
@@ -7415,17 +7455,17 @@ $("xjChatInput").addEventListener("keydown",function(e){if(e.key==="Enter")sendC
 $("xjChatBack").addEventListener("click",function(){$("xjChat").classList.remove("on");});
 
 /* ---------- 老师页 ---------- */
-var TEACHER_CATS=["全部","数字能量","八字","星座","塔罗","紫微","奇门","生命灵数"];
-var teacherCat="全部";
+var TEACHER_CATS=["总排名","数字能量","八字","星座","塔罗","紫微","奇门","生命灵数"];
+var teacherCat="总排名";
 function teacherCardHtml(t,rank){
   var services=(t.services&&t.services.length)?t.services:[];
   var nick=t.nickname||"老师";
   return '<div class="xj-teacher"><span class="xj-rank">No.'+rank+'</span>'
-    +'<div class="xj-thead"><span class="xj-avatar">'+teacherAvatarHtml(t)+'</span><div style="min-width:0">'
+    +'<div class="xj-thead"><span class="xj-avatar xj-ava-dotwrap">'+teacherAvatarHtml(t)+'<span class="xj-odot'+(t.online?"":" off")+'" aria-hidden="true"></span></span><div style="min-width:0">'
     +'<p class="xj-tname">'+esc(nick)+'<span class="xj-online">'+(t.online?"在线":"不在线 · 可留言")+'</span></p>'
     +'<p class="xj-tspec">'+esc(t.spec||"")+'</p></div></div>'
     +'<div class="xj-tstats"><div><b>—</b><span>评分</span></div>'
-    +'<div><b>—</b><span>服务人数</span></div><div><b>—</b><span>好评率</span></div></div>'
+    +'<div><b>—</b><span>服务人数</span></div><div><b>—</b><span>满意率</span></div></div>'
     +(t.bio?'<p class="xj-tbio">'+esc(t.bio)+'</p>':"")
     +(services.length?'<div style="margin-top:10px">'+services.map(function(x){return '<div class="xj-service-row"><b>'+esc(x.name)+'</b><span>'+esc(svcMeta(x))+'</span></div>';}).join("")+'</div>'
       :'<p class="note" style="margin:10px 0 0">服务项目价格与时长私聊确认</p>')
@@ -7444,7 +7484,7 @@ function renderTeachers(){
   var html="";
   if(list){
     var shown=list.filter(function(t){
-      return teacherCat==="全部"||String(t.spec||"").indexOf(teacherCat)>=0;
+      return teacherCat==="总排名"||String(t.spec||"").indexOf(teacherCat)>=0;
     });
     var onlineCount=list.filter(function(t){return t.online;}).length;
     var on=$("xjTeacherOnlineNote");
@@ -7455,7 +7495,7 @@ function renderTeachers(){
       html='<div class="xj-empty">'+esc(teacherCat)+'方向的老师正在入驻中，敬请期待。<br>先在首页免费自测，或给其他老师留言咨询。</div>';
     }
   }else{
-    var show=teacherCat==="全部"||teacherCat==="数字能量"||teacherCat==="八字";
+    var show=teacherCat==="总排名"||teacherCat==="数字能量"||teacherCat==="八字";
     if(show){
       var t=myTeacherProfile();
       html=teacherCardHtml({id:myUid(),
@@ -7534,7 +7574,8 @@ function renderPosts(){
       +'<button type="button" data-act="like" class="'+(st.liked?"liked":"")+'">♥ 点赞'+(p.sample?(st.liked?" · 已赞":""):" "+likes)+"</button>"
       +'<button type="button" data-act="comment">评论 '+comments.length+"</button>"
       +(p.mine?'<button type="button" data-act="del">删除</button>'
-              :'<button type="button" data-act="follow">'+(storeJson("xj-follows",[]).indexOf(p.name)>=0?"已关注":"关注")+'</button>'
+              :'<button type="button" data-act="addfriend">＋加好友</button>'
+              +'<button type="button" data-act="dmfriend">私信</button>'
               +'<button type="button" data-act="report">举报</button><button type="button" data-act="block">屏蔽作者</button>'
               +(false?'<button type="button" data-act="admin-withdraw">撤回</button><button type="button" data-act="admin-kick">踢人</button><button type="button" data-act="admin-mute">禁言</button>':''))
       +"</div>"
@@ -7564,11 +7605,13 @@ function renderPosts(){
           var reps=storeJson("xj-reports",[]);reps.push({post:id,at:Date.now()});saveJson("xj-reports",reps);
           toast("已收到举报，我们会尽快核查");
         }
-        else if(act==="follow"){
-          var post=all.filter(function(x){return x.id===id;})[0];if(!post)return;
-          var follows=storeJson("xj-follows",[]),idx=follows.indexOf(post.name);
-          if(idx>=0)follows.splice(idx,1);else follows.push(post.name);
-          saveJson("xj-follows",follows);renderPosts();toast(idx>=0?"已取消关注":"已关注");
+        else if(act==="addfriend"){
+          var postF=all.filter(function(x){return x.id===id;})[0];if(!postF)return;
+          if(window.__xjFriendByName)window.__xjFriendByName(postF.name,"add");
+        }
+        else if(act==="dmfriend"){
+          var postD=all.filter(function(x){return x.id===id;})[0];if(!postD)return;
+          if(window.__xjFriendByName)window.__xjFriendByName(postD.name,"dm");
         }
         else if(act.indexOf("admin-")===0){
           var post3=all.filter(function(x){return x.id===id;})[0];if(!post3)return;
@@ -7684,7 +7727,7 @@ $("xjRoomList").querySelectorAll("[data-room]").forEach(function(b){
   });
 });
 function switchComm(name){
-  ["soul","square","topics","dm","rooms","match"].forEach(function(n){
+  ["soul","square","topics","rooms","match"].forEach(function(n){
     $("xjComm-"+n).hidden=n!==name;
   });
   $("xjMoments").hidden=name!=="square";$("xjMomentsHead").hidden=name!=="square";
@@ -8670,11 +8713,26 @@ var phoneObs=new MutationObserver(function(){
   });
 });
 if($("phoneResult"))phoneObs.observe($("phoneResult"),{childList:true});
+/* 供文末 align5 好友链脚本复用（同一套头像与聊天窗） */
+window.__xjOpenChat=openChat;
+window.__xjAvatarSvg=function(id){return cartoonAvatarSvg(id);};
 })();
 </script>
 
 <script>
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=20270102h',{updateViaCache:'none'}).catch(function(){});}
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js?v=20270102i',{updateViaCache:'none'}).catch(function(){});
+  /* 发现新 SW 接管且本页已有旧 controller 时，自动刷新一次换新页（sessionStorage 防死循环） */
+  if(navigator.serviceWorker.controller){
+    navigator.serviceWorker.addEventListener('controllerchange',function(){
+      try{
+        if(sessionStorage.getItem('xj-sw-reloaded'))return;
+        sessionStorage.setItem('xj-sw-reloaded','1');
+      }catch(e){}
+      location.reload();
+    });
+  }
+}
 </script>
 
 <script>
@@ -8951,7 +9009,7 @@ function goPanel(name){if(typeof window.showPanel==="function")window.showPanel(
   var grid=$("toolGrid");if(!grid||$("xjToolGroups"))return;
   var card=grid.closest(".card")||grid.parentNode;
   var wrap=document.createElement("div");wrap.id="xjToolGroups";
-  wrap.innerHTML='<div class="sec-head"><h2>西方占星</h2><span style="font-size:13px;color:var(--ink2)">星座 · 塔罗 · 星盘 · 灵数</span></div>'
+  wrap.innerHTML='<div class="sec-head"><h2>西方工具</h2><span style="font-size:13px;color:var(--ink2)">星座 · 塔罗 · 生命灵数</span></div>'
     +'<div class="xj-west-grid" id="xjWestGrid"></div>'
     +'<div class="sec-head"><h2>东方工具</h2><span style="font-size:13px;color:var(--ink2)">数字能量 · 八字 · 风水择吉</span></div>'
     +'<div class="card" style="margin-top:10px"><div class="xj-east-grid" id="xjEastGrid"></div>'
@@ -8959,18 +9017,18 @@ function goPanel(name){if(typeof window.showPanel==="function")window.showPanel(
   card.parentNode.insertBefore(wrap,card);
   card.style.display="none";
   var WEST=[
-    {g:"星",name:"每日星座运势",desc:"点星座或只填月日，看今日爱情事业财运健康",target:"zodiacCard"},
-    {g:"牌",name:"塔罗抽牌",desc:"单张牌 / 三牌阵，允许逆位，看牌面参考",target:"xjTarotCard"},
     {g:"盘",name:"星座排盘",desc:"太阳 · 月亮 · 上升，只必填生日",target:"xjStarCard"},
-    {g:"数",name:"生命灵数",desc:"填出生日期，看你是几号人",target:"xjLifeCard"}
+    {g:"牌",name:"塔罗抽牌",desc:"单张牌 / 三牌阵，允许逆位，看牌面参考",target:"xjTarotCard"},
+    {g:"数",name:"生命灵数",desc:"填出生日期，看你是几号人",target:"xjLifeCard"},
+    {g:"星",name:"每日星座运势",desc:"点星座或只填月日，看今日爱情事业财运健康",target:"zodiacCard"}
   ];
-  var EAST_IDS=["phone","bazi","fortune","calendar","zeji","opening","company","name","qiming","ziwei","qimen","liuyao","meihua","xiaoliuren","home","bazhai","xuankong","compass","hepan","plate"];
+  var EAST_IDS=["phone","plate","fortune","company","opening","home","bazi","ziwei","qimen","liuyao","meihua","xiaoliuren","calendar","zeji","name","qiming","compass","bazhai","xuankong","hepan"];
   function render(query){
     var q=(query||"").trim();
     var west=WEST.filter(function(w){return !q||w.name.indexOf(q)>=0||w.desc.indexOf(q)>=0;});
     $("xjWestGrid").innerHTML=west.map(function(w){
       return '<button type="button" class="xj-west-card" data-west-target="'+w.target+'">'
-        +'<span class="wg" aria-hidden="true">'+w.g+'</span><b>'+w.name+'</b><span>'+w.desc+'</span></button>';
+        +'<span class="wg" aria-hidden="true">'+w.g+'</span><b>'+w.name+'</b><span>'+w.desc+'</span><span class="xj-west-go">开始 ›</span></button>';
     }).join("");
     $("xjWestGrid").querySelectorAll("[data-west-target]").forEach(function(b){
       b.addEventListener("click",function(){
@@ -9006,12 +9064,9 @@ function goPanel(name){if(typeof window.showPanel==="function")window.showPanel(
 /* ---- 新手引导小胶囊 + 设置可重看 ---- */
 (function(){
   var guide=$("xjGuide");
-  if(guide){
-    var txt=guide.querySelector("div");
-    if(txt)txt.innerHTML="<b>新手引导：</b>先看黄历与每日星座，测号码点「手机号分析」，找真人去「老师」，学方法去「学习」。";
-  }
+  /* 引导条内容由文末 align5 脚本重建成空间式可点按钮，这里不再覆盖成长文 */
   var settingsBtns=document.querySelectorAll("#panel-mine [data-info]");
-  if(settingsBtns.length&&!$("xjGuideAgain")){
+  if(settingsBtns.length&&!$("xjGuideAgain")&&!$("xjGuideAgain2")){
     var row=settingsBtns[0].closest(".xj-crow")||settingsBtns[0].parentNode;
     var b=document.createElement("button");
     b.type="button";b.className="xj-btn ghost2";b.id="xjGuideAgain";b.textContent="重看新手引导";
@@ -9106,9 +9161,9 @@ function goPanel(name){if(typeof window.showPanel==="function")window.showPanel(
   var cards=document.createElement("div");
   cards.className="xj-learn-cards";cards.id="xjLearnCards";
   cards.innerHTML='<button type="button" class="xj-learn-card" data-learn-card="class" aria-pressed="true">'
-    +'<span class="lg">课</span><b>课堂</b><span>数字能量系统课 15 集，前 5 集免费试看，学完能自己判读号码</span></button>'
+    +'<span class="lg">课</span><b>视频课程</b><span>数字能量系统课 15 集，前 5 集免费试看，学完能自己判读号码</span></button>'
     +'<button type="button" class="xj-learn-card" data-learn-card="books" aria-pressed="false">'
-    +'<span class="lg">书</span><b>书局</b><span>东方八本、西方四本，每本 36 章分章讲解，配合工具边测边学</span></button>';
+    +'<span class="lg">书</span><b>书局书籍</b><span>东方八本、西方四本，每本 36 章自编分章讲解，配合工具边测边学</span></button>';
   seg.parentNode.insertBefore(cards,seg);
   seg.style.display="none";
   function sync(){
@@ -9135,9 +9190,9 @@ function goPanel(name){if(typeof window.showPanel==="function")window.showPanel(
   tools.className="xj-book-tools";tools.id="xjBookTools";
   tools.innerHTML='<input class="xj-input" id="xjBookSearch" type="search" placeholder="搜索书名，如：周易、塔罗" aria-label="搜索书局">'
     +'<div class="xj-chips" style="margin-top:10px" role="group" aria-label="书局筛选">'
-    +'<button type="button" class="xj-chip" data-book-filter="all" aria-pressed="true">全部</button>'
-    +'<button type="button" class="xj-chip" data-book-filter="east" aria-pressed="false">东方八本</button>'
-    +'<button type="button" class="xj-chip" data-book-filter="west" aria-pressed="false">西方四本</button></div>'
+    +'<button type="button" class="xj-chip" data-book-filter="all" aria-pressed="true">全部 · 12</button>'
+    +'<button type="button" class="xj-chip" data-book-filter="east" aria-pressed="false">东方 · 8</button>'
+    +'<button type="button" class="xj-chip" data-book-filter="west" aria-pressed="false">西方 · 4</button></div>'
     +'<p class="note" id="xjBookEmpty" style="display:none;text-align:center">没有找到这本书，换个关键词试试</p>';
   grid.parentNode.insertBefore(tools,grid);
   var filter="all";
@@ -9568,6 +9623,276 @@ window.showPanel=function(name){
   if(name!=="west")restore();
   origShow(name);
 };
+})();
+</script>
+
+<style>
+/* align5：西方工具白卡 / 星座月日下拉 / 在线点 / 书局徽标 / 设置7条 / 好友链 */
+.xj-west-grid>.xj-west-card,.xj-west-grid>.xj-west-card:nth-child(2),.xj-west-grid>.xj-west-card:nth-child(3),.xj-west-grid>.xj-west-card:nth-child(4){
+  background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 1px 4px rgba(20,40,35,.05)}
+.xj-west-card .wg{width:46px;height:46px;border-radius:50%;background:var(--paper2);color:var(--red);
+  display:flex;align-items:center;justify-content:center;font-size:21px}
+.xj-west-card b{color:var(--ink)}
+.xj-west-card span{color:var(--ink2);opacity:1}
+.xj-west-card .xj-west-go{color:var(--green,#0d6e5c);font-weight:700;font-size:14.5px;margin-top:auto;padding-top:6px}
+.xj-md-sel{min-height:42px;border:1.5px solid var(--line);border-radius:10px;padding:6px 8px;font-size:15px;background:#f7fbf9;color:var(--ink)}
+#zodiacCard .sec-head h2{white-space:nowrap}
+#zodiacCard .sec-head>span{text-align:right;line-height:1.45}
+.xj-ava-dotwrap{position:relative;display:inline-block}
+.xj-odot{position:absolute;right:1px;bottom:1px;width:12px;height:12px;border-radius:50%;border:2px solid #fff;background:#2fbf71}
+.xj-odot.off{background:#c3c9c6}
+.xj-book-badge{display:inline-block;background:#fdf3e0;color:#8a6408;border:1px solid var(--gold);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:700}
+.xj-set-list{display:flex;flex-direction:column}
+.xj-set-list button{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px 2px;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-size:15.5px;color:var(--ink);cursor:pointer;text-align:left}
+.xj-set-list button:first-child{border-top:0}
+.xj-set-list .ar{color:var(--ink2);font-size:18px}
+.xj-guide-chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 13px;font:inherit;font-size:13px;color:var(--red);font-weight:700;cursor:pointer}
+.xj-person{display:flex;gap:11px;padding:13px 0;border-top:1px solid var(--line);align-items:flex-start}
+.xj-person:first-of-type{border-top:0}
+.xj-person .xj-avatar{flex:none}
+.xj-person-main{flex:1;min-width:0}
+.xj-person-main b{font-size:15.5px}
+.xj-person-main span{display:block;font-size:12.5px;color:var(--ink2);margin-top:2px;line-height:1.5}
+.xj-person-side{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:7px}
+.xj-match-pct{font-family:var(--serif);font-size:19px;font-weight:800;color:var(--red)}
+.xj-fbtn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 13px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.xj-fbtn.primary{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.xj-fbtn[disabled]{opacity:.55;cursor:default}
+.xj-fbadge{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;border-radius:999px;background:#d81f3e;color:#fff;font-size:11.5px;font-weight:700;padding:0 5px;vertical-align:2px}
+.xj-nav-dot{position:absolute;top:2px;right:calc(50% - 19px);min-width:17px;height:17px;border-radius:999px;background:#d81f3e;color:#fff;font-size:10.5px;font-weight:700;display:none;align-items:center;justify-content:center;padding:0 4px;z-index:2}
+nav.bottom button{position:relative}
+.xj-friend-row{display:flex;align-items:center;gap:11px;padding:11px 0;border-top:1px solid var(--line)}
+.xj-friend-row:first-of-type{border-top:0}
+.xj-friend-row .xj-li-main{flex:1;min-width:0}
+.xj-friend-row .xj-li-main b{display:block;font-size:15px}
+.xj-friend-row .xj-li-main span{font-size:12.5px;color:var(--ink2)}
+</style>
+<script>
+/* align5：好友链（Soul 式：加好友→申请同意→私信）/ 引导条可点按钮 / 西卡点击委托兜底 / 设置行 */
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+function storeJson(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function saveJson(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
+function esc2(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function toast(msg){var t=$("xjToast");if(!t)return;t.textContent=msg;t.classList.add("on");setTimeout(function(){t.classList.remove("on");},2600);}
+
+/* ---- 新手引导：空间式可点按钮 ---- */
+var guide=$("xjGuide");
+if(guide){
+  guide.innerHTML='<div style="flex:1;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b>第一次来？</b>'
+    +'<button type="button" class="xj-guide-chip" data-guide-go="phone">测手机号</button>'
+    +'<button type="button" class="xj-guide-chip" data-guide-go="zodiac">今日运势</button>'
+    +'<button type="button" class="xj-guide-chip" data-guide-go="teachers">找老师</button></div>'
+    +'<button type="button" id="xjGuideClose" aria-label="关闭新手引导">✕</button>';
+  guide.querySelector("#xjGuideClose").addEventListener("click",function(){
+    guide.style.display="none";store("xj-guide-closed","1");
+  });
+  guide.querySelectorAll("[data-guide-go]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var k=b.getAttribute("data-guide-go");
+      if(k==="phone")showPanel("phone");
+      else if(k==="teachers")showPanel("teachers");
+      else{var z=$("zodiacCard");if(z)z.scrollIntoView({behavior:"smooth",block:"start"});}
+    });
+  });
+}
+var ga2=$("xjGuideAgain2");
+if(ga2)ga2.addEventListener("click",function(){
+  try{localStorage.removeItem("xj-guide-closed");}catch(e){}
+  if(guide)guide.style.display="flex";
+  showPanel("home");
+  setTimeout(function(){if(guide)guide.scrollIntoView({behavior:"smooth",block:"center"});},80);
+});
+var delBtn=$("xjDeleteAcctBtn"),clrBtn=$("xjClearDataBtn");
+if(delBtn&&clrBtn)delBtn.addEventListener("click",function(){clrBtn.click();});
+
+/* ---- 西方工具卡点击：事件委托兜底 ---- */
+document.addEventListener("click",function(e){
+  var b=e.target&&e.target.closest?e.target.closest("[data-west-target]"):null;
+  if(b&&window.__xjOpenWest)window.__xjOpenWest(b.getAttribute("data-west-target"));
+});
+
+/* ---- 好友链（本机演示，示例好友均标注） ---- */
+var FPEOPLE=[
+  {id:"f1",name:"示例 · 小满",avatarId:"female-3",zodiac:"狮子座",city:"广州",tags:["星座","旅行","美食"],reason:"同是火象星座 · 共同兴趣「旅行」",base:92},
+  {id:"f2",name:"示例 · 阿青",avatarId:"female-1",zodiac:"双鱼座",city:"成都",tags:["塔罗","治愈","阅读"],reason:"都喜欢塔罗 · 性格互补好聊",base:89},
+  {id:"f3",name:"示例 · 老周",avatarId:"male-2",zodiac:"摩羯座",city:"深圳",tags:["八字","数字能量","深度聊天"],reason:"同城深圳 · 都研究数字能量",base:90},
+  {id:"f4",name:"示例 · 晴天",avatarId:"female-2",zodiac:"天秤座",city:"杭州",tags:["家居","每日运势","美食"],reason:"都关注每日运势与黄历宜忌",base:87},
+  {id:"f5",name:"示例 · 阿哲",avatarId:"male-3",zodiac:"射手座",city:"上海",tags:["星盘","探索","旅行"],reason:"同是火象星座 · 都对星盘好奇",base:88},
+  {id:"f6",name:"示例 · 文文",avatarId:"female-4",zodiac:"巨蟹座",city:"武汉",tags:["阅读","治愈","八字"],reason:"同是水象星座 · 都喜欢慢慢聊",base:86}
+];
+function fById(id){return FPEOPLE.filter(function(p){return p.id===id;})[0];}
+function fByName(name){return FPEOPLE.filter(function(p){return p.name===name;})[0];}
+function fMap(){return storeJson("xj-friends",{});}
+function fSave(m){saveJson("xj-friends",m);}
+function fState(p){var m=fMap();return (m[p.id]&&m[p.id].st)||"none";}
+function unreadMap(){return storeJson("xj-friend-unread",{});}
+function chatKeyOf(p){return "xj-friend-"+p.id;}
+function matchPct(p){
+  var t=storeJson("xj-soul-test",null),pct=p.base;
+  if(t&&typeof t.type==="number")pct+=2;
+  return Math.min(98,pct);
+}
+/* 首次种子：小满已是好友（带 1 条未读问候）、晴天与阿哲发来申请 */
+(function seedFriends(){
+  if(store("xj-friends-seeded")==="1")return;
+  var m={};m.f1={st:"friend"};m.f4={st:"in"};m.f5={st:"in"};fSave(m);
+  var key=chatKeyOf(fById("f1"));
+  var msgs=storeJson(key,[]);
+  if(!msgs.length){
+    msgs.push({who:"other",text:"你好呀，我是小满（示例好友），平时爱看每日星座、周末探店。以后常聊～",at:Date.now()});
+    saveJson(key,msgs);
+    var u=unreadMap();u[key]=1;saveJson("xj-friend-unread",u);
+  }
+  store("xj-friends-seeded","1");
+})();
+function badgeCount(){
+  var n=0,m=fMap();
+  FPEOPLE.forEach(function(p){if((m[p.id]||{}).st==="in")n++;});
+  var u=unreadMap();Object.keys(u).forEach(function(k){n+=Number(u[k])||0;});
+  return n;
+}
+function renderBadges(){
+  var n=badgeCount();
+  var nav=document.querySelector('[data-nav="community"]');
+  if(nav){
+    var dot=nav.querySelector(".xj-nav-dot");
+    if(!dot){dot=document.createElement("span");dot.className="xj-nav-dot";nav.appendChild(dot);}
+    dot.textContent=n>99?"99+":String(n);
+    dot.style.display=n?"inline-flex":"none";
+  }
+  var hb=$("xjFriendBadge");
+  if(hb)hb.innerHTML=n?' <span class="xj-fbadge">'+n+"</span>":"";
+}
+function addFriend(p){
+  var m=fMap(),cur=(m[p.id]||{}).st||"none";
+  if(cur==="friend"){toast("你们已经是好友了");return;}
+  if(cur==="out"){toast("申请已发送，等对方同意");return;}
+  if(cur==="in"){acceptFriend(p);return;}
+  m[p.id]={st:"out",at:Date.now()};fSave(m);
+  toast("好友申请已发送（示例好友，本机演示）");
+  renderFriends();
+}
+function acceptFriend(p){
+  var m=fMap();m[p.id]={st:"friend",at:Date.now()};fSave(m);
+  var key=chatKeyOf(p),msgs=storeJson(key,[]);
+  msgs.push({who:"other",text:"你好，我是"+p.name.replace(/^示例 · /,"")+"（示例好友），我们已经是好友啦，常聊～",at:Date.now()});
+  saveJson(key,msgs);
+  var u=unreadMap();u[key]=(Number(u[key])||0)+1;saveJson("xj-friend-unread",u);
+  toast("已和 "+p.name+" 成为好友");
+  renderFriends();
+}
+function rejectFriend(p){
+  var m=fMap();delete m[p.id];fSave(m);renderFriends();toast("已忽略这条申请");
+}
+function avatarSvgOf(p){
+  var svg=window.__xjAvatarSvg?window.__xjAvatarSvg(p.avatarId):"";
+  return svg||('<span style="display:flex;width:100%;height:100%;align-items:center;justify-content:center;font-weight:700;color:var(--red)">'+esc2(p.name.replace(/^示例 · /,"").charAt(0))+"</span>");
+}
+function openFriendChat(p){
+  var key=chatKeyOf(p);
+  var u=unreadMap();if(u[key]){delete u[key];saveJson("xj-friend-unread",u);}
+  if(window.__xjOpenChat)window.__xjOpenChat(key,p.name,p.zodiac+" · "+p.city+" · 好友 · 匹配度 "+matchPct(p)+"%",p.avatarId);
+  renderBadges();
+}
+function personRow(p){
+  var st=fState(p),pct=matchPct(p);
+  var addBtn=st==="friend"?'<button type="button" class="xj-fbtn" disabled>已是好友</button>'
+    :st==="out"?'<button type="button" class="xj-fbtn" disabled>待对方同意</button>'
+    :st==="in"?'<button type="button" class="xj-fbtn primary" data-fact="accept" data-fid="'+p.id+'">同意申请</button>'
+    :'<button type="button" class="xj-fbtn primary" data-fact="add" data-fid="'+p.id+'">＋加好友</button>';
+  return '<div class="xj-person"><span class="xj-avatar">'+avatarSvgOf(p)+"</span>"
+    +'<div class="xj-person-main"><b>'+esc2(p.name)+'</b><span>'+p.zodiac+" · "+p.city+"</span>"
+    +"<span>"+p.tags.map(function(t){return "#"+t;}).join(" ")+"</span>"
+    +"<span>推荐理由："+p.reason+"</span></div>"
+    +'<div class="xj-person-side"><span class="xj-match-pct">'+pct+'%</span>'+addBtn
+    +'<button type="button" class="xj-fbtn" data-fact="dm" data-fid="'+p.id+'">私信</button></div></div>';
+}
+function renderFriends(){
+  var rec=$("xjRecList");
+  if(rec)rec.innerHTML=FPEOPLE.map(personRow).join("");
+  var reqBox=$("xjFriendReqs");
+  if(reqBox){
+    var ins=FPEOPLE.filter(function(p){return fState(p)==="in";});
+    reqBox.innerHTML=ins.length?('<p class="lead" style="margin:0 0 4px">新的好友申请</p>'+ins.map(function(p){
+      return '<div class="xj-friend-row"><span class="xj-avatar">'+avatarSvgOf(p)+'</span>'
+        +'<span class="xj-li-main"><b>'+esc2(p.name)+'</b><span>'+p.zodiac+" · "+p.city+" · 想加你为好友（示例）</span></span>"
+        +'<button type="button" class="xj-fbtn primary" data-fact="accept" data-fid="'+p.id+'">同意</button>'
+        +'<button type="button" class="xj-fbtn" data-fact="reject" data-fid="'+p.id+'">忽略</button></div>';
+    }).join("")):"";
+  }
+  var list=$("xjFriendList");
+  if(list){
+    var frs=FPEOPLE.filter(function(p){return fState(p)==="friend";});
+    var u=unreadMap();
+    list.innerHTML=frs.length?frs.map(function(p){
+      var n=Number(u[chatKeyOf(p)])||0;
+      return '<div class="xj-friend-row"><span class="xj-avatar">'+avatarSvgOf(p)+'</span>'
+        +'<span class="xj-li-main"><b>'+esc2(p.name)+(n?' <span class="xj-fbadge">'+n+"</span>":"")+'</b><span>'+p.zodiac+" · "+p.city+"</span></span>"
+        +'<button type="button" class="xj-fbtn" data-fact="dm" data-fid="'+p.id+'">私信</button></div>';
+    }).join(""):'<p class="note" style="margin:0">还没有好友。在同频推荐里点「＋加好友」，或同意上面的申请。</p>';
+  }
+  renderBadges();
+  refreshPostFriendBtns();
+}
+function refreshPostFriendBtns(){
+  document.querySelectorAll('#xjPostList [data-act="addfriend"]').forEach(function(b){
+    var post=b.closest(".xj-post");if(!post)return;
+    var nameEl=post.querySelector(".xj-pname");if(!nameEl)return;
+    var p=fByName(nameEl.textContent.trim());if(!p)return;
+    var st=fState(p);
+    b.textContent=st==="friend"?"已是好友":st==="out"?"待同意":st==="in"?"同意申请":"＋加好友";
+    b.disabled=st==="friend"||st==="out";
+  });
+}
+/* 同频推荐卡 + 我的好友卡（星缘页） */
+(function buildFriendCards(){
+  var soul=$("xjComm-soul");if(!soul||$("xjFriendsCard"))return;
+  var recCard=null;
+  soul.querySelectorAll(".card").forEach(function(c){
+    if(!recCard&&c.querySelector("h2")&&c.querySelector("h2").textContent.indexOf("同频推荐")>=0)recCard=c;
+  });
+  if(recCard){
+    recCard.innerHTML="<h2>同频推荐</h2>"
+      +'<p class="lead">按共同兴趣、人格互补、星座元素、八字五行与生命灵数推荐同频的人；没做测试也能先加好友，做完 8 道题匹配度更准。下面都是示例好友，先加上、再私信聊起来。</p>'
+      +'<div id="xjRecList"></div>';
+  }
+  var card=document.createElement("div");
+  card.className="card";card.id="xjFriendsCard";
+  card.innerHTML='<h2>我的好友<span id="xjFriendBadge"></span></h2>'
+    +'<div id="xjFriendReqs"></div><div id="xjFriendList"></div>'
+    +'<p class="note" style="margin-top:10px">好友、申请与私信记录只存这台手机（本机演示）；示例好友均标注「示例」，正式版上线后可跨设备实时收发。</p>';
+  if(recCard&&recCard.parentNode)recCard.parentNode.insertBefore(card,recCard.nextSibling);
+  else soul.appendChild(card);
+  card.addEventListener("click",friendClick);
+  if(recCard)recCard.addEventListener("click",friendClick);
+})();
+function friendClick(e){
+  var b=e.target&&e.target.closest?e.target.closest("[data-fact]"):null;
+  if(!b)return;
+  var p=fById(b.getAttribute("data-fid"));if(!p)return;
+  var act=b.getAttribute("data-fact");
+  if(act==="add")addFriend(p);
+  else if(act==="accept")acceptFriend(p);
+  else if(act==="reject")rejectFriend(p);
+  else if(act==="dm"){
+    if(fState(p)==="friend")openFriendChat(p);
+    else{toast("先加好友，对方同意后就能私信");addFriend(p);}
+  }
+}
+window.__xjFriendByName=function(name,act){
+  var p=fByName(name);
+  if(!p){toast("先在社区「同频推荐」里加好友，再来私信");showPanel("community");return;}
+  if(act==="dm"){
+    if(fState(p)==="friend")openFriendChat(p);
+    else{toast("先加好友，对方同意后就能私信");addFriend(p);}
+  }else addFriend(p);
+};
+renderFriends();
+var postList=$("xjPostList");
+if(postList)new MutationObserver(function(){refreshPostFriendBtns();}).observe(postList,{childList:true});
 })();
 </script>
 </body>
