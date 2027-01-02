@@ -4527,7 +4527,7 @@ boot();
 setInterval(()=>{const el=$('#clock');if(el)el.textContent=new Date().toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})},1000);
 const _rb=$('#refreshBtn');if(_rb)_rb.onclick=()=>{loadLive();if(curTab==='kline')loadCandles()};
 const _fb=$('#fsBtn');if(_fb)_fb.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102v',{updateViaCache:'none'}).catch(()=>{}))}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102w',{updateViaCache:'none'}).catch(()=>{}))}
 
 /* ===== 全扫修复层：缓存/ chips / 加品种中文搜索 / 删除自选 / 任务打卡 ===== */
 const _renderNoCache=render;
@@ -5388,7 +5388,7 @@ setTimeout(async()=>{try{const s=mine8State();await Promise.all((s.custom||[]).m
  /* 自选品种就地展开：K线 + 选AI/方向/杠杆/保证金 + 让AI分析/模拟开仓（照「挑AI分析」那块布局） */
  async function toggleCustom(code){
   const box=document.getElementById('custom-'+code);if(!box)return;
-  if(box.style.display!=='none'){box.style.display='none';return}
+  if(box.style.display!=='none'){box.style.display='none';if(box._ckTimer){clearInterval(box._ckTimer);box._ckTimer=null}return}
   box.style.display='block';box.innerHTML='<div class="small mut">K线加载中…</div>';
   let rows=null,barLabel='15分K线',srcName='';
   const kk=await customKlines(code);
@@ -5396,25 +5396,47 @@ setTimeout(async()=>{try{const s=mine8State();await Promise.all((s.custom||[]).m
    const last=rows[rows.length-1],prev=rows[rows.length-2];
    if(last)live[code]={last:last.c,chg:prev?(last.c/prev.c-1)*100:0};}
   if(!rows||!rows.length){box.innerHTML='<div class="small">这个品种暂时取不到K线，稍后再试。</div>';return}
-  const closes=rows.map(x=>x.c),lastPx=closes[closes.length-1];
+  let closes=rows.map(x=>x.c),lastPx=closes[closes.length-1];
   const aiOpts=AGENTS8.map(n=>'<option value="'+esc(n)+'">'+esc(n)+' · '+esc(AI_STYLES[n]||'')+'</option>').join('');
   box.innerHTML='<canvas width="680" height="240" style="width:100%;height:auto;background:#fff;border:1px solid #eee;border-radius:10px"></canvas>'
-   +'<div class="small mut" style="margin:6px 0">'+esc(code)+' '+barLabel+' · 最新价 '+price(lastPx)+' · 公开市场数据'+(srcName?'（'+srcName+'）':'')+'</div>'
+   +'<div class="small mut" data-ckinfo style="margin:6px 0">'+esc(code)+' '+barLabel+' · 最新价 '+price(lastPx)+' · 公开市场数据'+(srcName?'（'+srcName+'）':'')+'</div>'
    +'<div class="formgrid"><label>选AI<select class="inp" data-cai>'+aiOpts+'</select></label>'
    +'<label>杠杆<select class="inp" data-clev><option>1</option><option>3</option><option>5</option><option selected>10</option><option>20</option><option>50</option></select></label>'
    +'<label>保证金（虚拟$）<input class="inp" data-cmargin type="number" inputmode="decimal" value="500" min="10"></label></div>'
    +'<button class="btn" data-canalyze>让AI分析</button> <span data-corder></span>'
    +'<div class="small" data-cmsg style="margin-top:8px;line-height:1.8"></div>';
   const cv=box.querySelector('canvas'),ctx=cv.getContext('2d');
-  const hi=Math.max.apply(null,rows.map(x=>x.h)),lo=Math.min.apply(null,rows.map(x=>x.l)),rg=(hi-lo)||1;
-  const W=680,H=240,bw=W/rows.length;
-  rows.forEach((x,i)=>{
-   const y=v=>H-((v-lo)/rg)*(H-16)-8;
-   ctx.strokeStyle=x.c>=x.o?'#e5484d':'#30a46c';ctx.fillStyle=ctx.strokeStyle;
-   ctx.beginPath();ctx.moveTo(i*bw+bw/2,y(x.h));ctx.lineTo(i*bw+bw/2,y(x.l));ctx.stroke();
-   const t=y(Math.max(x.o,x.c)),bt=y(Math.min(x.o,x.c));
-   ctx.fillRect(i*bw+1,t,Math.max(2,bw-2),Math.max(2,bt-t));
-  });
+  function paintCK(){
+   ctx.clearRect(0,0,680,240);
+   const hi=Math.max.apply(null,rows.map(x=>x.h)),lo=Math.min.apply(null,rows.map(x=>x.l)),rg=(hi-lo)||1;
+   const W=680,H=240,bw=W/rows.length;
+   rows.forEach((x,i)=>{
+    const y=v=>H-((v-lo)/rg)*(H-16)-8;
+    ctx.strokeStyle=x.c>=x.o?'#e5484d':'#30a46c';ctx.fillStyle=ctx.strokeStyle;
+    ctx.beginPath();ctx.moveTo(i*bw+bw/2,y(x.h));ctx.lineTo(i*bw+bw/2,y(x.l));ctx.stroke();
+    const t=y(Math.max(x.o,x.c)),bt=y(Math.min(x.o,x.c));
+    ctx.fillRect(i*bw+1,t,Math.max(2,bw-2),Math.max(2,bt-t));
+   });
+  }
+  paintCK();
+  /* 2027-01-02 18:54 自选展开K线自动刷新：展开期间每30秒重拉K线+现价并重绘；
+     收起、或整页重渲染把这个框换掉时自动停；刷新失败保留旧图，只在信息行注明 */
+  if(box._ckTimer)clearInterval(box._ckTimer);
+  box._ckTimer=setInterval(async()=>{
+   if(!document.body.contains(box)||box.style.display==='none'){clearInterval(box._ckTimer);box._ckTimer=null;return}
+   const info=box.querySelector('[data-ckinfo]');
+   let kk2=null;try{kk2=await customKlines(code)}catch(e){}
+   if(kk2&&kk2.rows&&kk2.rows.length){
+    rows=kk2.rows;barLabel=kk2.label;srcName=kk2.srcName;setSymSrc(code,kk2.src);
+    closes=rows.map(x=>x.c);lastPx=closes[closes.length-1];
+    const last=rows[rows.length-1],prev=rows[rows.length-2];
+    if(last)live[code]={last:last.c,chg:prev?(last.c/prev.c-1)*100:0};
+    paintCK();
+    if(info)info.innerHTML=esc(code)+' '+barLabel+' · 最新价 '+price(lastPx)+' · 公开市场数据'+(srcName?'（'+srcName+'）':'')+' · '+new Date().toLocaleTimeString('zh-CN',{hour12:false})+' 更新';
+   }else if(info){
+    info.innerHTML=esc(code)+' '+barLabel+' · 最新价 '+price(lastPx)+' · 刷新没拉到新数据，显示上次K线';
+   }
+  },30000);
   const msgEl=box.querySelector('[data-cmsg]');
   /* 2027-01-02 18:28 照空间版：方向由AI分析定，不让用户自己选方向；
      分析出方向后只给一个「模拟下单（做多/做空）」按钮（颜色随方向），保证金/杠杆可改，
@@ -5526,6 +5548,34 @@ setTimeout(async()=>{try{const s=mine8State();await Promise.all((s.custom||[]).m
   const el=document.getElementById('userBoard');
   if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
  },true);
+})();
+
+/* ===== 2027-01-02 18:54 K线不自动更新修复（用户实测：手机上K线图打开后就冻住不刷）：
+   K线页打开着的时候每12秒自动重拉「当前品种+当前周期」的K线并重绘，现价行（loadLive）、
+   打分牌（loadScores）、状态行数据时间一起更新；切了品种/周期就按新的刷（loadCandles 内部
+   按 curSym/curBar 取数）；切到别的页签或页面隐藏就停刷、不在后台空耗，切回来立刻补刷一次。
+   刷新失败时 loadCandles 内部有缓存兜底：旧图保留不刷没，只改状态行文案；
+   超过90秒没拉到新数据，状态行变灰并注明（照空间版「超90秒变灰」口径）。
+   取数仍走 fetchCandlesSmart 分层源（OKX快试→币安→美股日K链），本段不改取数层。 ===== */
+(function(){
+ let kLastOkAt=0,kTickCount=0;
+ window.__kAutoRefresh={count:0,lastOkAt:0};
+ async function kAutoTick(){
+  if(curTab!=='kline'||document.hidden||curSym==='SPX')return;
+  kTickCount++;window.__kAutoRefresh.count=kTickCount;
+  try{await loadCandles()}catch(e){}
+  const st=$('#kState');
+  if(st&&st.textContent.indexOf('实时K线（')>=0){kLastOkAt=Date.now();window.__kAutoRefresh.lastOkAt=kLastOkAt;st.style.removeProperty('color')}
+  try{loadLive()}catch(e){}
+  try{loadScores()}catch(e){}
+  if(st&&kLastOkAt&&Date.now()-kLastOkAt>90000){
+   /* .mut 类有 color:#777!important，普通内联色盖不住，用内联 !important 才真的变淡灰 */
+   st.style.setProperty('color','#a8a8a8','important');
+   if(st.textContent.indexOf('已超90秒')<0)st.textContent+=' · 已超90秒未更新，显示上次K线';
+  }
+ }
+ setInterval(kAutoTick,12000);
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)kAutoTick()});
 })();
 
 </script>
