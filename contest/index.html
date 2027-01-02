@@ -20,9 +20,10 @@ header{padding:14px 14px 8px;max-width:100%}
 h1{font-size:20px;margin:0;overflow-wrap:anywhere}
 .sub{color:#9aa4b2;font-size:12px;margin-top:4px;line-height:1.5}
 .sim{display:inline-block;background:#eef1f5;color:#555;border-radius:4px;padding:1px 6px;font-size:11px;margin-left:6px;vertical-align:2px}
-#installBar{color:#111;display:none;margin:10px 14px 0;background:#fff8e6;border:1px solid #f0b90b;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6}
-#installBar button{background:#f0b90b;color:#111;border:0;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:700;margin-top:6px}
-#installBar .x{float:right;background:none;color:#9aa4b2;font-size:16px;padding:0;margin:0}
+#installBar{color:#111;display:none;align-items:center;gap:8px;margin:8px 14px 0;background:#fff8e6;border:1px solid #f0b90b;border-radius:999px;padding:5px 6px 5px 12px;font-size:12.5px;line-height:1.3}
+#installBar #installText{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#installBar button{flex-shrink:0;background:#f0b90b;color:#111;border:0;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:700}
+#installBar .x{background:none;color:#9aa4b2;font-size:14px;padding:2px 6px}
 nav{max-width:100vw;position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid #eee;display:flex;gap:6px;padding:8px 10px;overflow-x:auto;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
 nav button{flex:0 0 auto;background:#f6f7f9;color:#111;border:1px solid #ddd;border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer}
@@ -167,7 +168,7 @@ nav button:nth-child(n+7){grid-column:span 2}
 <h1>AI巅峰对决<span class="sim">模拟盘·虚拟资金</span></h1><div class="sub" style="color:#ffc94d;font-weight:700">八大模型模拟交易赛</div><div class="topbar"><span class="clock" id="clock">--:--:--</span><button id="refreshBtn">↻ 刷新行情</button><button id="fsBtn">⛶ 直播大屏</button></div>
 <div class="sub" id="snapInfo">加载中…</div><div class="disclaimer">纯模拟 · 虚拟资金 · 不能下单 · 不构成投资建议</div>
 </header>
-<div id="installBar"><button class="x" id="installX">✕</button><span id="installText"></span><br><button id="installBtn" style="display:none">添加到主屏幕</button></div>
+<div id="installBar"><span id="installText"></span><button id="installBtn" style="display:none">添加</button><button class="x" id="installX" aria-label="关闭">✕</button></div>
 <nav id="tabs"></nav>
 <main id="main"><div class="card">加载快照中…</div></main>
 <footer>八个 AI 模拟比赛，公式规则模拟、未真接模型下单<br>模拟·不是真钱 · 不构成投资建议<br>AI头像为原创卡通形象，仅用于辨认，不代表各公司参与或背书</footer>
@@ -2874,9 +2875,9 @@ function showInstall(){
  if(standalone||localStorage.getItem('installDismissed'))return;
  const bar=$('#installBar'),txt=$('#installText'),btn=$('#installBtn');
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
- if(deferredPrompt){txt.textContent='📱 可以把「AI巅峰对决」装到手机桌面，像APP一样全屏打开。';btn.style.display='';bar.style.display='block'}
- else if(ios){txt.innerHTML='📱 装到桌面像APP一样打开：点浏览器底部「分享」按钮 →「添加到主屏幕」。';bar.style.display='block'}
- else{txt.innerHTML='📱 装到桌面像APP一样打开：点浏览器菜单（⋮）→「添加到主屏幕 / 安装应用」。';bar.style.display='block'}
+ if(deferredPrompt){txt.textContent='📱 装到桌面，像APP全屏打开';btn.style.display='';bar.style.display='flex'}
+ else if(ios){txt.innerHTML='📱 装到桌面：分享 → 添加到主屏幕';bar.style.display='flex'}
+ else{txt.innerHTML='📱 装到桌面：菜单⋮ → 添加到主屏幕';bar.style.display='flex'}
 }
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;showInstall()});
 $('#installBtn').onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$('#installBar').style.display='none'};
