@@ -1,4 +1,4 @@
-const CACHE = 'xuanjige-v20270102-profile2';
+const CACHE = 'xuanjige-v20270102-align4';
 const CORE = ['./', 'index.html', 'manifest.json', 'icon.svg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
