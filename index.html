@@ -873,10 +873,10 @@
   .xj-topic-card{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px 8px;font:inherit;color:inherit;cursor:pointer;text-align:center}
   .xj-topic-card b{display:block}
   .xj-topic-card span{color:var(--ink2);font-size:12px}
-  .xj-zodiac-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
-  .xj-zodiac-grid button{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 2px;font:inherit;cursor:pointer;color:inherit}
+  .xj-zodiac-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:14px}
+  .xj-zodiac-grid button{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 1px;font:inherit;font-size:13.5px;cursor:pointer;color:inherit}
   .xj-zodiac-grid button[aria-pressed="true"]{background:var(--green,#0d6e5c);color:#fff;border-color:transparent}
-  .xj-zodiac-grid small{display:block;font-size:11px;opacity:.75}
+  .xj-zodiac-grid small{display:block;font-size:9.5px;opacity:.75;white-space:nowrap;margin-top:2px}
 </style>
 <style>
 .xj-acct-row{display:flex;align-items:center;gap:10px;padding:13px 2px;border-top:1px solid var(--line)}
@@ -3608,7 +3608,7 @@ $("hlToday").addEventListener("click",setHuangliToToday);
   var hl=setHuangliToToday();
   $("stripDay").textContent=d;
   $("stripTitle").textContent="今日黄历 · "+m+"月"+d+"日 星期"+WEEK[now.getDay()];
-  $("homeDate").textContent=m+"月"+d+"日 星期"+WEEK[now.getDay()]
+  $("homeDate").textContent=m+"月"+d+"日"
     +(hl.lunar?" · 农历 "+hl.lunar.label:"")+" · "+hl.dayP.label+"日";
   $("stripMeta").textContent=(hl.lunar?"农历 "+hl.lunar.label+" · ":"")
     +hl.dayP.label+"日 · "+hl.jianchu.name+"日 · 宜 "+hl.jianchu.yi;
@@ -3826,39 +3826,51 @@ function zodiacFromMD(m,d){
 function renderZodiacCard(){
   var box=$("zodiacCard");if(!box)return;
   var z=zodiacDaily(zodiacSel);
-  var st=ZODIAC_STARTS[zodiacSel];
-  var mOpts="",dOpts="",i;
-  for(i=1;i<=12;i++)mOpts+='<option value="'+i+'"'+(i===st[0]?" selected":"")+">"+i+" 月</option>";
-  for(i=1;i<=31;i++)dOpts+='<option value="'+i+'"'+(i===st[1]?" selected":"")+">"+i+" 日</option>";
-  box.innerHTML='<div class="sec-head"><h2>每日星座运势</h2><span style="font-size:13px;color:var(--ink2)">'
-    +"<b style='color:var(--red);font-size:16px'>"+z.score+" 分</b> · "+esc(z.sign[0])+" · "+esc(z.level)+" · 明日 "+z.tomorrowScore+" 分</span></div>"
-    +'<div class="card"><div class="xj-zodiac-grid" role="group" aria-label="选择星座">'
+  var now=new Date();
+  var dayIdx=dayPillarIndex(now.getFullYear(),now.getMonth()+1,now.getDate());
+  var dayLabel=STEMS[mod(dayIdx,10)]+BRANCHES[mod(dayIdx,12)];
+  var mOpts='<option value="">月</option>',dOpts='<option value="">日</option>',i;
+  for(i=1;i<=12;i++)mOpts+='<option value="'+i+'">'+i+" 月</option>";
+  for(i=1;i<=31;i++)dOpts+='<option value="'+i+'">'+i+" 日</option>";
+  box.innerHTML='<div class="card xj-zod-card"><div class="xj-zod-head"><div>'
+    +"<h2>每日星座运势</h2>"
+    +'<p class="xj-zod-sub">'+(now.getMonth()+1)+"月"+now.getDate()+"日 · "+dayLabel+"日，点你的星座看今天</p></div>"
+    +'<div class="xj-zod-score"><b>'+z.score+'分</b><span>'+esc(z.sign[0])+" · "+esc(z.level)+" · 明日 "+z.tomorrowScore+" 分</span></div></div>"
+    +'<div class="xj-zodiac-grid" role="group" aria-label="选择星座">'
     +ZODIAC_SIGNS.map(function(s,i){
       return '<button type="button" data-sign="'+i+'" aria-pressed="'+(i===zodiacSel)+'">'+s[0]+"<small>"+s[1]+"</small></button>";
     }).join("")+"</div>"
-    +'<div class="xj-md-row"><label>只填月日</label>'
+    +'<div class="xj-md-row"><label>不知道星座？只填生日月日：</label>'
     +'<select id="xjMdMonth" class="xj-md-sel" aria-label="出生月">'+mOpts+"</select>"
-    +'<select id="xjMdDay" class="xj-md-sel" aria-label="出生日">'+dOpts+"</select>"
-    +'<button class="xj-btn ghost2" type="button" id="xjMdGo">看我的星座</button></div>'
-    +'<p class="lead" style="margin-top:14px">'+esc(z.headline)+"</p>"
-    +'<p class="note" style="margin-top:6px">'+esc(z.sign[3])+" · "+z.sign[2]+"象星座 · "+esc(z.sign[1])+"</p>"
-    +dimBarsHtml(z.dims)
-    +factGridHtml([["幸运色",z.luckyColor],["幸运数字",String(z.luckyNumber)],
-      ["幸运方位",z.luckyDir],["速配星座",z.matchSign],["今日宜",z.yi],["今日忌",z.ji]])
-    +'<p class="note">按当日干支五行对星座元素的生克推算，生我最吉、同气次之、克我最忌，口径公开可复算。</p>'
+    +'<select id="xjMdDay" class="xj-md-sel" aria-label="出生日">'+dOpts+"</select></div>"
+    +'<p class="xj-zod-headline">'+esc(z.headline)+"</p>"
+    +'<p class="xj-zod-trait">'+z.sign[2]+"象星座 · "+esc(z.sign[3])+"</p>"
+    +z.dims.map(function(dm){
+      return '<div class="xj-dim"><div class="xj-dim-top"><span class="xj-dim-label">'+esc(dm.label)+'</span><span class="xj-dim-score">'+dm.score+'</span></div>'
+        +'<div class="xj-dim-bar"><i style="width:'+dm.score+'%"></i></div>'
+        +'<p class="xj-dim-text">'+esc(dm.text)+"</p></div>";
+    }).join("")
+    +'<p class="xj-zod-yj"><b class="yi">宜</b>'+esc(z.yi)+"</p>"
+    +'<p class="xj-zod-yj"><b class="ji">忌</b>'+esc(z.ji)+"</p>"
+    +'<div class="xj-lucky-grid">'
+    +[["幸运色",z.luckyColor],["幸运数字",String(z.luckyNumber)],["幸运方位",z.luckyDir],["今日配对",z.matchSign]].map(function(f){
+      return '<div class="xj-lucky-cell"><span>'+f[0]+"</span><b>"+esc(f[1])+"</b></div>";
+    }).join("")+"</div>"
+    +'<p class="note">按当日干支五行与星座元素（火/土/风/水）的生克打分，每天自动更新；星座看大势，结合生辰八字的运势更贴身。民俗文化参考、仅供娱乐，不断言改运赚钱。</p>'
     +'<div class="xj-crow" style="margin-top:14px">'
-    +'<button class="xj-btn" type="button" id="xjZodiacShare">分享今日运势卡</button>'
+    +'<button class="xj-btn" type="button" id="xjZodiacShare">分享今日运势卡 · 选版式 ›</button>'
     +'<button class="xj-btn ghost2" type="button" data-zod-go="phone">测我的手机号</button>'
     +'<button class="xj-btn ghost2" type="button" data-zod-go="bazi">八字排盘</button></div></div>';
   box.querySelectorAll("[data-sign]").forEach(function(b){
     b.addEventListener("click",function(){zodiacSel=Number(b.getAttribute("data-sign"));renderZodiacCard();});
   });
-  var go=$("xjMdGo");
-  if(go)go.addEventListener("click",function(){
-    var m=Number($("xjMdMonth").value),d=Number($("xjMdDay").value);
-    zodiacSel=zodiacFromMD(m,d);renderZodiacCard();
-    box.scrollIntoView({behavior:"smooth",block:"start"});
-  });
+  function mdChange(){
+    var mm=$("xjMdMonth"),dd=$("xjMdDay");
+    if(mm&&dd&&mm.value&&dd.value){zodiacSel=zodiacFromMD(Number(mm.value),Number(dd.value));renderZodiacCard();}
+  }
+  var ms=$("xjMdMonth"),ds=$("xjMdDay");
+  if(ms)ms.addEventListener("change",mdChange);
+  if(ds)ds.addEventListener("change",mdChange);
   var share=$("xjZodiacShare");
   if(share)share.addEventListener("click",function(){
     openShare("每日星座运势",[
@@ -8948,7 +8960,7 @@ window.__xjAvatarSvg=function(id){return cartoonAvatarSvg(id);};
 
 <script>
 if('serviceWorker' in navigator){
-  navigator.serviceWorker.register('sw.js?v=20270102j',{updateViaCache:'none'}).catch(function(){});
+  navigator.serviceWorker.register('sw.js?v=20270102k',{updateViaCache:'none'}).catch(function(){});
   /* 发现新 SW 接管且本页已有旧 controller 时，自动刷新一次换新页（sessionStorage 防死循环） */
   if(navigator.serviceWorker.controller){
     navigator.serviceWorker.addEventListener('controllerchange',function(){
@@ -9125,6 +9137,60 @@ if($("xjChatVoice"))$("xjChatVoice").addEventListener("click",function(){
 .xj-post-imgs img{width:100%;height:104px;object-fit:cover;border-radius:10px;display:block}
 .xj-post-imgs.one{grid-template-columns:1fr}.xj-post-imgs.one img{height:auto;max-height:320px}
 </style>
+<style>
+/* align6: 首页黄历卡 + 每日星座卡照空间版版式 */
+.xj-hl-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.xj-hl-top h2{font-family:var(--serif);font-size:21px;font-weight:700;letter-spacing:.1em;margin:0;color:var(--ink)}
+.xj-hl-sub{margin:7px 0 0;font-size:13.5px;color:var(--ink2);line-height:1.6}
+.xj-hl-day{text-align:right;flex:none}
+.xj-hl-day b{display:block;font-family:var(--serif);font-size:25px;font-weight:700;color:var(--red);letter-spacing:.05em;line-height:1.15}
+.xj-hl-day span{display:block;margin-top:3px;font-size:12.5px;color:var(--ink2)}
+.xj-hl-yj{margin:12px 0 0;font-size:15px;line-height:1.7}
+.xj-hl-yj b{display:inline-block;margin-right:9px;font-weight:700}
+.xj-hl-yj b.yi{color:var(--red)}
+.xj-hl-yj b.ji{color:#c8452c}
+.xj-hl-dirs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.xj-hl-dirs>div{background:#eef5f1;border-radius:12px;padding:12px 10px;text-align:center}
+.xj-hl-dirs span{display:block;font-size:12.5px;color:var(--ink2)}
+.xj-hl-dirs b{display:block;margin-top:4px;font-family:var(--serif);font-size:18px;font-weight:700;color:var(--red)}
+.xj-hl-dirs b.ink{color:var(--ink)}
+.xj-hl-jishi{margin:15px 0 0;font-size:14px;line-height:1.7}
+.xj-hl-jishi b{font-size:14.5px;margin-right:9px}
+.xj-hl-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.xj-hl-chip{background:#eef5f1;color:var(--ink2);border-radius:8px;padding:5px 10px;font-size:13px}
+.xj-hl-chip.on{background:var(--red);color:#fff;font-weight:700}
+.xj-hl-wear{margin:14px 0 0;font-size:13.5px;line-height:2}
+.xj-hl-wear b{margin-right:4px}
+.xj-hl-dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin:0 5px 0 9px;vertical-align:-1px}
+.xj-hl-note{margin-top:8px}
+.xj-hl-btns{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.xj-zod-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.xj-zod-head h2{font-family:var(--serif);font-size:21px;font-weight:700;letter-spacing:.1em;margin:0;color:var(--ink)}
+.xj-zod-sub{margin:7px 0 0;font-size:13.5px;color:var(--ink2);line-height:1.6}
+.xj-zod-score{text-align:right;flex:none}
+.xj-zod-score b{display:block;font-family:var(--serif);font-size:30px;font-weight:700;color:var(--red);line-height:1.1}
+.xj-zod-score span{display:block;margin-top:3px;font-size:12.5px;color:var(--ink2)}
+.xj-zod-headline{margin:16px 0 0;font-size:16.5px;font-weight:700;line-height:1.6}
+.xj-zod-trait{margin:5px 0 0;font-size:13.5px;color:var(--ink2)}
+.xj-dim{margin-top:13px}
+.xj-dim-top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px}
+.xj-dim-label{font-family:var(--serif);font-weight:700}
+.xj-dim-score{font-family:var(--serif);font-weight:700;color:var(--red)}
+.xj-dim-bar{height:11px;border-radius:6px;background:var(--paper2);overflow:hidden;margin-top:6px}
+.xj-dim-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#1aa587,#0d6e5c)}
+.xj-dim-text{font-size:14px;line-height:1.8;margin:7px 0 0;color:#33423e}
+.xj-zod-yj{margin:12px 0 0;font-size:14.5px;line-height:1.7}
+.xj-zod-yj b{display:inline-block;margin-right:9px;font-weight:700}
+.xj-zod-yj b.yi{color:var(--red)}
+.xj-zod-yj b.ji{color:#c8452c}
+.xj-lucky-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.xj-lucky-cell{background:#eef5f1;border-radius:12px;padding:10px 2px;text-align:center}
+.xj-lucky-cell span{display:block;font-size:12px;color:var(--ink2)}
+.xj-lucky-cell b{display:block;margin-top:3px;font-size:14px;font-weight:700;color:var(--red)}
+#zodiacCard .xj-md-row{flex-wrap:nowrap}
+#zodiacCard .xj-md-row label{white-space:nowrap;font-size:13px}
+#zodiacCard .xj-md-sel{flex:1 1 0;min-width:0}
+</style>
 <script>
 /* align3: 首页重排 / 社区3x2 / 学习大卡 / 书局搜索 / 发帖图片本机存 */
 (function(){
@@ -9137,31 +9203,42 @@ function toast(msg){var t=$("xjToast");if(!t)return;t.textContent=msg;t.classLis
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 function goPanel(name){if(typeof window.showPanel==="function")window.showPanel(name);}
 
-/* ---- 首页黄历完整卡（替代一条 strip） ---- */
+/* ---- 首页黄历卡（照空间版整卡：标题/右上日干支/宜忌两行/方位两块/吉时/穿衣/三钮） ---- */
 (function(){
-  var strip=$("todayStrip"),hl=$("hlBody");
-  if(!strip||!hl||$("xjHlHome"))return;
+  var strip=$("todayStrip");
+  if(!strip||$("xjHlHome"))return;
+  if(typeof huangliOf!=="function"||typeof almanacOf!=="function")return;
+  var now=new Date(),y=now.getFullYear(),m=now.getMonth()+1,d=now.getDate();
+  var hl=huangliOf(y,m,d),a=almanacOf(now);
   var card=document.createElement("div");
   card.className="card xj-hl-home";card.id="xjHlHome";
-  card.innerHTML='<div class="sec-head" style="margin-top:0"><h2>今日黄历</h2>'
-    +'<button type="button" id="xjHlMore">查其他日期 ›</button></div>'
-    +'<div id="xjHlHomeBody"></div>'
-    +'<div class="xj-crow" style="margin-top:12px">'
-    +'<button class="xj-btn ghost2" type="button" data-hl-go="phone">测我的手机号</button>'
+  var curH=now.getHours(),cur=null,next=null;
+  a.luckyHours.forEach(function(h){if((curH-h.startHour+24)%24<2)cur=h;});
+  if(!cur)next=a.luckyHours.filter(function(h){return h.startHour>curH;})[0]||a.luckyHours[0];
+  var jishiLine=cur?("现在正是"+cur.branch+"时（"+cur.god+"），宜办要事")
+    :("下一个吉时 "+next.branch+"时 "+next.range+" · "+next.god);
+  var chips=a.luckyHours.map(function(h){
+    var on=(curH-h.startHour+24)%24<2;
+    return '<span class="xj-hl-chip'+(on?" on":"")+'">'+h.branch+"时 "+h.range+"</span>";
+  }).join("");
+  var mother=a.wear[0][1],dayWx=a.wear[1][1],ctrl=a.wearAvoid;
+  function dot(wx){return '<span class="xj-hl-dot" style="background:'+WX_COLOR[wx]+'"></span>';}
+  card.innerHTML='<div class="xj-hl-top"><div><h2>今日黄历</h2>'
+    +'<p class="xj-hl-sub">'+m+"月"+d+"日 星期"+WEEK[now.getDay()]+(hl.lunar?" · 农历 "+hl.lunar.label:"")+"</p></div>"
+    +'<div class="xj-hl-day"><b>'+hl.dayP.label+'日</b><span>'+hl.jianchu.name+"日 · 冲"+a.chong+"</span></div></div>"
+    +'<p class="xj-hl-yj"><b class="yi">宜</b>'+esc(hl.jianchu.yi)+"</p>"
+    +'<p class="xj-hl-yj"><b class="ji">忌</b>'+esc(hl.jianchu.ji)+"</p>"
+    +'<div class="xj-hl-dirs"><div><span>财神方位</span><b>'+a.caishen+'</b></div><div><span>喜神方位</span><b class="ink">'+a.xishen+"</b></div></div>"
+    +'<p class="xj-hl-jishi"><b>今日吉时</b>'+jishiLine+"</p>"
+    +'<div class="xj-hl-chips">'+chips+"</div>"
+    +'<p class="xj-hl-wear"><b>穿衣颜色</b>'+dot(mother)+"贵人色 "+WX_STYLE[mother]+"（"+mother+"）"+dot(dayWx)+"幸运色 "+WX_STYLE[dayWx]+"（"+dayWx+"）"+dot(ctrl)+"慎用 "+WX_STYLE[ctrl]+"（"+ctrl+"）</p>"
+    +'<p class="note xj-hl-note">以日干'+a.dayStem+"（"+a.dayWx+"）为准：生我者为贵人色、同我者为幸运色、克我者慎用；吉时按黄道六神排，财神、喜神按日干定方位。</p>"
+    +'<div class="xj-crow xj-hl-btns">'
+    +'<button class="xj-btn" type="button" data-hl-go="phone">测我的手机号</button>'
     +'<button class="xj-btn ghost2" type="button" data-hl-go="fortune">看我的运势</button>'
     +'<button class="xj-btn ghost2" type="button" data-hl-go="opening">开业吉日</button></div>';
   strip.parentNode.insertBefore(card,strip.nextSibling);
   strip.style.display="none";
-  function sync(){var b=$("xjHlHomeBody");if(b&&hl.innerHTML){b.innerHTML=hl.innerHTML;var dup=b.querySelector(".xj-auto-share");if(dup)dup.remove();}}
-  sync();
-  /* hlBody 若被改回今天则同步；查其他日期时首页保持今日快照 */
-  var todayHtml=hl.innerHTML;
-  new MutationObserver(function(){
-    var d=$("hlDate"),now=new Date();
-    var today=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
-    if(d&&d.value===today&&hl.innerHTML!==todayHtml){todayHtml=hl.innerHTML;sync();}
-  }).observe(hl,{childList:true});
-  $("xjHlMore").addEventListener("click",function(){goPanel("huangli");});
   card.querySelectorAll("[data-hl-go]").forEach(function(b){
     b.addEventListener("click",function(){
       var id=b.getAttribute("data-hl-go");
@@ -9244,10 +9321,10 @@ function goPanel(name){if(typeof window.showPanel==="function")window.showPanel(
   card.parentNode.insertBefore(wrap,card);
   card.style.display="none";
   var WEST=[
-    {g:"盘",name:"星座排盘",desc:"太阳 · 月亮 · 上升，只必填生日",target:"xjStarCard"},
-    {g:"牌",name:"塔罗抽牌",desc:"单张牌 / 三牌阵，允许逆位，看牌面参考",target:"xjTarotCard"},
-    {g:"数",name:"生命灵数",desc:"填出生日期，看你是几号人",target:"xjLifeCard"},
-    {g:"星",name:"每日星座运势",desc:"点星座或只填月日，看今日爱情事业财运健康",target:"zodiacCard"}
+    {g:"♈︎",bg:"background:#6c4bd8;color:#fff;border-radius:14px",name:"星座排盘",desc:"太阳月亮上升星盘",target:"xjStarCard"},
+    {g:"塔",name:"塔罗抽牌",desc:"单张/三牌阵真抽",target:"xjTarotCard"},
+    {g:"灵",name:"生命灵数",desc:"天赋课题与流年",target:"xjLifeCard"},
+    {g:"星",name:"每日星座运势",desc:"今日四维与幸运项",target:"zodiacCard"}
   ];
   var EAST_IDS=["phone","plate","fortune","company","opening","home","bazi","ziwei","qimen","liuyao","meihua","xiaoliuren","calendar","zeji","name","qiming","compass","bazhai","xuankong","hepan"];
   function render(query){
@@ -9255,7 +9332,7 @@ function goPanel(name){if(typeof window.showPanel==="function")window.showPanel(
     var west=WEST.filter(function(w){return !q||w.name.indexOf(q)>=0||w.desc.indexOf(q)>=0;});
     $("xjWestGrid").innerHTML=west.map(function(w){
       return '<button type="button" class="xj-west-card" data-west-target="'+w.target+'">'
-        +'<span class="wg" aria-hidden="true">'+w.g+'</span><b>'+w.name+'</b><span>'+w.desc+'</span><span class="xj-west-go">开始 ›</span></button>';
+        +'<span class="wg"'+(w.bg?' style="'+w.bg+'"':"")+' aria-hidden="true">'+w.g+'</span><b>'+w.name+'</b><span>'+w.desc+'</span><span class="xj-west-go">开始 ›</span></button>';
     }).join("");
     $("xjWestGrid").querySelectorAll("[data-west-target]").forEach(function(b){
       b.addEventListener("click",function(){
