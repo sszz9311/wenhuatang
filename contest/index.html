@@ -2748,15 +2748,36 @@ function bindInvite(){
  $('#copyShare').onclick=()=>copyText('我在看「AI巅峰对决：八大模型模拟交易赛」，八个AI模拟交易比排名，纯模拟不用真钱。点链接一起看：'+link+'（邀请码 '+code+'）',msgEl);
  $('#dlPoster').onclick=()=>{const a=document.createElement('a');a.download='AI巅峰对决-邀请海报.png';a.href=$('#poster').toDataURL('image/png');a.click()};
 }
+function maskPhone(v){return v?v.slice(0,3)+'****'+v.slice(-4):''}
+function maskEmail(v){if(!v)return '';const a=v.split('@');return (a[0].length>2?a[0].slice(0,2)+'***':a[0]+'***')+'@'+(a[1]||'')}
+function accountCard(){const a=LS.get('aiduel_account_links',{})||{};
+ const row=(k,label,val,mask,ph,type)=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(96,130,255,.18)"><div><div class="small mut">'+label+'</div><b>'+(val?esc(mask(val)):'未绑定')+'</b></div><button class="btn" data-acct="'+k+'">'+(val?'换绑':'绑定')+'</button>'+(val?'<button class="btn" data-unbind="'+k+'">解绑</button>':'')+'</div>'
+  +'<div id="acctForm-'+k+'" style="display:none;padding:10px 0"><label class="small mut">'+(val?'新':'')+label+'</label><input id="acctIn-'+k+'" class="inp" type="'+type+'" inputmode="'+(k==='phone'?'tel':'email')+'" placeholder="'+ph+'" autocomplete="'+(k==='phone'?'tel':'email')+'"><div style="margin-top:8px;display:flex;gap:8px"><button class="btn gold" data-acct-save="'+k+'">确认'+(val?'换绑':'绑定')+'</button><button class="btn" data-acct-cancel="'+k+'">取消</button></div></div>';
+ return '<div class="card"><b>🔐 账号与换绑</b><div class="small mut" style="margin:6px 0">绑定手机号和邮箱，换手机、会员找回都方便。</div>'
+ +row('phone','手机号',a.phone,maskPhone,'如 13800138000','tel')
+ +row('email','邮箱',a.email,maskEmail,'如 name@example.com','email')
+ +'<div class="small" id="acctMsg" style="margin-top:8px"></div><div class="small mut" style="margin-top:6px;line-height:1.7">旧手机号/邮箱已停用、收不到验证码时，可联系客服，核对订单与会员信息后协助换绑。</div></div>'}
+function bindAccount(){const msg=t=>{const e=$('#acctMsg');if(e)e.textContent=t};
+ document.querySelectorAll('[data-acct]').forEach(b=>b.onclick=()=>{const f=$('#acctForm-'+b.dataset.acct);if(f){f.style.display='block';const i=$('#acctIn-'+b.dataset.acct);if(i)i.focus()}});
+ document.querySelectorAll('[data-acct-cancel]').forEach(b=>b.onclick=()=>{const f=$('#acctForm-'+b.dataset.acctCancel);if(f)f.style.display='none'});
+ document.querySelectorAll('[data-acct-save]').forEach(b=>b.onclick=()=>{const k=b.dataset.acctSave;let v=($('#acctIn-'+k).value||'').trim();
+  if(k==='phone'){v=v.replace(/[\s-]/g,'').replace(/^\+?86(?=1\d{10}$)/,'');if(!/^1\d{10}$/.test(v))return msg('手机号格式不正确，请填 11 位手机号。')}
+  else{if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v))return msg('邮箱格式不正确，请检查后再填。')}
+  const a=LS.get('aiduel_account_links',{})||{};const isChange=!!a[k];
+  if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='再点一次确认'+(isChange?'换绑':'绑定');setTimeout(()=>{b.dataset.armed='';b.textContent='确认'+(isChange?'换绑':'绑定')},4000);return}
+  a[k]=v;LS.set('aiduel_account_links',a);render()});
+ document.querySelectorAll('[data-unbind]').forEach(b=>b.onclick=()=>{if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='再点一次确认解绑';setTimeout(()=>{b.dataset.armed='';b.textContent='解绑'},4000);return}
+  const a=LS.get('aiduel_account_links',{})||{};delete a[b.dataset.unbind];LS.set('aiduel_account_links',a);render()})}
 function renderVip(){
  return '<h2>👑 VIP会员</h2><div class="note">新用户可免费体验 VIP 7 天。月卡、年卡权益相同，到期不续费权益消失、数据保留。</div>'
  +'<div class="vipgrid"><div class="card vipcard"><div class="small mut">月卡</div><div class="vipprice">US$6.99<span>/月</span></div><button class="btn gold vipbtn">开通月卡</button></div>'
  +'<div class="card vipcard hot"><div class="small" style="color:#ffc94d">年卡 · 更划算</div><div class="vipprice">US$49.99<span>/年</span></div><button class="btn gold vipbtn">开通年卡</button></div></div>'
  +'<div class="small" id="vipMsg" style="margin:6px 2px"></div>'
+ +accountCard()
  +'<div class="card"><b>VIP 权益</b><ul class="benefits"><li>自选品种不限（免费版 3 个）</li><li>AI 分析不限次（免费版每天 3 次）</li><li>多赛季同时跑</li><li>新开仓提醒不限</li><li>完整复盘与导出</li><li>专属徽章与头像框</li><li>排行榜高亮</li><li>优先客服 · 去广告</li></ul></div>'
  +'<div class="card small" style="line-height:1.8">订阅说明：开通后按所选周期自动续费，可随时在商店订阅管理里取消；取消后权益保留到本期结束。比赛为纯模拟、虚拟资金，不能下单，不构成投资建议。</div>';
 }
-function bindVip(){document.querySelectorAll('.vipbtn').forEach(b=>b.onclick=()=>{$('#vipMsg').textContent='VIP 开通入口即将上线，敬请期待。'})}
+function bindVip(){document.querySelectorAll('.vipbtn').forEach(b=>b.onclick=()=>{$('#vipMsg').textContent='VIP 开通入口即将上线，敬请期待。'});bindAccount()}
 const HTMLCACHE={};
 const RENDER={champion:renderChampion,kline:renderKline,newopen:renderNewOpen,perp:renderPerp,alt:renderAlt,opt:renderOpt,mine:renderMine,invite:renderInvite,vip:renderVip};
 function render(){
@@ -2863,7 +2884,7 @@ boot();
 setInterval(()=>{const el=$('#clock');if(el)el.textContent=new Date().toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})},1000);
 $('#refreshBtn').onclick=()=>{loadLive();if(curTab==='kline')loadCandles()};
 $('#fsBtn').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102c',{updateViaCache:'none'}).catch(()=>{}))}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102e',{updateViaCache:'none'}).catch(()=>{}))}
 </script>
 </body>
 </html>
