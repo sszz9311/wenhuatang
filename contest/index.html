@@ -2758,7 +2758,7 @@ function renderNewOpen(){
   +(isNew?'<span class="badge" style="background:#f0b90b;color:#111">🆕 新开</span>':'')
   +'<span class="right small mut">'+bj(e.openedAt)+'<br>'+held(e.openedAt)+'</span></div>'
   +'<div class="small" style="margin-top:6px">'+(e.leverage?e.leverage+'倍 '+(e.marginMode==='CROSS'?'全仓':'逐仓')+' · 保证金 '+money(e.margin):'权利金 '+money(e.margin))+(e.price?' · '+(e.pool==='期权'?'行权价 ':'开仓价 ')+price(e.price):'')+'</div>'
-  +(e.reason?'<details class="histreason"><summary>▶ 开仓原因</summary><div>'+esc(e.reason)+'</div></details>':'')+'</div>'}).join('')
+  +(e.reason?'<details class="histreason"><summary>▶ 开仓原因</summary><div>'+esc(e.reason)+'</div></details>':'')+(e.plan?'<details class="histreason"><summary>▶ 卖出计划</summary><div>'+esc(e.plan)+'</div></details>':((e.tpPrice||e.slPrice)?'<div class="small" style="margin-top:4px">🎯 卖出计划：'+(e.tpPrice?'止盈价 '+price(e.tpPrice)+(e.tpMarginPct?'（保证金 '+pct(e.tpMarginPct)+'）':''):'')+(e.tpPrice&&e.slPrice?' · ':'')+(e.slPrice?'止损价 '+price(e.slPrice)+(e.slMarginPct?'（保证金 '+pct(e.slMarginPct)+'）':''):'')+'</div>':''))+'</div>'}).join('')
  +(SNAP.events.length>8?'<div class="boardbtns"><button data-newopen="1">'+(newOpenAll?'收起，只看最新 8 单':'展开看最新 20 单（共 '+SNAP.events.length+' 单）')+'</button></div>':'')+'</div>';
 }
 function renderPerp(){
@@ -3463,13 +3463,13 @@ function usState(){
    const q=bsPrice(sym,spot,strike,days,kind);const contracts=1+(i%3);
    const cost=q.price*100*contracts;
    if(cost<s.agents[a].cash*0.4){s.agents[a].cash-=cost;
-    s.agents[a].positions.push({sym:sym,kind:kind,strike:strike,expiryAt:exp.toISOString(),contracts:contracts,entryPremium:q.price,openedAt:Date.now(),reason:a+'（'+(AI_STYLES[a]||'')+'）按打分与波动率模拟买入美股期权（模拟估算）'})}
+    s.agents[a].positions.push({sym:sym,kind:kind,strike:strike,expiryAt:exp.toISOString(),contracts:contracts,entryPremium:q.price,openedAt:Date.now(),reason:a+'（'+(AI_STYLES[a]||'')+'）按打分与波动率模拟买入美股期权（模拟估算）：'+sym+' 打分 '+(coin?coin.longScore:'—')+' 分，波动率参考 '+(q.ivPct?Math.round(q.ivPct):'—')+'%，行权价 '+strike+'（现价 '+Math.round(spot)+'），到期 '+exp.toISOString().slice(0,10)+'。',plan:usPlanFor(cost)})}
   });
   LS.set('aiduel_usopt_v1',s);
  }
  return s;
 }
-function saveUs(s){LS.set('aiduel_usopt_v1',s)}
+function saveUs(s){LS.set('aiduel_usopt_v1',s)} function usPlanFor(cost){return '卖出计划（他自己定）：权利金涨到 2 倍先卖一半落袋，4 倍全卖；冲高后从最高点回落 40% 移动止盈全卖；跌到只剩 45% 且方向走反就止损卖回残值；到期按内在价值自动结算（美式期权可提前平仓），最大亏损就是全部权利金 '+money(cost||0)+'。'} function usPlanText(p){return p.plan||usPlanFor((p.entryPremium||0)*100*(p.contracts||1))}
 function usPosValue(p){const spot=spotOf(p.sym);if(!spot)return p.entryPremium*100*p.contracts;
  const days=(new Date(p.expiryAt)-Date.now())/86400000;
  if(days<=0){const intr=p.kind==='CALL'?Math.max(0,spot-p.strike):Math.max(0,p.strike-spot);return intr*100*p.contracts}
@@ -3519,6 +3519,7 @@ function renderUsOpt(){
     +'<div class="grid"><div><label>买入权利金/股</label><b>'+money(p.entryPremium)+'</b></div><div><label>现估权利金/股</label><b>'+money(val/(100*p.contracts))+'</b></div><div><label>到期</label><b>'+bj(p.expiryAt)+'</b></div></div>'
     +'<div class="small mut" style="margin-top:8px">开仓 '+bj(p.openedAt)+'（'+TZNAME+'）</div>'
     +(p.reason?'<details class="histreason"><summary>▶ 开仓原因</summary><div>'+esc(p.reason)+'</div></details>':'')
+    +'<details class="histreason"><summary>▶ 卖出计划</summary><div>'+esc(usPlanText(p))+'</div></details>'
     +'<button class="btn" data-usclose="'+esc(a)+':'+i+'" style="margin-top:10px">模拟卖出平仓</button></div>'}).join('')
   +(ag.history.length?'<div class="white"><details><summary>📜 '+esc(a)+' 美股期权历史（'+ag.history.length+' 条）</summary>'
     +ag.history.slice(0,20).map(x=>'<div class="hist">'+bj(new Date(x.at).toISOString())+' '+esc(x.sym)+' '+(x.kind==='CALL'?'看涨':'看跌')+' '+price(x.strike)+' '+x.contracts+'张 · 盈亏 <b class="'+cls(x.pnl)+'">'+money(x.pnl)+'</b></div>').join('')+'</details></div>':'')
@@ -4527,7 +4528,7 @@ boot();
 setInterval(()=>{const el=$('#clock');if(el)el.textContent=new Date().toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})},1000);
 const _rb=$('#refreshBtn');if(_rb)_rb.onclick=()=>{loadLive();if(curTab==='kline')loadCandles()};
 const _fb=$('#fsBtn');if(_fb)_fb.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102w',{updateViaCache:'none'}).catch(()=>{}))}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102x',{updateViaCache:'none'}).catch(()=>{}))}
 
 /* ===== 全扫修复层：缓存/ chips / 加品种中文搜索 / 删除自选 / 任务打卡 ===== */
 const _renderNoCache=render;
