@@ -1131,7 +1131,8 @@
       <button class="ghost" id="histClear" type="button" style="margin-top:14px">清空全部记录</button>
     </div>
     <div class="card"><h2>老师中心</h2>
-      <p class="lead">老师入驻先考试、再人工审核；通过后可上传课程、挂服务项目与价格时长。</p>
+      <div class="xj-profile"><span class="xj-avatar" data-teacher-avatar aria-label="老师头像"></span>
+      <p class="lead" style="flex:1;margin:0">这是你老师卡上显示的头像，在上面「改资料」里换头像，这里和「找老师」会一起变。老师入驻先考试、再人工审核；通过后可上传课程、挂服务项目与价格时长。</p></div>
       <label style="display:flex;gap:8px;align-items:center;font-size:14.5px;margin:10px 0"><input type="checkbox" id="xjTeacherOnlineToggle"> 老师在线（关掉后暂停派单，仍可留言）</label>
       <p class="note" id="xjTeacherCloudStatus" style="margin:6px 0">老师资料云端状态：正在连接服务器…</p>
       <div class="xj-crow"><button class="xj-btn" type="button" id="xjTeacherProfileBtn">注册 / 编辑老师资料</button>
@@ -7270,6 +7271,16 @@ function myTeacherProfile(){
   if(!t||typeof t!=="object")t={nick:"",spec:"",bio:""};
   return t;
 }
+function myAvatarValue(){var p=storeJson("xj-profile",{});if(p&&p.img)return p.img;return (p&&p.avatarId)||"male-1";}
+function avatarValueHtml(v){
+  if(v&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v))return '<img src="'+v+'" alt="头像">';
+  if(v&&/^(male|female)-[1-6]$/.test(v)&&typeof cartoonAvatarSvg==="function")return cartoonAvatarSvg(v);
+  return typeof cartoonAvatarSvg==="function"?cartoonAvatarSvg("male-1"):"";
+}
+function teacherAvatarHtml(t){
+  if(t&&t.id&&t.id===myUid())return avatarValueHtml(myAvatarValue());
+  return avatarValueHtml(t&&t.avatar);
+}
 function hasContactText(txt){
   return /(1[3-9]\d{9}|微信|wechat|wx[:：]|telegram|t\.me|https?:\/\/)/i.test(String(txt||""));
 }
@@ -7284,12 +7295,16 @@ function syncTeacherToCloud(quiet){
     p_spec:(t.spec||"数字能量 · 八字 · 手机号分析与换号咨询"),
     p_bio:(t.bio||""),
     p_online:store("xj-teacher-online")!=="0",
-    p_services:teacherServices()};
+    p_services:teacherServices(),p_avatar:myAvatarValue()};
   if(hasContactText(payload.p_nickname+" "+payload.p_spec+" "+payload.p_bio+" "+JSON.stringify(payload.p_services))){
     if(!quiet)toast("老师资料里不要留手机号、微信等联系方式");
     return Promise.resolve(false);
   }
-  return rpc("upsert_teacher",payload).then(function(res){
+  return rpc("upsert_teacher",payload).catch(function(e){
+    /* 云端还没加 avatar 字段时先按旧接口同步其余资料，头像本机立即生效 */
+    var old={};Object.keys(payload).forEach(function(k){if(k!=="p_avatar")old[k]=payload[k];});
+    return rpc("upsert_teacher",old);
+  }).then(function(res){
     if(res==="ok"){
       store("xj-teacher-registered","1");
       try{localStorage.removeItem("xj-teacher-pending");}catch(e){}
@@ -7352,7 +7367,7 @@ function openChat(key,title,sub,avatar,services){
   chatKey=key;chatTitle=title;chatServices=(services&&services.length)?services:null;
   $("xjChatTitle").textContent=title;
   $("xjChatSub").textContent=sub||"留言咨询 · 老师看到后回复";
-  if(avatar&&/^(male|female)-/.test(avatar))$("xjChatAvatar").innerHTML=cartoonAvatarSvg(avatar);
+  if(avatar&&(/^(male|female)-/.test(avatar)||/^data:image\//.test(avatar)))$("xjChatAvatar").innerHTML=avatarValueHtml(avatar);
   else $("xjChatAvatar").textContent=avatar||title.charAt(0);
   renderChat();
   $("xjChat").classList.add("on");
@@ -7401,7 +7416,7 @@ function teacherCardHtml(t,rank){
   var services=(t.services&&t.services.length)?t.services:[];
   var nick=t.nickname||"老师";
   return '<div class="xj-teacher"><span class="xj-rank">No.'+rank+'</span>'
-    +'<div class="xj-thead"><span class="xj-avatar" data-teacher-avatar></span><div style="min-width:0">'
+    +'<div class="xj-thead"><span class="xj-avatar">'+teacherAvatarHtml(t)+'</span><div style="min-width:0">'
     +'<p class="xj-tname">'+esc(nick)+'<span class="xj-online">'+(t.online?"在线":"不在线 · 可留言")+'</span></p>'
     +'<p class="xj-tspec">'+esc(t.spec||"")+'</p></div></div>'
     +'<div class="xj-tstats"><div><b>—</b><span>评分</span></div>'
@@ -7454,9 +7469,9 @@ function renderTeachers(){
       var id=btn.getAttribute("data-teacher-chat");
       var t=(cloudTeachers||[]).filter(function(x){return x.id===id;})[0];
       if(t){
-        openChat("xj-chat-teacher-"+id,t.nickname,(t.online?"在线 · 可文字 / 语音连麦":"不在线 · 留言后回复"),"male-1",t.services);
+        openChat("xj-chat-teacher-"+id,t.nickname,(t.online?"在线 · 可文字 / 语音连麦":"不在线 · 留言后回复"),(id===myUid()?myAvatarValue():(t.avatar||"male-1")),t.services);
       }else{
-        openChat("xj-chat-teacher","文華堂老师",(store("xj-teacher-online")==="0"?"不在线 · 留言后回复":"在线 · 可文字 / 语音连麦"),"male-1");
+        openChat("xj-chat-teacher","文華堂老师",(store("xj-teacher-online")==="0"?"不在线 · 留言后回复":"在线 · 可文字 / 语音连麦"),myAvatarValue());
       }
     });
   });
@@ -7618,11 +7633,11 @@ $("xjTopicList").querySelectorAll("[data-topic]").forEach(function(b){
   });
 });
 $("xjDmList").innerHTML=
-  '<button type="button" class="xj-list-item" id="xjDmTeacher"><span class="xj-avatar" data-teacher-avatar style="width:46px;height:46px;font-size:19px"></span>'
+  '<button type="button" class="xj-list-item" id="xjDmTeacher"><span class="xj-avatar" data-teacher-avatar style="width:46px;height:46px;font-size:19px">'+avatarValueHtml(myAvatarValue())+'</span>'
   +'<span class="xj-li-main"><b>文華堂老师</b><span>留言咨询号码、生辰与换号方向</span></span><span>›</span></button>'
   +'<div class="xj-empty">好友私信会出现在这里。和朋友聊得来，就互发消息吧。</div>';
 $("xjDmTeacher").addEventListener("click",function(){
-  openChat("xj-chat-teacher","文華堂老师",(store("xj-teacher-online")==="0"?"不在线 · 留言后回复":"在线 · 可文字 / 语音连麦"),"male-1");
+  openChat("xj-chat-teacher","文華堂老师",(store("xj-teacher-online")==="0"?"不在线 · 留言后回复":"在线 · 可文字 / 语音连麦"),myAvatarValue());
 });
 var ROOMS=[["闲聊大厅","随便聊聊，认识新朋友"],["星座夜话","每日星座与星盘话题"],["塔罗开牌局","抽到什么牌，一起看牌面"],["数字能量局","聊号码组合与换号心得"],["八字五行局","排盘练习，互相切磋"],["新人派对","新朋友先来这里打招呼"],["深夜语音电台","夜里语音聊聊心事"]];
 $("xjRoomList").innerHTML=ROOMS.map(function(r,i){
@@ -7747,7 +7762,8 @@ function renderProfile(){
   if(tags.length)meta+=(meta?" · ":"")+tags.map(function(x){return "#"+x;}).join(" ");
   $("xjMyMeta").textContent=meta;
   $("xjMyMeta").hidden=!meta;
-  document.querySelectorAll("[data-teacher-avatar]").forEach(function(el){el.innerHTML=cartoonAvatarSvg("male-1");});
+  document.querySelectorAll("[data-teacher-avatar]").forEach(function(el){el.innerHTML=profileAvatarHtml(p);});
+  if(typeof renderTeachers==="function")renderTeachers();
   var av=$("xjMyAvatar");
   av.innerHTML=profileAvatarHtml(p);av.style.background="none";
   $("xjNickInput").value=p.nick==="玄机阁朋友"?"":p.nick;
@@ -7775,6 +7791,7 @@ function renderProfile(){
     b.addEventListener("click",function(){
       var p2=profile();p2.avatarId=b.getAttribute("data-avatar-id");p2.img="";
       saveJson("xj-profile",p2);renderProfile();renderPosts();toast("头像已更新");
+      if(store("xj-teacher-registered")==="1")syncTeacherToCloud(true);
     });
   });
 }
@@ -7811,6 +7828,7 @@ $("xjAvaFile").addEventListener("change",function(){
       ctx.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,160,160);
       var p=profile();p.img=cv.toDataURL("image/jpeg",0.82);
       saveJson("xj-profile",p);renderProfile();renderPosts();toast("头像已更新");
+      if(store("xj-teacher-registered")==="1")syncTeacherToCloud(true);
     };
     img.src=reader.result;
   };
@@ -7910,7 +7928,7 @@ $("xjTarotBtn").addEventListener("click",function(){
     +'<button class="xj-btn ghost2" type="button" id="xjTarotTeacher">找老师深解</button></div></div>';
   $("xjTarotShare").addEventListener("click",function(){openShare("塔罗 · "+cat,lines);});
   $("xjTarotTeacher").addEventListener("click",function(){
-    openChat("xj-chat-teacher","文華堂老师","留言咨询 · 老师看到后回复","male-1");
+    openChat("xj-chat-teacher","文華堂老师","留言咨询 · 老师看到后回复",myAvatarValue());
     $("xjChatInput").value="我抽了塔罗（"+cat+(q?"："+q:"")+"），"+lines.join("；")+"。想请老师帮我深解。";
   });
 });
