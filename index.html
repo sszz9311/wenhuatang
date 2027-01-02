@@ -726,6 +726,11 @@
   .xj-list-item b{display:block;font-size:15.5px}
   .xj-list-item span{display:block;color:var(--ink2);font-size:13px;margin-top:3px;line-height:1.5}
   .xj-profile{display:flex;gap:14px;align-items:center}
+  .xj-my-bio{color:var(--ink2);font-size:14px;line-height:1.6;margin:5px 0 0;white-space:pre-wrap;word-break:break-word}
+  .xj-my-meta{color:var(--ink2);font-size:13px;line-height:1.6;margin:4px 0 0;word-break:break-word}
+  .xj-profile-form textarea.xj-input{min-height:84px;resize:vertical;line-height:1.6}
+  .xj-profile-form select.xj-input{appearance:auto}
+  .xj-form-note{color:var(--ink2);font-size:12.5px;line-height:1.6;margin:6px 0 0}
   .xj-plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
   .xj-plan{border:1.5px solid var(--line);border-radius:14px;padding:16px 12px;text-align:center;background:var(--card);cursor:pointer;font:inherit;color:inherit;width:100%}
   .xj-plan[aria-pressed="true"]{border-color:var(--red);background:var(--paper2)}
@@ -898,13 +903,28 @@
         <span class="xj-avatar" id="xjMyAvatar">玄</span>
         <div style="flex:1;min-width:0">
           <p class="xj-tname" id="xjMyName">玄机阁朋友</p>
-          <p class="xj-tspec" id="xjMySub">号码好不好，先测再说</p>
+          <p class="xj-my-bio" id="xjMyBio">号码好不好，先测再说</p>
+          <p class="xj-my-meta" id="xjMyMeta" hidden></p>
         </div>
         <button class="xj-btn ghost2" type="button" id="xjEditProfileBtn">改资料</button>
       </div>
-      <div id="xjProfileForm" hidden>
+      <div id="xjProfileForm" class="xj-profile-form" hidden>
         <label class="fld-label" for="xjNickInput">昵称</label>
-        <input class="xj-input" id="xjNickInput" type="text" maxlength="16" placeholder="给自己起个昵称">
+        <input class="xj-input" id="xjNickInput" type="text" maxlength="16" placeholder="给自己起个昵称" autocomplete="nickname">
+        <label class="fld-label" for="xjBioInput">个人简介</label>
+        <textarea class="xj-input" id="xjBioInput" maxlength="120" placeholder="介绍一下自己，如：2013年至今专注数字能量，手机号能量分析、八字排盘。号码好不好，先测再说。"></textarea>
+        <p class="xj-form-note">简介会显示在「我的」页顶部，请不要填写微信、电话等联系方式。</p>
+        <label class="fld-label" for="xjZodiacInput">星座</label>
+        <select class="xj-input" id="xjZodiacInput">
+          <option value="">未填写</option>
+          <option>白羊座</option><option>金牛座</option><option>双子座</option><option>巨蟹座</option>
+          <option>狮子座</option><option>处女座</option><option>天秤座</option><option>天蝎座</option>
+          <option>射手座</option><option>摩羯座</option><option>水瓶座</option><option>双鱼座</option>
+        </select>
+        <label class="fld-label" for="xjCityInput">所在城市</label>
+        <input class="xj-input" id="xjCityInput" type="text" maxlength="30" placeholder="如：深圳" autocomplete="address-level2">
+        <label class="fld-label" for="xjTagsInput">兴趣标签</label>
+        <input class="xj-input" id="xjTagsInput" type="text" maxlength="60" placeholder="如：数字能量、八字、塔罗（用顿号或逗号分开）">
         <label class="fld-label">头像</label>
         <div class="xj-ava-pick" id="xjAvaPick"></div>
         <div class="xj-crow">
@@ -7251,15 +7271,32 @@ renderPosts();
 /* ---------- 我的：资料 / 会员 / 邀请 ---------- */
 var AVA_COLORS=["#0d6e5c","#8c2f2f","#b8860b","#4a7298","#6a4a8c","#a34a3a"];
 function profile(){
-  return storeJson("xj-profile",{nick:"玄机阁朋友",ava:"玄",color:AVA_COLORS[0],img:""});
+  var p=storeJson("xj-profile",{nick:"玄机阁朋友",ava:"玄",color:AVA_COLORS[0],img:"",bio:"",zodiac:"",city:"",tags:""});
+  if(!p||typeof p!=="object")p={};
+  return {nick:p.nick||"玄机阁朋友",ava:p.ava||"",color:p.color||AVA_COLORS[0],img:p.img||"",
+    bio:p.bio||"",zodiac:p.zodiac||"",city:p.city||"",tags:p.tags||""};
+}
+function profileHasContact(text){
+  var t=String(text||"").replace(/[\s\-()（）]/g,"");
+  return /(微信|wechat|vx|v信|加我|私聊我|电话|手机|联系方式|telegram|whatsapp|signal|line|qq|邮箱|e-?mail|@|https?:|www\.|t\.me|1[3-9]\d{9}|\d{7,})/i.test(t);
 }
 function renderProfile(){
   var p=profile();
   $("xjMyName").textContent=p.nick;
+  $("xjMyBio").textContent=p.bio||"号码好不好，先测再说";
+  var meta=[p.zodiac,p.city].filter(Boolean).join(" · ");
+  var tags=String(p.tags||"").split(/[、,，;；]/).map(function(x){return x.trim();}).filter(Boolean);
+  if(tags.length)meta+=(meta?" · ":"")+tags.map(function(x){return "#"+x;}).join(" ");
+  $("xjMyMeta").textContent=meta;
+  $("xjMyMeta").hidden=!meta;
   var av=$("xjMyAvatar");
   if(p.img){av.innerHTML='<img src="'+p.img+'" alt="头像">';av.style.background="none";}
   else{av.textContent=p.ava||p.nick.charAt(0)||"玄";av.style.background=p.color||AVA_COLORS[0];}
   $("xjNickInput").value=p.nick==="玄机阁朋友"?"":p.nick;
+  $("xjBioInput").value=p.bio||"";
+  $("xjZodiacInput").value=p.zodiac||"";
+  $("xjCityInput").value=p.city||"";
+  $("xjTagsInput").value=p.tags||"";
   $("xjAvaPick").innerHTML=AVA_COLORS.map(function(c,i){
     return '<button type="button" data-ava="'+i+'" aria-pressed="'+(p.color===c&&!p.img)+'" style="background:'+c+'" aria-label="头像颜色">'
       +esc(p.nick.charAt(0)||"玄")+"</button>";
@@ -7276,8 +7313,19 @@ $("xjEditProfileBtn").addEventListener("click",function(){
 });
 $("xjSaveProfileBtn").addEventListener("click",function(){
   var nick=$("xjNickInput").value.trim();
+  var bio=$("xjBioInput").value.trim();
+  var city=$("xjCityInput").value.trim();
+  var tags=$("xjTagsInput").value.trim();
+  if(profileHasContact(bio)||profileHasContact(city)||profileHasContact(tags)){
+    toast("简介、城市和标签里不能留微信、电话等联系方式，请删掉后再保存");
+    return;
+  }
   var p=profile();
   if(nick){p.nick=nick;p.ava=nick.charAt(0);}
+  p.bio=bio;
+  p.zodiac=$("xjZodiacInput").value;
+  p.city=city;
+  p.tags=tags;
   saveJson("xj-profile",p);renderProfile();renderPosts();
   $("xjProfileForm").hidden=true;toast("资料已保存");
 });
