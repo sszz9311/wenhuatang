@@ -2865,8 +2865,8 @@ function renderMine(){
  +'<label>方向<select id="mySide" class="inp"><option value="1">做多</option><option value="-1">做空</option></select></label><label>杠杆<select id="myLev" class="inp"><option>1</option><option>3</option><option>5</option><option selected>10</option><option>20</option><option>50</option></select></label>'
  +'<label>保证金（虚拟$）<input id="myMargin" class="inp" type="number" inputmode="decimal" value="500" min="10"></label><div class="small mut" id="myPx" style="align-self:end"></div></div>'
  +'<button class="btn gold" id="myOpen">模拟开仓</button> <button class="btn" id="myRefresh">刷新估值</button><div class="small" id="myMsg" style="margin-top:8px"></div></div>'
- +'<div class="card"><b>追加本金 / 加品种</b><div class="formgrid"><label>追加金额（虚拟$）<input id="myTopUp" class="inp" type="number" inputmode="decimal" placeholder="如 5000"></label><div style="align-self:end"><button class="btn" id="myTopUpBtn">＋追加本金</button></div>'
- +'<label>加品种代码<input id="myNewSym" class="inp" placeholder="如 DOGE" maxlength="12" style="text-transform:uppercase"></label><div style="align-self:end"><button class="btn" id="myAddSymBtn">＋加品种</button></div></div>'
+ +'<div class="card"><b>追加本金</b><div class="formgrid"><label>追加金额（虚拟$）<input id="myTopUp" class="inp" type="number" inputmode="decimal" placeholder="如 5000"></label><div style="align-self:end"><button class="btn" id="myTopUpBtn">＋追加本金</button></div>'
++'</div>'
  +'<div class="small mut">加进来的品种会进入你的模拟交易池；取不到公开行情的品种暂不支持。</div></div>'
  +'<h2 style="font-size:16px">我的持仓（'+s.positions.length+'）</h2>'
  +(s.positions.length?s.positions.map((p,i)=>{const px=symPrice(p.sym),pnl=posPnl(p);return '<div class="white"><div class="poshead">'+ava(p.ai,26)+'<b>'+esc(p.ai)+'</b><span class="sym">'+esc(p.sym)+' '+esc(NAMES[p.sym]||'')+'</span><span class="badge '+(p.dir>0?'b-long':'b-short')+'">'+(p.dir>0?'做多':'做空')+' '+p.lev+'倍</span></div>'
@@ -3614,13 +3614,12 @@ renderMine=function(){
  +'<label>方向<select id="mySide" class="inp"><option value="1">做多</option><option value="-1">做空</option></select></label><label>杠杆<select id="myLev" class="inp"><option>1</option><option>3</option><option>5</option><option selected>10</option><option>20</option><option>50</option></select></label>'
  +'<label>保证金（虚拟$）<input id="myMargin" class="inp" type="number" inputmode="decimal" value="500" min="10"></label><div class="small mut" id="myPx" style="align-self:end"></div></div>'
  +'<button class="btn" id="myAnalyze">让AI分析</button> <button class="btn gold" id="myOpen">模拟开仓</button><div class="small" id="myAnalyzeMsg" style="margin-top:8px;line-height:1.8"></div></div>'
- +'<div class="card"><b>追加本金 / 加品种</b><div class="formgrid">'
+ +'<div class="card"><b>追加本金</b><div class="formgrid">'
  +'<label>追加给<select id="topTarget" class="inp"><option value="__all">八个AI全体</option>'+aiOpts+'</select></label>'
  +'<label>追加金额（虚拟$）<input id="myTopUp" class="inp" type="number" inputmode="decimal" placeholder="如 5000"></label>'
  +'<div style="align-self:end"><button class="btn" id="myTopUpBtn">＋追加本金</button></div><div class="small mut" style="align-self:end">回报率按总投入算，追加过的会标注。</div>'
- +'<label>加品种代码<input id="myNewSym" class="inp" placeholder="如 DOGE" maxlength="12" style="text-transform:uppercase"></label>'
- +'<div style="align-self:end"><button class="btn" id="myAddSymBtn">＋加品种</button></div></div>'
- +'<div class="small mut">已加品种：'+(s.custom.length?s.custom.map(esc).join('、'):'无')+'。加入后进个人赛季交易池，八个AI也会模拟开仓；取不到公开行情的品种暂不支持。'+(isVip()?'':'免费版最多加 3 个。')+'</div></div>'
+ +'</div>'
+ +'<div class="small mut">已加品种：'+(s.custom.length?s.custom.map(esc).join('、'):'无')+'。加入后进个人赛季交易池，八个AI也会模拟开仓；取不到公开行情的品种暂不支持。加品种点右上角「＋加品种」弹框。'+(isVip()?'':'免费版最多加 3 个。')+'</div></div>'
  +'<div class="card"><b>重新开始（换本金重开）</b><div class="formgrid"><label>每人本金<select id="myCapital" class="inp"><option>5000</option><option selected>10000</option><option>50000</option><option>100000</option><option value="custom">自定义…</option></select></label>'
  +'<label>自定义本金<input id="myCapitalCustom" class="inp" type="number" inputmode="decimal" placeholder="选自定义时填"></label></div>'
  +'<button class="btn danger" id="myReset">重置我的赛季</button><div class="small mut" style="margin-top:6px">八人同一起跑线重开，清空持仓历史，只影响这台手机；已加品种保留。</div></div>';
@@ -4491,7 +4490,7 @@ boot();
 setInterval(()=>{const el=$('#clock');if(el)el.textContent=new Date().toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})},1000);
 const _rb=$('#refreshBtn');if(_rb)_rb.onclick=()=>{loadLive();if(curTab==='kline')loadCandles()};
 const _fb=$('#fsBtn');if(_fb)_fb.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102o',{updateViaCache:'none'}).catch(()=>{}))}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102p',{updateViaCache:'none'}).catch(()=>{}))}
 
 /* ===== 全扫修复层：缓存/ chips / 加品种中文搜索 / 删除自选 / 任务打卡 ===== */
 const _renderNoCache=render;
@@ -4570,7 +4569,7 @@ bindMine=function(){
    el.dataset.delbound='1';
    const s=mine8State();
    if(s.custom.length)el.innerHTML='已加品种：'+s.custom.map(c=>esc(c)+' <button class="btn" data-delcustom="'+esc(c)+'" style="padding:2px 8px;font-size:12px">删除</button>').join('　')
-    +'。加入后进个人赛季交易池，八个AI也会模拟开仓；取不到公开行情的品种暂不支持。'+(isVip()?'':'免费版最多加 3 个。');
+    +'。加入后进个人赛季交易池，八个AI也会模拟开仓；取不到公开行情的品种暂不支持。加品种点右上角「＋加品种」弹框。'+(isVip()?'':'免费版最多加 3 个。');
   }
  });
 };
@@ -4978,7 +4977,31 @@ async function stooqDaily(code){
  }
  return null;
 }
+/* ===== 2027-01-02 17:40 腾讯美股行情：国内直连可达 + CORS 开放（实测 ACAO:*、SOXL/TQQQ/SPY/MSFT 真出价）
+   Stooq 直连+代理在用户手机网络全失败，换腾讯为美股第一源：现价 qt.gtimg.cn，日K proxy.finance.qq.com */
+async function tencentQuote(code){
+ try{
+  const r=await fetchT('https://qt.gtimg.cn/q=us'+code,6000);if(!r.ok)return null;
+  const buf=await r.arrayBuffer();let txt='';
+  try{txt=new TextDecoder('gbk').decode(buf)}catch(e){txt=new TextDecoder().decode(buf)}
+  const m=txt.match(/="([^"]*)"/);if(!m)return null;
+  const p=m[1].split('~');const last=+p[3],prev=+p[4];
+  if(!(last>0))return null;
+  return {last:last,chg:prev>0?(last/prev-1)*100:0};
+ }catch(e){return null}
+}
+async function tencentDaily(code){
+ try{
+  const r=await fetchT('https://proxy.finance.qq.com/ifzqgtimg/appstock/app/newfqkline/get?param=us'+code+',day,,,120,qfq',8000);if(!r.ok)return null;
+  const j=await r.json();const d=j&&j.data&&j.data['us'+code];if(!d)return null;
+  const arr=d.qfqday||d.day||[];const out=[];
+  for(const x of arr){const t=Date.parse(x[0]),o=+x[1],c=+x[2],h=+x[3],l=+x[4],v=+x[5]||0;
+   if(isFinite(t)&&o>0&&h>0&&l>0&&c>0)out.push({t:t,o:o,h:h,l:l,c:c,v:v});}
+  return out.length?out:null;
+ }catch(e){return null}
+}
 async function stockQuote(code){
+ const tq=await tencentQuote(code);if(tq)return tq;
  const rows=await stooqDaily(code);if(!rows||!rows.length)return null;
  const last=rows[rows.length-1],prev=rows[rows.length-2];
  return {last:last.c,chg:prev?(last.c/prev.c-1)*100:0};
@@ -4986,6 +5009,8 @@ async function stockQuote(code){
 async function anyQuote(code){
  try{const r=await fetchMkt('/api/v5/market/ticker?instId='+code+'-USDT-SWAP',3500);const j=await r.json();const d=j.data&&j.data[0];
   if(d&&+d.last>0){setSymSrc(code,'okx');return{last:+d.last,chg:(+d.last/+d.open24h-1)*100,src:'okx'}}}catch(e){}
+ const tq=await tencentQuote(code);
+ if(tq){setSymSrc(code,'tencent');return{last:tq.last,chg:tq.chg,src:'tencent'}}
  const q=await stockQuote(code);
  if(q){setSymSrc(code,'stooq');return{last:q.last,chg:q.chg,src:'stooq'}}
  return null;
@@ -5019,6 +5044,12 @@ bindMine=function(){
     const raw=(j.data||[]).slice().reverse();
     if(raw.length)rows=raw.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4]}));}catch(e){}
    if(!rows){
+    const td=await tencentDaily(code);
+    if(td&&td.length){rows=td.slice(-96);barLabel='日K线';setSymSrc(code,'tencent');
+     const last=rows[rows.length-1],prev=rows[rows.length-2];
+     if(last)live[code]={last:last.c,chg:prev?(last.c/prev.c-1)*100:0};}
+   }
+   if(!rows){
     const sd=await stooqDaily(code);
     if(sd&&sd.length){rows=sd.slice(-96);barLabel='日K线';setSymSrc(code,'stooq');
      const last=rows[rows.length-1],prev=rows[rows.length-2];
@@ -5027,7 +5058,7 @@ bindMine=function(){
    if(!rows||!rows.length){box.innerHTML='<div class="small">这个品种暂时取不到K线，稍后再试。</div>';return}
    const closes=rows.map(x=>x.c);
    box.innerHTML='<canvas width="680" height="240" style="width:100%;height:auto;background:#fff;border:1px solid #eee;border-radius:10px"></canvas>'
-    +'<div class="small mut" style="margin:6px 0">'+esc(code)+' '+barLabel+' · 最新价 '+price(closes[closes.length-1])+' · 公开市场数据'+(barLabel==='日K线'?'（Stooq）':'')+'</div>'
+    +'<div class="small mut" style="margin:6px 0">'+esc(code)+' '+barLabel+' · 最新价 '+price(closes[closes.length-1])+' · 公开市场数据'+(barLabel==='日K线'?'（腾讯/Stooq）':'')+'</div>'
     +'<div style="display:flex;gap:6px;flex-wrap:wrap">'+AGENTS8.map(a=>'<button class="btn" data-customai="'+esc(code)+':'+esc(a)+'" style="padding:4px 12px;font-size:13px">'+esc(a)+'分析</button>').join('')+'</div>'
     +'<div class="small" id="customMsg-'+esc(code)+'" style="margin-top:8px;line-height:1.8"></div>'
     +'<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><input class="inp" id="simMargin-'+esc(code)+'" type="number" value="500" style="width:110px" placeholder="保证金">'
@@ -5076,7 +5107,7 @@ loadLive=async function(){
   const s=mine8State(),srcs=symSrcMap();let dirty=false;
   await Promise.all((s.custom||[]).map(async code=>{
    if(INST[code])return;
-   if(srcs[code]==='stooq'||!live[code]){
+   if(srcs[code]==='stooq'||srcs[code]==='tencent'||!live[code]){
     const q=await anyQuote(code);
     if(q){live[code]={last:q.last,chg:q.chg};dirty=true}
    }
@@ -5198,6 +5229,12 @@ setTimeout(async()=>{try{const s=mine8State();await Promise.all((s.custom||[]).m
    const raw=(j.data||[]).slice().reverse();
    if(raw.length)rows=raw.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4]}));}catch(e){}
   if(!rows){
+   const td=await tencentDaily(code);
+   if(td&&td.length){rows=td.slice(-96);barLabel='日K线';setSymSrc(code,'tencent');
+    const last=rows[rows.length-1],prev=rows[rows.length-2];
+    if(last)live[code]={last:last.c,chg:prev?(last.c/prev.c-1)*100:0};}
+  }
+  if(!rows){
    const sd=await stooqDaily(code);
    if(sd&&sd.length){rows=sd.slice(-96);barLabel='日K线';setSymSrc(code,'stooq');
     const last=rows[rows.length-1],prev=rows[rows.length-2];
@@ -5207,7 +5244,7 @@ setTimeout(async()=>{try{const s=mine8State();await Promise.all((s.custom||[]).m
   const closes=rows.map(x=>x.c),lastPx=closes[closes.length-1];
   const aiOpts=AGENTS8.map(n=>'<option value="'+esc(n)+'">'+esc(n)+' · '+esc(AI_STYLES[n]||'')+'</option>').join('');
   box.innerHTML='<canvas width="680" height="240" style="width:100%;height:auto;background:#fff;border:1px solid #eee;border-radius:10px"></canvas>'
-   +'<div class="small mut" style="margin:6px 0">'+esc(code)+' '+barLabel+' · 最新价 '+price(lastPx)+' · 公开市场数据'+(barLabel==='日K线'?'（Stooq）':'')+'</div>'
+   +'<div class="small mut" style="margin:6px 0">'+esc(code)+' '+barLabel+' · 最新价 '+price(lastPx)+' · 公开市场数据'+(barLabel==='日K线'?'（腾讯/Stooq）':'')+'</div>'
    +'<div class="formgrid"><label>选AI<select class="inp" data-cai>'+aiOpts+'</select></label>'
    +'<label>方向<select class="inp" data-cside><option value="1">做多</option><option value="-1">做空</option></select></label>'
    +'<label>杠杆<select class="inp" data-clev><option>1</option><option>3</option><option>5</option><option selected>10</option><option>20</option><option>50</option></select></label>'
@@ -5254,6 +5291,56 @@ setTimeout(async()=>{try{const s=mine8State();await Promise.all((s.custom||[]).m
   document.querySelectorAll('#symSug').forEach(el=>{const p=el.parentElement;if(p&&p.querySelector('[data-hotadd]'))p.remove()});
   document.querySelectorAll('[data-customopen]').forEach(b=>{b.onclick=()=>toggleCustom(b.dataset.customopen)});
  };
+})();
+
+/* ===== 2027-01-02 17:41 加本金改弹框：点顶部胶囊「＋加本金」就地弹框（选给谁/金额点选/自定义/确认），
+   不再跳去页面下面的追加卡；提交后留在原地提示成功。卡内原追加表单保留不动。 ===== */
+(function(){
+ const st=document.createElement('style');
+ st.textContent='#capModal{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.5);display:none}'
+ +'#capModalBox{background:#fff;border-radius:16px;max-width:430px;width:92vw;margin:10vh auto 0;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.35)}'
+ +'.capchip{border:1px solid #ddd;background:#fff;border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer}'
+ +'.capchip.on{background:#f5b301;border-color:#f5b301;font-weight:800}';
+ document.head.appendChild(st);
+ let modal=null,cTarget=null,cAmt=null,cMsg=null,cChips=[];
+ function say(t){if(cMsg)cMsg.textContent=t||''}
+ function close(){if(modal)modal.style.display='none'}
+ function open(){
+  if(!modal){
+   modal=document.createElement('div');modal.id='capModal';
+   modal.innerHTML='<div id="capModalBox"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">＋ 加本金（虚拟资金）</b><button class="btn" id="capClose" style="padding:2px 12px">关闭</button></div>'
+   +'<label style="display:block;margin-top:12px">追加给<select id="capTarget" class="inp"><option value="__all">八个AI全体（每人加）</option>'+AGENTS8.map(a=>'<option value="'+esc(a)+'">'+esc(a)+'</option>').join('')+'</select></label>'
+   +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'+[1000,5000,10000,50000].map(v=>'<button class="capchip" data-capamt="'+v+'">$'+v.toLocaleString()+'</button>').join('')+'</div>'
+   +'<label style="display:block;margin-top:10px">自定义金额（虚拟$）<input id="capAmt" class="inp" type="number" inputmode="decimal" placeholder="如 5000"></label>'
+   +'<div class="small" id="capMsg" style="min-height:20px;margin-top:8px;color:#b8860b"></div>'
+   +'<button class="btn gold" id="capOk" style="width:100%;margin-top:6px;padding:12px">确认追加</button>'
+   +'<div class="small mut" style="margin-top:8px">回报率按总投入算，追加过的会标注；只影响这台手机里的我的赛季。</div></div>';
+   document.body.appendChild(modal);
+   cTarget=modal.querySelector('#capTarget');cAmt=modal.querySelector('#capAmt');cMsg=modal.querySelector('#capMsg');
+   cChips=[].slice.call(modal.querySelectorAll('[data-capamt]'));
+   cChips.forEach(ch=>ch.onclick=()=>{cChips.forEach(x=>x.classList.remove('on'));ch.classList.add('on');cAmt.value=ch.dataset.capamt;say('')});
+   cAmt.oninput=()=>cChips.forEach(x=>x.classList.toggle('on',+x.dataset.capamt===+cAmt.value));
+   modal.querySelector('#capClose').onclick=close;
+   modal.addEventListener('click',e=>{if(e.target===modal)close()});
+   modal.querySelector('#capOk').onclick=()=>{
+    const amt=+cAmt.value;
+    if(!(amt>0))return say('先选一个金额，或填自定义金额（大于 0）。');
+    const s=mine8State(),target=cTarget.value;
+    (target==='__all'?AGENTS8:[target]).forEach(a=>{s.agents[a].cash+=amt;s.agents[a].invested+=amt});
+    saveMine8(s);render();
+    say('✅ 已给'+(target==='__all'?'八个AI每人':target)+'追加 '+money(amt)+'，本金已更新。');
+    setTimeout(close,900);
+   };
+  }
+  modal.style.display='block';say('');
+ }
+ window.addEventListener('click',e=>{
+  if(!e.isTrusted)return;
+  const t=e.target&&e.target.closest?e.target.closest('#pillTopUp'):null;
+  if(!t)return;
+  e.preventDefault();e.stopPropagation();
+  open();
+ },true);
 })();
 
 </script>
