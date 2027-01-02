@@ -2876,7 +2876,7 @@ function showInstall(){
  const bar=$('#installBar'),txt=$('#installText'),btn=$('#installBtn');
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
  const wechat=/micromessenger/i.test(navigator.userAgent);
- if(wechat){txt.textContent='📱 点右上角…在浏览器打开，再添加到主屏幕';btn.style.display='none';bar.style.display='flex'}
+ if(wechat){bar.style.display='none';return} // 微信里不显示添加主屏幕提示
  else if(deferredPrompt){txt.textContent='📱 装到桌面，像APP全屏打开';btn.style.display='';bar.style.display='flex'}
  else if(ios){txt.innerHTML='📱 装到桌面：分享 → 添加到主屏幕';bar.style.display='flex'}
  else{txt.innerHTML='📱 装到桌面：菜单⋮ → 添加到主屏幕';bar.style.display='flex'}
@@ -2885,7 +2885,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPro
 $('#installBtn').onclick=async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$('#installBar').style.display='none'};
 $('#installX').onclick=()=>{localStorage.setItem('installDismissed','1');$('#installBar').style.display='none'};
 setTimeout(showInstall,1200);
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102b',{updateViaCache:'none'}).catch(()=>{}))}
 </script>
 </body>
 </html>
