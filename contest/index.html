@@ -3614,15 +3614,9 @@ renderMine=function(){
  +'<label>方向<select id="mySide" class="inp"><option value="1">做多</option><option value="-1">做空</option></select></label><label>杠杆<select id="myLev" class="inp"><option>1</option><option>3</option><option>5</option><option selected>10</option><option>20</option><option>50</option></select></label>'
  +'<label>保证金（虚拟$）<input id="myMargin" class="inp" type="number" inputmode="decimal" value="500" min="10"></label><div class="small mut" id="myPx" style="align-self:end"></div></div>'
  +'<button class="btn" id="myAnalyze">让AI分析</button> <button class="btn gold" id="myOpen">模拟开仓</button><div class="small" id="myAnalyzeMsg" style="margin-top:8px;line-height:1.8"></div></div>'
- +'<div class="card"><b>追加本金</b><div class="formgrid">'
- +'<label>追加给<select id="topTarget" class="inp"><option value="__all">八个AI全体</option>'+aiOpts+'</select></label>'
- +'<label>追加金额（虚拟$）<input id="myTopUp" class="inp" type="number" inputmode="decimal" placeholder="如 5000"></label>'
- +'<div style="align-self:end"><button class="btn" id="myTopUpBtn">＋追加本金</button></div><div class="small mut" style="align-self:end">回报率按总投入算，追加过的会标注。</div>'
- +'</div>'
- +'<div class="small mut">已加品种：'+(s.custom.length?s.custom.map(esc).join('、'):'无')+'。加入后进个人赛季交易池，八个AI也会模拟开仓；取不到公开行情的品种暂不支持。加品种点右上角「＋加品种」弹框。'+(isVip()?'':'免费版最多加 3 个。')+'</div></div>'
- +'<div class="card"><b>重新开始（换本金重开）</b><div class="formgrid"><label>每人本金<select id="myCapital" class="inp"><option>5000</option><option selected>10000</option><option>50000</option><option>100000</option><option value="custom">自定义…</option></select></label>'
+ +'<details class="card"><summary style="cursor:pointer;font-weight:700">🔄 重新开始（换本金重开）<span class="small mut" style="font-weight:400"> · 点开设置</span></summary><div class="formgrid" style="margin-top:10px"><label>每人本金<select id="myCapital" class="inp"><option>5000</option><option selected>10000</option><option>50000</option><option>100000</option><option value="custom">自定义…</option></select></label>'
  +'<label>自定义本金<input id="myCapitalCustom" class="inp" type="number" inputmode="decimal" placeholder="选自定义时填"></label></div>'
- +'<button class="btn danger" id="myReset">重置我的赛季</button><div class="small mut" style="margin-top:6px">八人同一起跑线重开，清空持仓历史，只影响这台手机；已加品种保留。</div></div>';
+ +'<button class="btn danger" id="myReset">重置我的赛季</button><div class="small mut" style="margin-top:6px">八人同一起跑线重开，清空持仓历史，只影响这台手机；已加品种保留。</div></details>';
  return h;
 };
 RENDER.mine=renderMine;
@@ -4072,14 +4066,14 @@ renderMine=function(){
   '<label>品种<select id="mySym" class="inp">'+grouped+'</select></label>');
  /* 个人期权链 */
  const u=usUserState();
- h+='<div class="card" id="mineOptCard"><b>🎯 我的期权（个人期权链）</b>'
+ h+='<details class="card" id="mineOptCard"><summary style="cursor:pointer;font-weight:700">🎯 我的期权（个人期权链）<span class="small mut" style="font-weight:400"> · 点开买期权</span></summary>'
  +'<div class="small mut" style="margin:6px 0;line-height:1.7">美股标准期权模拟估算，不是券商报价；买入进我的美股期权账户（可用 '+money(u.cash)+'），在期权页「美股期权」里看持仓。</div>'
  +'<div class="formgrid"><label>标的<select id="mineOptSym" class="inp">'+US_SYMS.map(x=>'<option value="'+x+'">'+x+' '+esc(NAMES[x]||'')+'</option>').join('')+'</select></label>'
  +'<label>方向<select id="mineOptKind" class="inp"><option value="CALL">看涨</option><option value="PUT">看跌</option></select></label>'
  +'<label>行权价（留空=平值附近）<input id="mineOptStrike" class="inp" type="number" inputmode="decimal" placeholder="自动"></label>'
  +'<label>张数<input id="mineOptN" class="inp" type="number" inputmode="numeric" value="1" min="1" max="50"></label></div>'
  +'<button class="btn gold" id="mineOptBuy">模拟买入期权</button> <button class="btn" id="mineOptGo">去期权页看完整期权链</button>'
- +'<div class="small" id="mineOptMsg" style="margin-top:8px;line-height:1.8"></div></div>';
+ +'<div class="small" id="mineOptMsg" style="margin-top:8px;line-height:1.8"></div></details>';
  return h;
 };
 RENDER.mine=renderMine;
@@ -4490,7 +4484,7 @@ boot();
 setInterval(()=>{const el=$('#clock');if(el)el.textContent=new Date().toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})},1000);
 const _rb=$('#refreshBtn');if(_rb)_rb.onclick=()=>{loadLive();if(curTab==='kline')loadCandles()};
 const _fb=$('#fsBtn');if(_fb)_fb.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()};
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102q',{updateViaCache:'none'}).catch(()=>{}))}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js?v=20270102r',{updateViaCache:'none'}).catch(()=>{}))}
 
 /* ===== 全扫修复层：缓存/ chips / 加品种中文搜索 / 删除自选 / 任务打卡 ===== */
 const _renderNoCache=render;
@@ -4793,6 +4787,10 @@ bindMine=function(){
  const aiCardEl=document.querySelector('#myAI')&&document.querySelector('#myAI').closest('.card');
  const msgEl=$('#myMsg');
  if(aiCardEl&&msgEl&&msgEl.parentNode)msgEl.parentNode.insertBefore(aiCardEl,msgEl.nextSibling);
+ /* 2027-01-02 17:51 用户排行榜靠上醒目：挪到挑AI分析卡（内含品种池）紧下面，
+    不再被追加本金/重新开始/我的期权等大卡压到最底下（追加卡已删、后两张已折叠） */
+ const ubEl=$('#userBoard');
+ if(ubEl&&aiCardEl&&aiCardEl.parentNode)aiCardEl.parentNode.insertBefore(ubEl,aiCardEl.nextSibling);
  /* 自选品种展开 + 我的模拟账户 */
  {
   const card=aiCardEl;
@@ -4800,7 +4798,7 @@ bindMine=function(){
   if(card&&s.custom.length&&!$('#customPool')){
    const d=document.createElement('div');d.id='customPool';d.className='card';
    d.innerHTML='<div class="small" style="margin-top:10px"><b>我的品种池（自选 '+s.custom.length+'）</b> 点品种看K线、挑AI分析、模拟下单</div>'
-    +s.custom.map(c=>'<div style="border-top:1px solid #eee;padding:8px 0"><button class="btn" data-customopen="'+esc(c)+'" style="width:100%;text-align:left">'+esc(c)+' '+(live[c]?price(live[c].last)+' <span class="'+cls(live[c].chg)+'">'+pct(live[c].chg)+'</span>':'')+'　展开 ▾</button>'
+    +s.custom.map(c=>'<div style="border-top:1px solid #eee;padding:8px 0"><div style="display:flex;gap:6px;align-items:center"><button class="btn" data-customopen="'+esc(c)+'" style="flex:1;text-align:left">'+esc(c)+' '+(live[c]?price(live[c].last)+' <span class="'+cls(live[c].chg)+'">'+pct(live[c].chg)+'</span>':'')+'　展开 ▾</button><button class="btn" data-delcustom="'+esc(c)+'" style="padding:4px 10px;font-size:12px">删除</button></div>'
      +'<div id="custom-'+esc(c)+'" style="display:none;margin-top:8px"></div></div>').join('');
    card.appendChild(d);
    d.querySelectorAll('[data-customopen]').forEach(b=>b.onclick=async()=>{
@@ -5010,6 +5008,29 @@ async function stockQuote(code){
  const last=rows[rows.length-1],prev=rows[rows.length-2];
  return {last:last.c,chg:prev?(last.c/prev.c-1)*100:0};
 }
+/* ===== 2027-01-02 17:48 自选品种K线主源改 OKX 永续 candles（实测 SOXL-USDT-SWAP 有合约：
+   ticker code=0、1D candles 60 根、15m 100 根、CORS 回显 Origin 可用，与主K线同源）。
+   原链 OKX 15分失败就落腾讯 newfqkline，而它只回 1 根日K，画出来是一条粗棒。
+   新链：OKX 15分(≥10根) → OKX 日K 60根 → 腾讯日K(≥10根才用) → Stooq 日K(≥10根)；
+   哪个源都凑不够 10 根就明确报取不到，不再拿 1 根假装有K线。现价仍走 anyQuote（腾讯）。 */
+async function okxCandles(code,bar,limit){
+ try{const r=await fetchMkt('/api/v5/market/candles?instId='+code+'-USDT-SWAP&bar='+bar+'&limit='+limit,6000);const j=await r.json();
+  const raw=(j.data||[]).slice().reverse();
+  const rows=raw.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]||0})).filter(x=>x.o>0&&x.h>0&&x.l>0&&x.c>0);
+  return rows.length>=10?rows:null;
+ }catch(e){return null}
+}
+async function customKlines(code){
+ let rows=await okxCandles(code,'15m',96);
+ if(rows)return{rows:rows,label:'15分K线',src:'okx',srcName:'OKX'};
+ rows=await okxCandles(code,'1D',60);
+ if(rows)return{rows:rows,label:'日K线',src:'okx',srcName:'OKX'};
+ const td=await tencentDaily(code);
+ if(td&&td.length>=10)return{rows:td.slice(-96),label:'日K线',src:'tencent',srcName:'腾讯'};
+ const sd=await stooqDaily(code);
+ if(sd&&sd.length>=10)return{rows:sd.slice(-96),label:'日K线',src:'stooq',srcName:'Stooq'};
+ return null;
+}
 async function anyQuote(code){
  try{const r=await fetchMkt('/api/v5/market/ticker?instId='+code+'-USDT-SWAP',3500);const j=await r.json();const d=j.data&&j.data[0];
   if(d&&+d.last>0){setSymSrc(code,'okx');return{last:+d.last,chg:(+d.last/+d.open24h-1)*100,src:'okx'}}}catch(e){}
@@ -5037,32 +5058,21 @@ bindMine=function(){
   live[code]={last:q.last,chg:q.chg};liveTs=Date.now();
   s.custom.push(code);saveMine8(s);render();
  };
- /* 自选品种展开看K线：先 OKX 15分，取不到改 Stooq 日K */
+ /* 自选品种展开看K线：走 customKlines（OKX 15分→OKX 日K→腾讯日K→Stooq，≥10根才用） */
  document.querySelectorAll('[data-customopen]').forEach(b=>{
   b.onclick=async()=>{
    const code=b.dataset.customopen,box=document.getElementById('custom-'+code);if(!box)return;
    if(box.style.display!=='none'){box.style.display='none';return}
    box.style.display='block';box.innerHTML='<div class="small mut">K线加载中…</div>';
-   let rows=null,barLabel='15分K线';
-   try{const r=await fetchMkt('/api/v5/market/candles?instId='+code+'-USDT-SWAP&bar=15m&limit=96',3500);const j=await r.json();
-    const raw=(j.data||[]).slice().reverse();
-    if(raw.length)rows=raw.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4]}));}catch(e){}
-   if(!rows){
-    const td=await tencentDaily(code);
-    if(td&&td.length){rows=td.slice(-96);barLabel='日K线';setSymSrc(code,'tencent');
-     const last=rows[rows.length-1],prev=rows[rows.length-2];
-     if(last)live[code]={last:last.c,chg:prev?(last.c/prev.c-1)*100:0};}
-   }
-   if(!rows){
-    const sd=await stooqDaily(code);
-    if(sd&&sd.length){rows=sd.slice(-96);barLabel='日K线';setSymSrc(code,'stooq');
-     const last=rows[rows.length-1],prev=rows[rows.length-2];
-     if(last)live[code]={last:last.c,chg:prev?(last.c/prev.c-1)*100:0};}
-   }
+   let rows=null,barLabel='15分K线',srcName='';
+   const kk=await customKlines(code);
+   if(kk){rows=kk.rows;barLabel=kk.label;srcName=kk.srcName;setSymSrc(code,kk.src);
+    const last=rows[rows.length-1],prev=rows[rows.length-2];
+    if(last)live[code]={last:last.c,chg:prev?(last.c/prev.c-1)*100:0};}
    if(!rows||!rows.length){box.innerHTML='<div class="small">这个品种暂时取不到K线，稍后再试。</div>';return}
    const closes=rows.map(x=>x.c);
    box.innerHTML='<canvas width="680" height="240" style="width:100%;height:auto;background:#fff;border:1px solid #eee;border-radius:10px"></canvas>'
-    +'<div class="small mut" style="margin:6px 0">'+esc(code)+' '+barLabel+' · 最新价 '+price(closes[closes.length-1])+' · 公开市场数据'+(barLabel==='日K线'?'（腾讯/Stooq）':'')+'</div>'
+    +'<div class="small mut" style="margin:6px 0">'+esc(code)+' '+barLabel+' · 最新价 '+price(closes[closes.length-1])+' · 公开市场数据'+(srcName?'（'+srcName+'）':'')+'</div>'
     +'<div style="display:flex;gap:6px;flex-wrap:wrap">'+AGENTS8.map(a=>'<button class="btn" data-customai="'+esc(code)+':'+esc(a)+'" style="padding:4px 12px;font-size:13px">'+esc(a)+'分析</button>').join('')+'</div>'
     +'<div class="small" id="customMsg-'+esc(code)+'" style="margin-top:8px;line-height:1.8"></div>'
     +'<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><input class="inp" id="simMargin-'+esc(code)+'" type="number" value="500" style="width:110px" placeholder="保证金">'
@@ -5228,27 +5238,16 @@ setTimeout(async()=>{try{const s=mine8State();await Promise.all((s.custom||[]).m
   const box=document.getElementById('custom-'+code);if(!box)return;
   if(box.style.display!=='none'){box.style.display='none';return}
   box.style.display='block';box.innerHTML='<div class="small mut">K线加载中…</div>';
-  let rows=null,barLabel='15分K线';
-  try{const r=await fetchMkt('/api/v5/market/candles?instId='+code+'-USDT-SWAP&bar=15m&limit=96',3500);const j=await r.json();
-   const raw=(j.data||[]).slice().reverse();
-   if(raw.length)rows=raw.map(x=>({t:+x[0],o:+x[1],h:+x[2],l:+x[3],c:+x[4]}));}catch(e){}
-  if(!rows){
-   const td=await tencentDaily(code);
-   if(td&&td.length){rows=td.slice(-96);barLabel='日K线';setSymSrc(code,'tencent');
-    const last=rows[rows.length-1],prev=rows[rows.length-2];
-    if(last)live[code]={last:last.c,chg:prev?(last.c/prev.c-1)*100:0};}
-  }
-  if(!rows){
-   const sd=await stooqDaily(code);
-   if(sd&&sd.length){rows=sd.slice(-96);barLabel='日K线';setSymSrc(code,'stooq');
-    const last=rows[rows.length-1],prev=rows[rows.length-2];
-    if(last)live[code]={last:last.c,chg:prev?(last.c/prev.c-1)*100:0};}
-  }
+  let rows=null,barLabel='15分K线',srcName='';
+  const kk=await customKlines(code);
+  if(kk){rows=kk.rows;barLabel=kk.label;srcName=kk.srcName;setSymSrc(code,kk.src);
+   const last=rows[rows.length-1],prev=rows[rows.length-2];
+   if(last)live[code]={last:last.c,chg:prev?(last.c/prev.c-1)*100:0};}
   if(!rows||!rows.length){box.innerHTML='<div class="small">这个品种暂时取不到K线，稍后再试。</div>';return}
   const closes=rows.map(x=>x.c),lastPx=closes[closes.length-1];
   const aiOpts=AGENTS8.map(n=>'<option value="'+esc(n)+'">'+esc(n)+' · '+esc(AI_STYLES[n]||'')+'</option>').join('');
   box.innerHTML='<canvas width="680" height="240" style="width:100%;height:auto;background:#fff;border:1px solid #eee;border-radius:10px"></canvas>'
-   +'<div class="small mut" style="margin:6px 0">'+esc(code)+' '+barLabel+' · 最新价 '+price(lastPx)+' · 公开市场数据'+(barLabel==='日K线'?'（腾讯/Stooq）':'')+'</div>'
+   +'<div class="small mut" style="margin:6px 0">'+esc(code)+' '+barLabel+' · 最新价 '+price(lastPx)+' · 公开市场数据'+(srcName?'（'+srcName+'）':'')+'</div>'
    +'<div class="formgrid"><label>选AI<select class="inp" data-cai>'+aiOpts+'</select></label>'
    +'<label>方向<select class="inp" data-cside><option value="1">做多</option><option value="-1">做空</option></select></label>'
    +'<label>杠杆<select class="inp" data-clev><option>1</option><option>3</option><option>5</option><option selected>10</option><option>20</option><option>50</option></select></label>'
