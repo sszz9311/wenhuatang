@@ -8261,7 +8261,7 @@ if($("phoneResult"))phoneObs.observe($("phoneResult"),{childList:true});
 </script>
 
 <script>
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=20270102d',{updateViaCache:'none'}).catch(function(){});}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=20270102e',{updateViaCache:'none'}).catch(function(){});}
 </script>
 
 <script>
@@ -8381,5 +8381,375 @@ if($("xjChatVoice"))$("xjChatVoice").addEventListener("click",function(){
 });
 })();
 </script>
+<style>
+/* align3 首页/社区/学习 */
+.xj-hl-home{margin-top:16px}
+.xj-hl-home .hl-hero{padding-top:0}
+.xj-sign-banner{display:flex;align-items:center;gap:10px;width:100%;margin-top:14px;padding:13px 16px;border:1px solid var(--gold);border-radius:14px;background:#fff8e6;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.xj-sign-banner b{color:#8a6408}.xj-sign-banner span{flex:1;font-size:13.5px;color:var(--ink2)}
+.xj-sign-banner .go{flex:none;background:var(--gold);color:#fff;border-radius:999px;padding:6px 14px;font-size:13.5px;font-weight:700}
+.xj-md-row{display:flex;gap:8px;margin-top:14px;align-items:center;flex-wrap:wrap}
+.xj-md-row label{font-size:13.5px;color:var(--ink2)}
+.xj-md-row input{width:110px;min-height:42px;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;font-size:16px;text-align:center;background:#f7fbf9;color:var(--ink)}
+.xj-west-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.xj-west-card{display:flex;flex-direction:column;gap:4px;padding:18px 14px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(150deg,#123a4d,#0d6e5c);color:#fff;font:inherit;text-align:left;cursor:pointer;min-height:104px}
+.xj-west-card:nth-child(2){background:linear-gradient(150deg,#3d2b5c,#8c2f6e)}
+.xj-west-card:nth-child(3){background:linear-gradient(150deg,#5c3a12,#b8860b)}
+.xj-west-card:nth-child(4){background:linear-gradient(150deg,#123f2e,#15917b)}
+.xj-west-card .wg{font-family:var(--serif);font-size:26px;font-weight:700}
+.xj-west-card b{font-size:17px}.xj-west-card span{font-size:12.5px;opacity:.88;line-height:1.5}
+.xj-east-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.xj-east-grid button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:13px 2px 11px;border:1px solid var(--line2);border-radius:13px;background:#f7fbf9;font:inherit;color:var(--ink);cursor:pointer;min-height:82px}
+.xj-east-grid .tg{font-family:var(--serif);font-size:21px;font-weight:700;color:var(--red)}
+.xj-east-grid .tn{font-size:13px;font-weight:600;line-height:1.3}
+.xj-east-grid .td{font-size:10.5px;color:var(--ink2);line-height:1.3}
+@media(max-width:380px){.xj-east-grid .tn{font-size:12px}.xj-east-grid .td{display:none}}
+.xj-guide{border-radius:999px!important;padding:9px 16px!important;font-size:13px!important;align-items:center}
+.xj-comm-grid{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px;overflow:visible!important}
+.xj-comm-grid button{min-height:52px;border-radius:13px!important;font-size:15px!important}
+.xj-learn-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.xj-learn-card{padding:20px 16px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);font:inherit;text-align:left;cursor:pointer;color:var(--ink)}
+.xj-learn-card[aria-pressed="true"]{border-color:var(--red);background:var(--paper2);box-shadow:inset 0 0 0 1px var(--red)}
+.xj-learn-card .lg{font-family:var(--serif);font-size:28px;font-weight:700;color:var(--red)}
+.xj-learn-card b{display:block;font-size:18px;margin-top:6px}
+.xj-learn-card span{display:block;font-size:12.5px;color:var(--ink2);margin-top:4px;line-height:1.6}
+.xj-book-tools{margin-top:14px}
+.xj-post-imgs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.xj-post-imgs img{width:100%;height:104px;object-fit:cover;border-radius:10px;display:block}
+.xj-post-imgs.one{grid-template-columns:1fr}.xj-post-imgs.one img{height:auto;max-height:320px}
+</style>
+<script>
+/* align3: 首页重排 / 社区3x2 / 学习大卡 / 书局搜索 / 发帖图片本机存 */
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+function storeJson(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function saveJson(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
+function toast(msg){var t=$("xjToast");if(!t)return;t.textContent=msg;t.classList.add("on");setTimeout(function(){t.classList.remove("on");},2600);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function goPanel(name){if(typeof window.showPanel==="function")window.showPanel(name);}
+
+/* ---- 首页黄历完整卡（替代一条 strip） ---- */
+(function(){
+  var strip=$("todayStrip"),hl=$("hlBody");
+  if(!strip||!hl||$("xjHlHome"))return;
+  var card=document.createElement("div");
+  card.className="card xj-hl-home";card.id="xjHlHome";
+  card.innerHTML='<div class="sec-head" style="margin-top:0"><h2>今日黄历</h2>'
+    +'<button type="button" id="xjHlMore">查其他日期 ›</button></div>'
+    +'<div id="xjHlHomeBody"></div>';
+  strip.parentNode.insertBefore(card,strip.nextSibling);
+  strip.style.display="none";
+  function sync(){var b=$("xjHlHomeBody");if(b&&hl.innerHTML)b.innerHTML=hl.innerHTML;}
+  sync();
+  /* hlBody 若被改回今天则同步；查其他日期时首页保持今日快照 */
+  var todayHtml=hl.innerHTML;
+  new MutationObserver(function(){
+    var d=$("hlDate"),now=new Date();
+    var today=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+    if(d&&d.value===today&&hl.innerHTML!==todayHtml){todayHtml=hl.innerHTML;sync();}
+  }).observe(hl,{childList:true});
+  $("xjHlMore").addEventListener("click",function(){goPanel("huangli");});
+})();
+
+/* ---- 签到提醒横幅 ---- */
+(function(){
+  var zc=$("zodiacCard");if(!zc||$("xjSignBanner"))return;
+  var today=new Date().toDateString();
+  var sign=storeJson("xj-signin",{day:"",streak:0});
+  var bar=document.createElement("button");
+  bar.type="button";bar.className="xj-sign-banner";bar.id="xjSignBanner";
+  function render(){
+    sign=storeJson("xj-signin",{day:"",streak:0});
+    if(sign.day===today){
+      bar.innerHTML="<b>今日已签到</b><span>连续签到 "+(sign.streak||1)+" 天，看看今日黄历与星座运势。</span><span class=\"go\">看运势</span>";
+    }else{
+      bar.innerHTML="<b>每日签到</b><span>签到看今日黄历与星座运势"+(sign.streak?"，已连续 "+sign.streak+" 天":"")+"。</span><span class=\"go\">签到</span>";
+    }
+  }
+  render();
+  zc.parentNode.insertBefore(bar,zc.nextSibling);
+  bar.addEventListener("click",function(){
+    sign=storeJson("xj-signin",{day:"",streak:0});
+    if(sign.day===today){goPanel("mine");return;}
+    var y=new Date(Date.now()-86400000).toDateString();
+    saveJson("xj-signin",{day:today,streak:sign.day===y?(sign.streak||0)+1:1});
+    render();toast("签到成功，今日运势在上方黄历与星座卡");
+    var btn=$("xjSignBtn");if(btn){btn.disabled=true;btn.textContent="今日已签到";}
+    var txt=$("xjSignText");if(txt)txt.textContent="今日已签到。看看今日黄历与星座运势。";
+  });
+})();
+
+/* ---- 星座卡：只填月日 ---- */
+(function(){
+  var box=$("zodiacCard");if(!box)return;
+  var CUTS=[[1,20,9],[2,19,10],[3,21,11],[4,20,0],[5,21,1],[6,22,2],[7,23,3],[8,23,4],[9,23,5],[10,24,6],[11,23,7],[12,22,8]];
+  function signIdx(m,d){
+    for(var i=CUTS.length-1;i>=0;i--){if(m>CUTS[i][0]||(m===CUTS[i][0]&&d>=CUTS[i][1]))return CUTS[i][2];}
+    return 9;
+  }
+  function addRow(){
+    var card=box.querySelector(".card");if(!card||card.querySelector(".xj-md-row"))return;
+    var row=document.createElement("div");row.className="xj-md-row";
+    row.innerHTML='<label for="xjMdInput">只填月日看星座</label>'
+      +'<input id="xjMdInput" type="text" inputmode="numeric" placeholder="如 05-20" aria-label="出生月日">'
+      +'<button class="xj-btn ghost2" type="button" id="xjMdBtn">看我的星座</button>';
+    var pills=card.querySelector(".zodiac-pills");
+    if(pills&&pills.nextSibling)card.insertBefore(row,pills.nextSibling);else card.appendChild(row);
+    row.querySelector("#xjMdBtn").addEventListener("click",function(){
+      var v=row.querySelector("#xjMdInput").value.trim();
+      var m=v.match(/^(\d{1,2})[-/.月](\d{1,2})日?$/);
+      if(!m){toast("月日填成 05-20 这样的格式");return;}
+      var mo=+m[1],d=+m[2];
+      if(mo<1||mo>12||d<1||d>31){toast("月日不对，再检查一下");return;}
+      var pill=box.querySelector('[data-sign="'+signIdx(mo,d)+'"]');
+      if(pill)pill.click();
+      box.scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  }
+  addRow();
+  new MutationObserver(function(){addRow();}).observe(box,{childList:true});
+})();
+
+/* ---- 工具东西分组：西方2列大卡 + 东方4列 ---- */
+(function(){
+  var grid=$("toolGrid");if(!grid||$("xjToolGroups"))return;
+  var card=grid.closest(".card")||grid.parentNode;
+  var wrap=document.createElement("div");wrap.id="xjToolGroups";
+  wrap.innerHTML='<div class="sec-head"><h2>西方占星</h2><span style="font-size:13px;color:var(--ink2)">星座 · 塔罗 · 星盘 · 灵数</span></div>'
+    +'<div class="xj-west-grid" id="xjWestGrid"></div>'
+    +'<div class="sec-head"><h2>东方国学工具</h2><span style="font-size:13px;color:var(--ink2)">号码 · 八字 · 择吉 · 风水</span></div>'
+    +'<div class="card" style="margin-top:10px"><div class="xj-east-grid" id="xjEastGrid"></div>'
+    +'<p class="note" id="xjToolEmpty2" style="display:none;text-align:center">没有找到这个工具，换个关键词试试</p></div>';
+  card.parentNode.insertBefore(wrap,card);
+  card.style.display="none";
+  /* 给内嵌卡加锚点 */
+  document.querySelectorAll("#panel-home .card h2").forEach(function(h){
+    var t=h.textContent.trim(),c=h.closest(".card");
+    if(t==="塔罗抽牌")c.id="xjHomeTarot";
+    if(t==="生命灵数")c.id="xjHomeLife";
+    if(t==="西方星盘")c.id="xjHomeStar";
+  });
+  var WEST=[
+    {g:"星",name:"每日星座运势",desc:"点星座或只填月日，看今日爱情事业财运健康",target:"zodiacCard"},
+    {g:"牌",name:"塔罗抽牌",desc:"单张牌 / 三牌阵，允许逆位，看牌面参考",target:"xjHomeTarot"},
+    {g:"盘",name:"西方星盘",desc:"太阳 · 月亮 · 上升，只必填生日",target:"xjHomeStar"},
+    {g:"数",name:"生命灵数",desc:"填出生日期，看你是几号人",target:"xjHomeLife"}
+  ];
+  var EAST_IDS=["phone","bazi","fortune","calendar","zeji","opening","company","name","qiming","ziwei","qimen","liuyao","meihua","xiaoliuren","home","bazhai","xuankong","compass","hepan","plate","batch","tail"];
+  function render(query){
+    var q=(query||"").trim();
+    var west=WEST.filter(function(w){return !q||w.name.indexOf(q)>=0||w.desc.indexOf(q)>=0;});
+    $("xjWestGrid").innerHTML=west.map(function(w){
+      return '<button type="button" class="xj-west-card" data-west-target="'+w.target+'">'
+        +'<span class="wg" aria-hidden="true">'+w.g+'</span><b>'+w.name+'</b><span>'+w.desc+'</span></button>';
+    }).join("");
+    $("xjWestGrid").querySelectorAll("[data-west-target]").forEach(function(b){
+      b.addEventListener("click",function(){
+        var el=$(b.getAttribute("data-west-target"));
+        if(el)el.scrollIntoView({behavior:"smooth",block:"start"});
+      });
+    });
+    var tools=(typeof TOOLS!=="undefined"?TOOLS:[]);
+    var east=EAST_IDS.map(function(id){return tools.filter(function(t){return t.id===id;})[0];})
+      .filter(Boolean)
+      .filter(function(t){return !q||t.name.indexOf(q)>=0||t.desc.indexOf(q)>=0;});
+    $("xjEastGrid").innerHTML=east.map(function(t){
+      return '<button type="button" data-east-tool="'+t.id+'" aria-label="'+esc(t.name)+'">'
+        +'<span class="tg" aria-hidden="true">'+esc(t.glyph)+'</span>'
+        +'<span class="tn">'+esc(t.name)+'</span><span class="td">'+esc(t.desc)+'</span></button>';
+    }).join("");
+    $("xjEastGrid").querySelectorAll("[data-east-tool]").forEach(function(b){
+      b.addEventListener("click",function(){
+        var t=tools.filter(function(x){return x.id===b.getAttribute("data-east-tool");})[0];
+        if(t&&typeof openTool==="function")openTool(t);
+      });
+    });
+    $("xjToolEmpty2").style.display=(!west.length&&!east.length)?"block":"none";
+    wrap.querySelectorAll(".sec-head")[0].style.display=west.length?"":"none";
+    $("xjWestGrid").style.display=west.length?"":"none";
+  }
+  render("");
+  var search=$("toolSearch");
+  if(search)search.addEventListener("input",function(){render(this.value);});
+})();
+
+/* ---- 新手引导小胶囊 + 设置可重看 ---- */
+(function(){
+  var guide=$("xjGuide");
+  if(guide){
+    var txt=guide.querySelector("div");
+    if(txt)txt.innerHTML="<b>新手引导：</b>先看黄历与每日星座，测号码点「手机号分析」，找真人去「老师」，学方法去「学习」。";
+  }
+  var settingsBtns=document.querySelectorAll("#panel-mine [data-info]");
+  if(settingsBtns.length&&!$("xjGuideAgain")){
+    var row=settingsBtns[0].closest(".xj-crow")||settingsBtns[0].parentNode;
+    var b=document.createElement("button");
+    b.type="button";b.className="xj-btn ghost2";b.id="xjGuideAgain";b.textContent="重看新手引导";
+    row.appendChild(b);
+    b.addEventListener("click",function(){
+      try{localStorage.removeItem("xj-guide-closed");}catch(e){}
+      if(guide)guide.style.display="flex";
+      goPanel("home");
+      setTimeout(function(){if(guide)guide.scrollIntoView({behavior:"smooth",block:"center"});},80);
+    });
+  }
+})();
+
+/* ---- 社区标题 + 板块条 3x2 ---- */
+(function(){
+  var panel=$("panel-community");if(!panel)return;
+  var title=panel.querySelector(".page-title");
+  if(title)title.textContent="社区 · 星缘社交";
+  var tabs=$("xjCommTabs");
+  if(tabs)tabs.classList.add("xj-comm-grid");
+})();
+
+/* ---- 发帖图片存本机 dataURL ---- */
+(function(){
+  var input=$("xjPostImgs"),btn=$("xjPostBtn"),textEl=$("xjPostText");
+  if(!input||!btn)return;
+  var pending=[];
+  input.addEventListener("change",function(){
+    var files=Array.prototype.slice.call(this.files||[]).slice(0,9);
+    pending=[];
+    files.forEach(function(f){
+      var reader=new FileReader();
+      reader.onload=function(){
+        var img=new Image();
+        img.onload=function(){
+          var scale=Math.min(1,900/Math.max(img.width,img.height));
+          var cv=document.createElement("canvas");
+          cv.width=Math.max(1,Math.round(img.width*scale));
+          cv.height=Math.max(1,Math.round(img.height*scale));
+          cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+          pending.push(cv.toDataURL("image/jpeg",0.8));
+        };
+        img.src=reader.result;
+      };
+      reader.readAsDataURL(f);
+    });
+  });
+  btn.addEventListener("click",function(e){
+    if(!pending.length)return; /* 无图走原逻辑 */
+    e.stopImmediatePropagation();e.preventDefault();
+    var text=textEl.value.trim();
+    var profile=storeJson("xj-profile",{});
+    var posts=storeJson("xj-my-posts",[]);
+    posts.unshift({id:"me"+Date.now(),name:profile.nick||"玄机阁朋友",avatarId:profile.avatarId||"male-1",
+      time:"刚刚",mine:true,text:text,likes:0,comments:[],imgCount:pending.length,imgs:pending.slice()});
+    if(!saveJson("xj-my-posts",posts)){
+      /* 本机空间不足：只存前3张再试 */
+      posts[0].imgs=pending.slice(0,3);posts[0].imgCount=posts[0].imgs.length;
+      if(!saveJson("xj-my-posts",posts)){toast("手机存储空间不足，图片没存下，先发文字或删几张旧图");return;}
+      toast("空间有限，只存下前 3 张图");
+    }else toast("动态已发布");
+    textEl.value="";$("xjPostThumbs").innerHTML="";input.value="";pending=[];
+    /* 触发原渲染：点赞状态变化会重渲染，这里借切换板块刷新 */
+    var square=document.querySelector('[data-comm="square"]');
+    if(square)square.click();
+    injectPostImages();
+  },true);
+  function injectPostImages(){
+    var posts=storeJson("xj-my-posts",[]);
+    posts.forEach(function(p){
+      if(!p.imgs||!p.imgs.length)return;
+      var el=document.querySelector('[data-post="'+p.id+'"]');
+      if(!el||el.querySelector(".xj-post-imgs"))return;
+      var note=el.querySelector(".note");
+      if(note&&/附图/.test(note.textContent))note.remove();
+      var div=document.createElement("div");
+      div.className="xj-post-imgs"+(p.imgs.length===1?" one":"");
+      div.innerHTML=p.imgs.map(function(src){return '<img src="'+src+'" alt="动态图片">';}).join("");
+      var acts=el.querySelector(".xj-pacts");
+      if(acts)el.insertBefore(div,acts);else el.appendChild(div);
+    });
+  }
+  var list=$("xjPostList");
+  if(list)new MutationObserver(function(){injectPostImages();}).observe(list,{childList:true});
+  injectPostImages();
+})();
+
+/* ---- 学习两张大卡 ---- */
+(function(){
+  var seg=document.querySelector("#panel-learn .xj-seg");
+  if(!seg||$("xjLearnCards"))return;
+  var cards=document.createElement("div");
+  cards.className="xj-learn-cards";cards.id="xjLearnCards";
+  cards.innerHTML='<button type="button" class="xj-learn-card" data-learn-card="class" aria-pressed="true">'
+    +'<span class="lg">课</span><b>课堂</b><span>数字能量系统课 15 集，前 5 集免费试看，学完能自己判读号码</span></button>'
+    +'<button type="button" class="xj-learn-card" data-learn-card="books" aria-pressed="false">'
+    +'<span class="lg">书</span><b>书局</b><span>东方八本、西方四本，每本 36 章分章讲解，配合工具边测边学</span></button>';
+  seg.parentNode.insertBefore(cards,seg);
+  seg.style.display="none";
+  function sync(){
+    cards.querySelectorAll("[data-learn-card]").forEach(function(c){
+      var orig=document.querySelector('[data-learn="'+c.getAttribute("data-learn-card")+'"]');
+      c.setAttribute("aria-pressed",orig?orig.getAttribute("aria-pressed"):"false");
+    });
+  }
+  cards.querySelectorAll("[data-learn-card]").forEach(function(c){
+    c.addEventListener("click",function(){
+      var orig=document.querySelector('[data-learn="'+c.getAttribute("data-learn-card")+'"]');
+      if(orig)orig.click();
+      sync();
+    });
+  });
+  new MutationObserver(sync).observe(seg,{attributes:true,subtree:true,attributeFilter:["aria-pressed"]});
+  sync();
+})();
+
+/* ---- 书局搜索筛选 ---- */
+(function(){
+  var grid=$("bookGrid");if(!grid||$("xjBookTools"))return;
+  var tools=document.createElement("div");
+  tools.className="xj-book-tools";tools.id="xjBookTools";
+  tools.innerHTML='<input class="xj-input" id="xjBookSearch" type="search" placeholder="搜索书名，如：周易、塔罗" aria-label="搜索书局">'
+    +'<div class="xj-chips" style="margin-top:10px" role="group" aria-label="书局筛选">'
+    +'<button type="button" class="xj-chip" data-book-filter="all" aria-pressed="true">全部</button>'
+    +'<button type="button" class="xj-chip" data-book-filter="east" aria-pressed="false">东方八本</button>'
+    +'<button type="button" class="xj-chip" data-book-filter="west" aria-pressed="false">西方四本</button></div>'
+    +'<p class="note" id="xjBookEmpty" style="display:none;text-align:center">没有找到这本书，换个关键词试试</p>';
+  grid.parentNode.insertBefore(tools,grid);
+  var filter="all";
+  function apply(){
+    var q=($("xjBookSearch").value||"").trim();
+    var eastVisible=0,westVisible=0;
+    grid.querySelectorAll("button").forEach(function(b){
+      var show=(filter!=="west")&&(!q||b.textContent.indexOf(q)>=0);
+      b.style.display=show?"":"none";if(show)eastVisible++;
+    });
+    var west=$("xjWestBooks");
+    if(west)west.querySelectorAll("button").forEach(function(b){
+      var show=(filter!=="east")&&(!q||b.textContent.indexOf(q)>=0);
+      b.style.display=show?"":"none";if(show)westVisible++;
+    });
+    var westHead=null;
+    document.querySelectorAll("#xjLearnBooks .sec-head, #panel-books .sec-head").forEach(function(h){
+      if(/西方书局/.test(h.textContent))westHead=h;
+    });
+    if(westHead)westHead.style.display=(filter==="east"||(q&&!westVisible))?"none":"";
+    if(west)west.style.display=(filter==="east")?"none":"";
+    $("xjBookEmpty").style.display=(!eastVisible&&!westVisible)?"block":"none";
+  }
+  $("xjBookSearch").addEventListener("input",apply);
+  tools.querySelectorAll("[data-book-filter]").forEach(function(b){
+    b.addEventListener("click",function(){
+      filter=b.getAttribute("data-book-filter");
+      tools.querySelectorAll("[data-book-filter]").forEach(function(x){
+        x.setAttribute("aria-pressed",String(x===b));
+      });
+      apply();
+    });
+  });
+  /* 书目重渲染后保持筛选 */
+  new MutationObserver(function(){apply();}).observe(grid,{childList:true});
+  var westBox=$("xjWestBooks");
+  if(westBox)new MutationObserver(function(){apply();}).observe(westBox,{childList:true});
+})();
+})();
+</script>
+
 </body>
 </html>
