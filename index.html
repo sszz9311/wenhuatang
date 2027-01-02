@@ -774,6 +774,7 @@
   .xj-match-score{font-size:38px;font-weight:800;color:var(--red);line-height:1.1}
   .xj-quiz-q{margin-top:16px}.xj-quiz-q b{display:block;margin-bottom:8px}
   .xj-photo-edit button{position:absolute;top:6px;right:6px;border:0;border-radius:999px;background:rgba(20,35,32,.82);color:#fff;font:inherit;font-size:12px;padding:5px 10px;cursor:pointer}
+  .xj-photo-edit button[data-photo-avatar]{top:auto;bottom:6px;left:6px;right:auto;background:#0d6e5c;font-weight:700}
   .xj-plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
   .xj-plan{border:1.5px solid var(--line);border-radius:14px;padding:16px 12px;text-align:center;background:var(--card);cursor:pointer;font:inherit;color:inherit;width:100%}
   .xj-plan[aria-pressed="true"]{border-color:var(--red);background:var(--paper2)}
@@ -1037,15 +1038,15 @@
         <label class="fld-label" for="xjTagsInput">兴趣标签</label>
         <input class="xj-input" id="xjTagsInput" type="text" maxlength="60" placeholder="如：数字能量、八字、塔罗（用顿号或逗号分开）">
         <label class="fld-label">个人照片墙（最多 9 张）</label>
-        <p class="xj-form-note" style="margin-top:0">上传生活照、工作照，别人点开你的主页就能通过照片了解你。照片保存在这台手机。</p>
+        <p class="xj-form-note" style="margin-top:0">上传生活照、工作照，别人点开你的主页就能通过照片了解你。想用某张照片当头像，点照片下面的「设为头像」。照片保存在这台手机。</p>
         <div class="xj-photo-edit" id="xjPhotoEdit"></div>
-        <div class="xj-crow"><label class="xj-btn ghost2" style="display:inline-flex;align-items:center;cursor:pointer">＋ 上传照片
+        <div class="xj-crow"><label class="xj-btn ghost2" style="display:inline-flex;align-items:center;cursor:pointer">＋ 上传照片到照片墙
           <input type="file" id="xjPhotoFiles" accept="image/*" multiple hidden></label>
           <span class="xj-count" id="xjPhotoCount">0/9</span></div>
         <label class="fld-label">头像（选一个卡通人物，或上传自己的图片）</label>
         <div class="xj-ava-pick" id="xjAvaPick"></div>
         <div class="xj-crow">
-          <label class="xj-btn ghost2" style="display:inline-flex;align-items:center;cursor:pointer">上传头像图片
+          <label class="xj-btn ghost2" style="display:inline-flex;align-items:center;cursor:pointer">📷 上传我的头像
             <input type="file" id="xjAvaFile" accept="image/*" hidden></label>
           <button class="xj-btn" type="button" id="xjSaveProfileBtn" style="margin-left:auto">保存资料</button>
         </div>
@@ -7775,12 +7776,30 @@ function renderProfile(){
     return '<figure><img src="'+src+'" alt="个人照片"></figure>';}).join("")+"</div>":"";
   $("xjPhotoCount").textContent=p.photos.length+"/9";
   $("xjPhotoEdit").innerHTML=p.photos.map(function(src,i){
-    return '<figure><img src="'+src+'" alt="个人照片 '+(i+1)+'"><button type="button" data-photo-del="'+i+'">删除</button></figure>';
+    return '<figure><img src="'+src+'" alt="个人照片 '+(i+1)+'"><button type="button" data-photo-del="'+i+'">删除</button><button type="button" data-photo-avatar="'+i+'">设为头像</button></figure>';
   }).join("");
   $("xjPhotoEdit").querySelectorAll("[data-photo-del]").forEach(function(b){
     b.addEventListener("click",function(){
       var p2=profile();p2.photos.splice(Number(b.getAttribute("data-photo-del")),1);
       saveJson("xj-profile",p2);renderProfile();toast("照片已删除");
+    });
+  });
+  $("xjPhotoEdit").querySelectorAll("[data-photo-avatar]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var p2=profile(),src=p2.photos[Number(b.getAttribute("data-photo-avatar"))];
+      if(!src){toast("这张照片找不到了，换一张试试");return;}
+      var img=new Image();
+      img.onload=function(){
+        var cv=document.createElement("canvas");cv.width=160;cv.height=160;
+        var s2=Math.min(img.width,img.height);
+        cv.getContext("2d").drawImage(img,(img.width-s2)/2,(img.height-s2)/2,s2,s2,0,0,160,160);
+        var p3=profile();p3.img=cv.toDataURL("image/jpeg",0.82);
+        if(saveJson("xj-profile",p3)===false){toast("手机存储空间不够，头像没保存上，先删几张照片再试");return;}
+        renderProfile();renderPosts();toast("头像已更新");
+        if(store("xj-teacher-registered")==="1")syncTeacherToCloud(true);
+      };
+      img.onerror=function(){toast("这张照片读不出来，换一张试试");};
+      img.src=src;
     });
   });
   $("xjAvaPick").innerHTML=CARTOON_AVATARS.map(function(a){
@@ -7817,7 +7836,7 @@ $("xjSaveProfileBtn").addEventListener("click",function(){
   $("xjProfileForm").hidden=true;toast("资料已保存");
 });
 $("xjAvaFile").addEventListener("change",function(){
-  var f=this.files&&this.files[0];if(!f)return;
+  var f=this.files&&this.files[0];this.value="";if(!f)return;
   var reader=new FileReader();
   reader.onload=function(){
     var img=new Image();
@@ -7827,11 +7846,14 @@ $("xjAvaFile").addEventListener("change",function(){
       var s=Math.min(img.width,img.height);
       ctx.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,160,160);
       var p=profile();p.img=cv.toDataURL("image/jpeg",0.82);
-      saveJson("xj-profile",p);renderProfile();renderPosts();toast("头像已更新");
+      if(saveJson("xj-profile",p)===false){toast("手机存储空间不够，头像没保存上，先删几张照片再试");return;}
+      renderProfile();renderPosts();toast("头像已更新");
       if(store("xj-teacher-registered")==="1")syncTeacherToCloud(true);
     };
+    img.onerror=function(){toast("这张图读不出来，换一张图试试");};
     img.src=reader.result;
   };
+  reader.onerror=function(){toast("这张图读不出来，换一张图试试");};
   reader.readAsDataURL(f);
 });
 $("xjPhotoFiles").addEventListener("change",function(){
@@ -7854,7 +7876,7 @@ $("xjPhotoFiles").addEventListener("change",function(){
         saveJson("xj-profile",p2);done++;
         if(done===files.length){renderProfile();toast("照片已上传");}
       };
-      img.onerror=function(){done++;if(done===files.length)renderProfile();};
+      img.onerror=function(){done++;toast("有一张照片读不出来，换一张图试试");if(done===files.length)renderProfile();};
       img.src=reader.result;
     };
     reader.readAsDataURL(f);
