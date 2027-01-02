@@ -1129,7 +1129,8 @@
       <p class="lead">老师入驻先考试、再人工审核；通过后可上传课程、挂服务项目与价格时长。</p>
       <label style="display:flex;gap:8px;align-items:center;font-size:14.5px;margin:10px 0"><input type="checkbox" id="xjTeacherOnlineToggle"> 老师在线（关掉后暂停派单，仍可留言）</label>
       <div class="xj-crow"><button class="xj-btn" type="button" id="xjTeacherApplyBtn">申请老师入驻</button>
-      <button class="xj-btn ghost2" type="button" id="xjCourseUploadBtn">上传课程</button></div>
+      <button class="xj-btn ghost2" type="button" id="xjCourseUploadBtn">上传课程</button>
+      <button class="xj-btn ghost2" type="button" id="xjTeacherServicesBtn">挂服务项目</button></div>
     </div>
     <div class="card"><h2>设置与帮助</h2>
       <div class="xj-crow">
@@ -7227,6 +7228,22 @@ window.showPanel=function(name){
 };
 
 /* ---------- 留言聊天 ---------- */
+/* ---------- 老师服务项目（名称/时长/价格，老师自己挂） ---------- */
+var XJ_SVC_DURATIONS=["10分钟","15分钟","30分钟","60分钟"];
+function teacherServices(){
+  var list=storeJson("xj-teacher-services",null);
+  if(!Array.isArray(list)||!list.length)list=[
+    {name:"手机号能量分析",duration:"",price:""},
+    {name:"八字排盘咨询",duration:"",price:""},
+    {name:"换号方向建议",duration:"",price:""}];
+  return list.slice(0,8).filter(function(x){return x&&x.name;});
+}
+function svcMeta(x){
+  var parts=[];
+  if(x.duration)parts.push(x.duration);
+  if(x.price)parts.push(x.price);
+  return parts.length?parts.join(" · "):"价格与时长私聊确认";
+}
 var chatKey="xj-chat-teacher",chatTitle="文華堂老师";
 function openChat(key,title,sub,avatar){
   chatKey=key;chatTitle=title;
@@ -7248,9 +7265,7 @@ function renderChat(){
       ?'<h4>欢迎来到'+esc(chatTitle)+'</h4><p>群里文明交流，勿发联系方式。点输入框旁的电话图标即可上麦连麦，同时最多 12 人上麦，房间最多 100 人。</p>'
       :isTeacher
       ?'<h4>你好，我是'+esc(chatTitle)+'</h4><p>点下面任意一项直接发咨询，或点输入框旁的电话图标语音连麦。价格与时长先在私聊里问清，确认好再下单。</p>'
-      +'<button type="button" class="xj-svc-row" data-xj-quick="我想咨询手机号能量分析，价格和时长麻烦告诉我"><b>手机号能量分析</b><span>价格时长私聊确认 ›</span></button>'
-      +'<button type="button" class="xj-svc-row" data-xj-quick="我想咨询八字排盘，价格和时长麻烦告诉我"><b>八字排盘咨询</b><span>价格时长私聊确认 ›</span></button>'
-      +'<button type="button" class="xj-svc-row" data-xj-quick="我想咨询换号方向建议，价格和时长麻烦告诉我"><b>换号方向建议</b><span>价格时长私聊确认 ›</span></button>'
+      +teacherServices().map(function(x){return '<button type="button" class="xj-svc-row" data-xj-quick="我想咨询'+esc(x.name)+(x.duration||x.price?'（'+esc(svcMeta(x))+'）':'，价格和时长麻烦告诉我')+'"><b>'+esc(x.name)+'</b><span>'+esc(svcMeta(x))+' ›</span></button>';}).join("")
       :'<h4>和'+esc(chatTitle)+'打个招呼吧</h4><p>文字、语音消息都可以，点输入框旁的电话图标能实时语音连麦。</p>';
     var quicks=isRoom?["大家好，我是新来的","今晚聊什么话题？","我先上麦打个招呼"]
       :isTeacher?["老师，我的号码尾号好不好？","换号要注意什么？","八字喜用神怎么看？","咨询怎么收费、多久？"]
@@ -7295,9 +7310,7 @@ function renderTeachers(){
       +'<div class="xj-tstats"><div><b>—</b><span>评分</span></div>'
       +'<div><b>—</b><span>服务人数</span></div><div><b>—</b><span>好评率</span></div></div>'
       +'<p class="xj-tbio">自 2013 年专注手机号能量：数字能量八星、81 数理、易经卦象与五行四法对照判读号码，结合生辰、行业与所求方向给换号建议。首批入驻老师，服务记录积累中。</p>'
-      +'<div style="margin-top:10px"><div class="xj-service-row"><b>手机号能量分析</b><span>价格与时长私聊确认</span></div>'
-      +'<div class="xj-service-row"><b>八字排盘咨询</b><span>价格与时长私聊确认</span></div>'
-      +'<div class="xj-service-row"><b>换号方向建议</b><span>价格与时长私聊确认</span></div></div>'
+      +'<div style="margin-top:10px">'+teacherServices().map(function(x){return '<div class="xj-service-row"><b>'+esc(x.name)+'</b><span>'+esc(svcMeta(x))+'</span></div>';}).join("")+'</div>'
       +'<div class="xj-crow"><button class="xj-btn ghost2" type="button" id="xjTeacherRateBtn">服务后评价</button></div>'
       +'<button class="xj-chat-btn" type="button" id="xjTeacherChatBtn">立即私聊</button></div>';
   }else{
@@ -7949,7 +7962,7 @@ $("xjClearDataBtn").addEventListener("click",function(){
   openInfo("账号与数据删除",'<p>清除这台手机上的资料、照片墙、动态、聊天留言、签到与测算记录。邀请绑定关系在云端，不受影响。此操作不可恢复。</p>'
     +'<button class="xj-btn" type="button" id="xjClearConfirm" style="margin-top:14px">确认清除本机数据</button>');
   $("xjClearConfirm").addEventListener("click",function(){
-    ["xj-profile","xj-my-posts","xj-post-state","xj-signin","xj-chat-teacher","xj-chat-recruit","xj-support","xj-reports","xj-follows","xj-blocked-authors"].forEach(function(k){
+    ["xj-profile","xj-my-posts","xj-post-state","xj-signin","xj-chat-teacher","xj-teacher-services","xj-chat-recruit","xj-support","xj-reports","xj-follows","xj-blocked-authors"].forEach(function(k){
       try{localStorage.removeItem(k);}catch(e){}
     });
     closeInfo();renderProfile();renderPosts();toast("本机数据已清除");
@@ -7964,6 +7977,53 @@ $("xjTeacherApplyBtn").addEventListener("click",function(){
     saveJson("xj-teacher-apply",{spec:$("xjApplySpec").value.trim(),exp:$("xjApplyExp").value.trim(),at:Date.now()});
     closeInfo();toast("申请草稿已保存，可私聊老师提交");
   });
+});
+$("xjTeacherServicesBtn").addEventListener("click",function(){
+  var items=teacherServices().map(function(x){return {name:x.name||"",duration:x.duration||"",price:x.price||""};});
+  function draw(){
+    var html='<p>挂你自己的服务项目：时长点选就行，价格自己填。保存后老师卡和私聊里都会显示项目、时长和价格。最多挂 8 个。</p>';
+    items.forEach(function(x,i){
+      var custom=x.duration&&XJ_SVC_DURATIONS.indexOf(x.duration)<0;
+      html+='<div style="border-top:1px solid var(--line2);padding-top:10px;margin-top:10px">'
+        +'<label class="fld-label">项目 '+(i+1)+' 名称</label><input class="xj-input" data-svc-name="'+i+'" maxlength="40" placeholder="如：手机号能量分析" value="'+esc(x.name)+'">'
+        +'<label class="fld-label">时长（点选）</label><div class="xj-chips">'
+        +XJ_SVC_DURATIONS.map(function(d){return '<button type="button" class="xj-chip" data-svc-dur="'+i+'" data-dur="'+d+'" aria-pressed="'+(x.duration===d)+'">'+d+'</button>';}).join("")
+        +'<button type="button" class="xj-chip" data-svc-dur="'+i+'" data-dur="__custom" aria-pressed="'+custom+'">自定义</button></div>'
+        +(custom?'<input class="xj-input" data-svc-custom="'+i+'" maxlength="20" placeholder="如：90分钟 / 一次看完" value="'+esc(x.duration)+'">':"")
+        +'<label class="fld-label">价格（自己填）</label><input class="xj-input" data-svc-price="'+i+'" maxlength="20" placeholder="如：¥199 / US$29" value="'+esc(x.price)+'">'
+        +(items.length>1?'<button class="xj-btn ghost2" type="button" data-svc-del="'+i+'" style="margin-top:8px">删掉这个项目</button>':"")
+        +'</div>';
+    });
+    if(items.length<8)html+='<button class="xj-btn ghost2" type="button" id="xjSvcAdd" style="margin-top:12px">＋ 再加一个项目</button>';
+    html+='<button class="xj-btn" type="button" id="xjSvcSave" style="margin-top:14px">保存服务项目</button>';
+    openInfo("挂服务项目",html);
+    function sync(){
+      items.forEach(function(x,i){
+        var n=document.querySelector('[data-svc-name="'+i+'"]');if(n)x.name=n.value.trim();
+        var pr=document.querySelector('[data-svc-price="'+i+'"]');if(pr)x.price=pr.value.trim();
+        var cu=document.querySelector('[data-svc-custom="'+i+'"]');if(cu)x.duration=cu.value.trim();
+      });
+    }
+    document.querySelectorAll("[data-svc-dur]").forEach(function(b){
+      b.addEventListener("click",function(){
+        sync();var i=Number(b.getAttribute("data-svc-dur")),d=b.getAttribute("data-dur");
+        items[i].duration=(d==="__custom")?(XJ_SVC_DURATIONS.indexOf(items[i].duration)>=0?"自定义时长":items[i].duration||"自定义时长"):d;
+        draw();
+      });
+    });
+    document.querySelectorAll("[data-svc-del]").forEach(function(b){
+      b.addEventListener("click",function(){sync();items.splice(Number(b.getAttribute("data-svc-del")),1);draw();});
+    });
+    var add=$("xjSvcAdd");if(add)add.addEventListener("click",function(){sync();items.push({name:"",duration:"30分钟",price:""});draw();});
+    $("xjSvcSave").addEventListener("click",function(){
+      sync();
+      var list=items.filter(function(x){return x.name;});
+      if(!list.length){toast("先填至少一个项目名称");return;}
+      saveJson("xj-teacher-services",list);
+      closeInfo();renderTeachers();toast("服务项目已保存，老师卡和私聊里都能看到");
+    });
+  }
+  draw();
 });
 $("xjCourseUploadBtn").addEventListener("click",function(){
   openInfo("上传课程",'<p>已通过入驻审核的老师可提交课程，审核通过后进课堂列表。分成老师 70%、平台 30%，7 天账期，每月 1–7 日结算。</p>'
