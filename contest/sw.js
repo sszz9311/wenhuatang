@@ -1,4 +1,4 @@
-const CACHE = 'ai-dianfeng-v20270102-cloud2-installbar';
+const CACHE = 'ai-dianfeng-v20270102-cloud3-wechat';
 const CORE = ['./', 'index.html', 'manifest.json', 'icon-v4.svg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

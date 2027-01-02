@@ -2875,7 +2875,9 @@ function showInstall(){
  if(standalone||localStorage.getItem('installDismissed'))return;
  const bar=$('#installBar'),txt=$('#installText'),btn=$('#installBtn');
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
- if(deferredPrompt){txt.textContent='📱 装到桌面，像APP全屏打开';btn.style.display='';bar.style.display='flex'}
+ const wechat=/micromessenger/i.test(navigator.userAgent);
+ if(wechat){txt.textContent='📱 点右上角…在浏览器打开，再添加到主屏幕';btn.style.display='none';bar.style.display='flex'}
+ else if(deferredPrompt){txt.textContent='📱 装到桌面，像APP全屏打开';btn.style.display='';bar.style.display='flex'}
  else if(ios){txt.innerHTML='📱 装到桌面：分享 → 添加到主屏幕';bar.style.display='flex'}
  else{txt.innerHTML='📱 装到桌面：菜单⋮ → 添加到主屏幕';bar.style.display='flex'}
 }
