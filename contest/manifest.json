@@ -3,8 +3,8 @@
   "short_name": "AI巅峰对决",
   "description": "八大AI模型模拟交易比赛：永续、山寨币永续、简易期权三池排名。纯模拟、虚拟资金、不能下单。",
   "lang": "zh-CN",
-  "start_url": "/wenhuatang/contest/?app=ai-duel",
-  "scope": "/wenhuatang/contest/",
+  "start_url": "/contest/?app=ai-duel",
+  "scope": "/contest/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#03061a",
@@ -23,5 +23,5 @@
       "purpose": "maskable"
     }
   ],
-  "id": "/wenhuatang/contest/?app=ai-duel"
+  "id": "/contest/?app=ai-duel"
 }

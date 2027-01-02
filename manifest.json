@@ -3,8 +3,8 @@
   "short_name": "玄机阁",
   "description": "玄机阁：今日黄历、每日星座、手机号数字能量测算、八字排盘、塔罗与生命灵数，真人老师留言咨询。号码好不好，先测再说。",
   "lang": "zh-CN",
-  "start_url": "/wenhuatang/?app=xuanjige",
-  "scope": "/wenhuatang/",
+  "start_url": "/?app=xuanjige",
+  "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0d0218",
@@ -23,5 +23,5 @@
       "purpose": "maskable"
     }
   ],
-  "id": "/wenhuatang/?app=xuanjige"
+  "id": "/?app=xuanjige"
 }

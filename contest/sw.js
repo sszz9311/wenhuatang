@@ -1,5 +1,5 @@
-const CACHE = 'ai-dianfeng-v20270102-cloud6-account';
-const CORE = ['./', 'index.html', 'manifest.json', 'icon-v4.svg'];
+const CACHE = 'ai-dianfeng-v20270102-cloud7-domain';
+const CORE = ['./', 'index.html', 'manifest.json', 'icon-ai-v5.svg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });

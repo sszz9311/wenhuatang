@@ -1,4 +1,4 @@
-const CACHE = 'xuanjige-v20270102-final15-svcdur';
+const CACHE = 'xuanjige-v20270102-final16-domain';
 const CORE = ['./', 'index.html', 'manifest.json', 'icon-xuanji-v2.svg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
