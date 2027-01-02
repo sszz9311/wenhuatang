@@ -952,6 +952,7 @@
         <button class="xj-btn ghost2" type="button" id="xjSaveQrBtn">保存二维码</button>
       </div>
       <div id="xjBoundBox" style="margin-top:14px"></div>
+      <div id="xjMyInvites" style="margin-top:14px"><p class="note" style="margin:0">我邀请的好友：正在同步…</p></div>
     </div>
     <div class="card">
       <h2>订单中心</h2>
@@ -6655,6 +6656,12 @@ function toast(msg){var t=$("xjToast");if(!t)return;t.textContent=msg;t.classLis
   clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("on");},2600);}
 
 /* ---------- 邀请 ---------- */
+var CLOUD_URL="https://mgvvinzzpqyoufisizbb.supabase.co",CLOUD_KEY="sb_publishable_DyLmOwOeYRX6vCqVLx0mLw_2HbMEysd",cloudOk=null;
+function myUid(){var u=store("xj-uid");if(!u||!/^[0-9a-f-]{36}$/i.test(u)){u=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,function(c){var r=Math.random()*16|0,v=c==="x"?r:(r&0x3|0x8);return v.toString(16);});store("xj-uid",u);}return u;}
+function rpc(name,body){var ctl=("AbortController" in window)?new AbortController():null;var t=ctl?setTimeout(function(){ctl.abort();},8000):null;
+  return fetch(CLOUD_URL+"/rest/v1/rpc/"+name,{method:"POST",headers:{"apikey":CLOUD_KEY,"Authorization":"Bearer "+CLOUD_KEY,"Content-Type":"application/json"},body:JSON.stringify(body),signal:ctl?ctl.signal:undefined})
+  .then(function(r){if(t)clearTimeout(t);return r.text().then(function(tx){var j=null;try{j=JSON.parse(tx);}catch(e){}if(!r.ok)throw new Error((j&&(j.message||j.hint))||("HTTP "+r.status));return j;});})
+  .catch(function(e){if(t)clearTimeout(t);throw e;});}
 function myInviteCode(){
   var c=store("xj-my-invite");
   if(!c){var chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789";c="XJ";
@@ -6666,34 +6673,75 @@ function inviteLink(){
   var base=location.origin+location.pathname;
   return base+"?invite="+myInviteCode();
 }
+function ensureCloudProfile(){
+  return rpc("ensure_profile",{p_app:"xuanji",p_id:myUid(),p_code:myInviteCode(),p_nickname:null}).then(function(code){
+    cloudOk=true;
+    if(code&&typeof code==="string"&&code!==myInviteCode()){store("xj-my-invite",code);if(typeof renderInvite==="function")renderInvite();}
+    return code;
+  }).catch(function(e){
+    if(String(e&&e.message).indexOf("code_taken")>=0){store("xj-my-invite","");return ensureCloudProfile();}
+    cloudOk=false;throw e;
+  });
+}
 function bindInvite(code,quiet){
   code=String(code||"").trim().toUpperCase();
-  if(!/^[A-Z0-9-]{4,16}$/.test(code)){if(!quiet)toast("邀请码格式不对，请检查后再填");return false;}
-  if(code===myInviteCode()){if(!quiet)toast("不能绑定自己的邀请码");return false;}
+  if(!/^[A-Z0-9-]{4,16}$/.test(code)){if(!quiet)toast("邀请码格式不对，请检查后再填");return Promise.resolve(false);}
+  if(code===myInviteCode()){if(!quiet)toast("不能绑定自己的邀请码");return Promise.resolve(false);}
   var bound=store("xj-invited-by");
-  if(bound){if(!quiet)toast(bound===code?"已绑定邀请码 "+bound:"已绑定邀请人，邀请码不可更改");return bound===code;}
-  store("xj-invited-by",code);store("xj-invited-at",String(Date.now()));
-  toast("已绑定邀请码 "+code);
-  renderBoundBox();
-  return true;
+  if(bound&&!store("xj-invited-pending")){if(!quiet)toast(bound===code?"已绑定邀请码 "+bound:"已绑定邀请人，邀请码不可更改");return Promise.resolve(bound===code);}
+  return ensureCloudProfile().then(function(){return rpc("bind_invite",{p_app:"xuanji",p_invitee:myUid(),p_code:code});}).then(function(res){
+    res=String(res||"");
+    if(res.indexOf("bound:")===0||res.indexOf("already_bound:")===0){
+      var finalCode=res.split(":")[1]||code;
+      store("xj-invited-by",finalCode);store("xj-invited-at",String(Date.now()));try{localStorage.removeItem("xj-invited-pending");}catch(e){}
+      toast(finalCode===code?"已绑定邀请码 "+finalCode+"，关系已存服务器":"已绑定邀请人 "+finalCode+"，邀请码不可更改");
+      renderBoundBox();loadMyInvites();return finalCode===code;
+    }
+    if(res==="self_invite_rejected"){toast("不能绑定自己的邀请码");return false;}
+    /* code_not_found 等：先记本机待同步，如实提示 */
+    store("xj-invited-by",code);store("xj-invited-at",String(Date.now()));store("xj-invited-pending","1");
+    toast("这个邀请码服务器上暂时没找到，已先记在本机，稍后自动重试同步");
+    renderBoundBox();return true;
+  }).catch(function(){
+    cloudOk=false;
+    store("xj-invited-by",code);store("xj-invited-at",String(Date.now()));store("xj-invited-pending","1");
+    toast("网络暂时连不上，已先记在本机，联网后自动同步到服务器");
+    renderBoundBox();loadMyInvites();return true;
+  });
 }
 function renderBoundBox(){
   var box=$("xjBoundBox");if(!box)return;
   var bound=store("xj-invited-by");
-  if(bound){box.innerHTML='<p class="note" style="margin:0">你已绑定邀请码 <b>'+esc(bound)+'</b>，好友关系已记下，邀请码不可更改。</p>';return;}
+  if(bound){box.innerHTML='<p class="note" style="margin:0">你已绑定邀请码 <b>'+esc(bound)+'</b>，邀请码不可更改。'+(store("xj-invited-pending")?'（待联网同步到服务器）':'（关系已存服务器）')+'</p>';return;}
   box.innerHTML='<label class="fld-label" for="xjBindInput" style="margin-top:0">好友给了你邀请码？填在这里绑定</label>'
     +'<div class="xj-cinput" style="margin-top:0"><input id="xjBindInput" type="text" maxlength="16" placeholder="如 XJABC123" aria-label="邀请码">'
     +'<button class="xj-btn ghost2" type="button" id="xjBindBtn">绑定</button></div>';
   $("xjBindBtn").addEventListener("click",function(){bindInvite($("xjBindInput").value,false);});
 }
+function loadMyInvites(){
+  var box=$("xjMyInvites");if(!box)return;
+  ensureCloudProfile().then(function(){return rpc("my_invites",{p_app:"xuanji",p_code:myInviteCode()});}).then(function(rows){
+    rows=Array.isArray(rows)?rows:[];
+    var html='<p class="note" style="margin:0">我邀请的好友：<b>'+rows.length+'</b> 人（已存服务器，换手机也能看到）</p>';
+    if(rows.length){html+='<ul style="margin:8px 0 0;padding-left:18px">'+rows.map(function(r){var d=r.bound_at?new Date(r.bound_at):null;return '<li class="note">好友 '+esc(r.invitee_masked||"")+(d&&!isNaN(d)?' · '+d.toLocaleDateString()+' 绑定':'')+'</li>';}).join("")+'</ul>';}
+    box.innerHTML=html;
+  }).catch(function(){
+    box.innerHTML='<p class="note" style="margin:0">我邀请的好友：网络暂时连不上服务器，先看不到名单，联网后刷新即可。邀请关系仍会先记在本机。</p>';
+  });
+}
 (function initInviteFromUrl(){
   var code=null;
   try{var q=new URLSearchParams(location.search);code=q.get("invite");}catch(e){}
   if(!code&&location.hash){var m=location.hash.match(/invite=([A-Za-z0-9-]{4,16})/);if(m)code=m[1];}
+  /* 打开就注册自己的邀请码到服务器；有待同步绑定则重试 */
+  ensureCloudProfile().then(function(){
+    var pend=store("xj-invited-pending"),bound=store("xj-invited-by");
+    if(pend&&bound&&(!code||code.toUpperCase()===bound))return bindInvite(bound,true);
+  }).catch(function(){}).then(function(){loadMyInvites();});
   if(code){
-    var ok=bindInvite(code,true);
-    if(!ok&&code.toUpperCase()===myInviteCode())toast("这是你自己的邀请链接，转发给好友即可");
-    else if(!ok&&store("xj-invited-by")&&store("xj-invited-by")!==code.toUpperCase())toast("已绑定邀请人，邀请码不可更改");
+    if(code.toUpperCase()===myInviteCode())toast("这是你自己的邀请链接，转发给好友即可");
+    else if(store("xj-invited-by")&&!store("xj-invited-pending")&&store("xj-invited-by")!==code.toUpperCase())toast("已绑定邀请人，邀请码不可更改");
+    else bindInvite(code,true);
     try{history.replaceState(null,"",location.pathname);}catch(e){}
   }
 })();
@@ -7267,7 +7315,7 @@ function renderInvite(){
   $("xjMyInviteCode").textContent=myInviteCode();
   $("xjInviteLink").textContent=inviteLink();
   drawQr($("xjInviteQr"),inviteLink());
-  renderBoundBox();
+  renderBoundBox();loadMyInvites();
 }
 $("xjCopyInviteBtn").addEventListener("click",function(){copyText(inviteLink());});
 $("xjShareInviteBtn").addEventListener("click",function(){
