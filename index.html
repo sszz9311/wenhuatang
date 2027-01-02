@@ -760,7 +760,7 @@
   .xj-photo-edit img{width:100%;height:100%;object-fit:cover;display:block}
   .xj-soul-hero{background:linear-gradient(150deg,#123f36,#0d6e5c 55%,#8c2f2f);color:#fff;border-radius:18px;padding:18px;margin-top:12px}
   .xj-soul-hero h2{margin:0;font-size:21px}.xj-soul-hero p{margin:7px 0 0;line-height:1.65;color:#e8f3ee;font-size:14px}
-  .xj-soul-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .xj-soul-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
   .xj-soul-actions button{border:0;border-radius:14px;padding:13px 8px;font:inherit;font-weight:700;cursor:pointer;background:#fff;color:#0d6e5c}
   .xj-soul-actions button:last-child{background:#f3c969;color:#4a2b12}
   .xj-moments{display:flex;gap:10px;overflow-x:auto;padding:12px 2px 4px;scrollbar-width:none}
@@ -912,6 +912,12 @@
       <button class="xj-btn" type="button" id="xjStarBtn" style="margin-top:14px">看我的星盘</button>
       <div id="xjStarResult"></div>
     </div>
+    <div class="card"><h2>找真人老师一对一深度解读</h2>
+      <p class="lead">总排名与分类排名都按服务人数排。价格挂在老师卡上，看好再点老师直接私聊。认真判读，不断言改运赚钱。</p>
+      <button class="xj-btn" type="button" data-goto="teachers">看老师排名，点老师私聊 ›</button></div>
+    <div class="card"><h2>星缘匹配 · 找同频的人聊天</h2>
+      <p class="lead">测星缘人格，按共同兴趣、星座和八字五行即时匹配文字/语音聊天，还能晒瞬间、进派对房间群聊。</p>
+      <button class="xj-btn" type="button" data-goto="community">测性格，立即匹配 ›</button></div>
     <div class="xj-guide" id="xjGuide">
       <div style="flex:1"><b>新手先看这里：</b>先看顶部黄历与每日星座；测号码点「手机号分析」；想找真人细看去「老师」页留言；学方法去「学习」页。</div>
       <button type="button" id="xjGuideClose" aria-label="关闭新手引导">✕</button>
@@ -981,8 +987,10 @@
         <label class="fld-label" for="xjNickInput">昵称</label>
         <input class="xj-input" id="xjNickInput" type="text" maxlength="16" placeholder="给自己起个昵称" autocomplete="nickname">
         <label class="fld-label" for="xjBioInput">个人简介</label>
-        <textarea class="xj-input" id="xjBioInput" maxlength="120" placeholder="介绍一下自己，如：2013年至今专注数字能量，手机号能量分析、八字排盘。号码好不好，先测再说。"></textarea>
+        <textarea class="xj-input" id="xjBioInput" maxlength="200" placeholder="介绍一下自己，如：2013年至今专注数字能量，手机号能量分析、八字排盘。号码好不好，先测再说。"></textarea>
         <p class="xj-form-note">简介会显示在「我的」页顶部，请不要填写微信、电话等联系方式。</p>
+        <div class="xj-crow"><button class="xj-btn ghost2" type="button" data-bio-quick="文華堂，2013年至今专注数字能量，手机号能量分析、八字排盘。号码好不好，先测再说。">用文華堂简介</button>
+        <button class="xj-btn ghost2" type="button" data-bio-quick="喜欢星座与黄历，想认识同频的朋友一起聊运势。">用交友简介</button></div>
         <label class="fld-label" for="xjZodiacInput">星座</label>
         <select class="xj-input" id="xjZodiacInput">
           <option value="">未填写</option>
@@ -1008,16 +1016,6 @@
           <button class="xj-btn" type="button" id="xjSaveProfileBtn" style="margin-left:auto">保存资料</button>
         </div>
       </div>
-    </div>
-    <div class="xj-quick">
-      <button type="button" data-mine-quick="wallet"><b>¥0</b><span>钱包</span></button>
-      <button type="button" data-mine-quick="coupon"><b>0</b><span>优惠券</span></button>
-      <button type="button" data-mine-quick="invite"><b>邀请</b><span>我的推荐</span></button>
-      <button type="button" data-mine-quick="member"><b>会员</b><span>会员权益</span></button>
-    </div>
-    <div class="card"><h2>每日签到</h2><p class="lead" id="xjSignText">每天签到，看看今日黄历与星座运势。</p>
-      <button class="xj-btn" type="button" id="xjSignBtn">今日签到</button>
-      <label style="display:flex;gap:8px;align-items:center;margin-top:14px;font-size:14.5px"><input type="checkbox" id="xjRemindToggle"> 每日运势提醒</label>
     </div>
     <div class="card xj-member-compact" id="xjMemberCard">
       <div class="xj-member-row"><h2>会员中心</h2>
@@ -1045,6 +1043,15 @@
         <li>课堂新课抢先看</li>
       </ul>
       </details>
+    </div>    <div class="xj-quick">
+      <button type="button" data-mine-quick="wallet"><b>¥0</b><span>钱包</span></button>
+      <button type="button" data-mine-quick="coupon"><b>0</b><span>优惠券</span></button>
+      <button type="button" data-mine-quick="invite"><b>邀请</b><span>我的推荐</span></button>
+      <button type="button" data-mine-quick="member"><b>会员</b><span>会员权益</span></button>
+    </div>
+    <div class="card"><h2>每日签到</h2><p class="lead" id="xjSignText">每天签到，看看今日黄历与星座运势。</p>
+      <button class="xj-btn" type="button" id="xjSignBtn">今日签到</button>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:14px;font-size:14.5px"><input type="checkbox" id="xjRemindToggle"> 每日运势提醒</label>
     </div>
     <div class="card" id="xjInviteCard">
       <h2>邀请好友 · 返佣 20%</h2>
@@ -1117,26 +1124,32 @@
   <!-- ============ 社区 ============ -->
   <section class="panel" id="panel-community">
     <h2 class="page-title">社区</h2>
-    <p class="page-sub">聊号码、聊运势，互相参考</p>
+    <p class="page-sub">测性格找同频的人即时匹配聊天，广场晒瞬间，派对房间群聊，合盘看缘分</p>
+    <label style="display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--ink2);margin-top:8px"><input type="checkbox" id="xjAdminMode"> 管理员模式（撤回 / 踢人 / 禁言）</label>
     <div class="xj-tabs" id="xjCommTabs" role="tablist" aria-label="社区">
-      <button type="button" role="tab" data-comm="square" aria-pressed="true">广场动态</button>
-      <button type="button" role="tab" data-comm="topics" aria-pressed="false">话题讨论</button>
+      <button type="button" role="tab" data-comm="soul" aria-pressed="true">星缘匹配</button>
+      <button type="button" role="tab" data-comm="square" aria-pressed="false">广场瞬间</button>
+      <button type="button" role="tab" data-comm="topics" aria-pressed="false">话题</button>
       <button type="button" role="tab" data-comm="dm" aria-pressed="false">私信</button>
-      <button type="button" role="tab" data-comm="rooms" aria-pressed="false">聊天室</button>
+      <button type="button" role="tab" data-comm="rooms" aria-pressed="false">派对房间</button>
       <button type="button" role="tab" data-comm="match" aria-pressed="false">好友合盘</button>
     </div>
+    <div id="xjComm-soul">
     <div class="xj-soul-hero">
-      <h2>遇见同频的人</h2>
-      <p>做性格兴趣测试，按星座、八字与兴趣匹配陌生人，聊得来再加好友。先看广场瞬间，再进群聊房间。</p>
+      <h2>星缘匹配 · 找聊友</h2>
+      <p>测性格和兴趣，结合星座八字，匹配和你同频的人即时聊天。聊得来互关转好友私信。</p>
       <div class="xj-soul-actions">
-        <button type="button" id="xjSoulTestBtn">性格兴趣测试</button>
-        <button type="button" id="xjSoulMatchBtn">陌生人匹配聊天</button>
+        <button type="button" id="xjSoulTestBtn">测星缘人格</button>
+        <button type="button" id="xjSoulMatchBtn">文字匹配</button>
+        <button type="button" id="xjSoulVoiceBtn">语音匹配</button>
       </div>
       <div id="xjSoulResult"></div>
     </div>
-    <div class="sec-head"><h2>广场瞬间</h2><button type="button" id="xjMomentBtn">发瞬间 ›</button></div>
-    <div class="xj-moments" id="xjMoments"></div>
-    <div id="xjComm-square">
+    <div class="card"><h2>同频推荐</h2><p class="lead" style="margin:0">测完星缘人格后，按共同兴趣、人格互补、星座元素、八字五行与生命灵数为你推荐同频的人。</p></div>
+    </div>
+    <div class="sec-head" id="xjMomentsHead" hidden><h2>广场瞬间</h2><button type="button" id="xjMomentBtn">发瞬间 ›</button></div>
+    <div class="xj-moments" id="xjMoments" hidden></div>
+    <div id="xjComm-square" hidden>
       <div class="xj-composer">
         <textarea id="xjPostText" maxlength="500" placeholder="分享你的测号心得、今日运势，或想问大家的问题…" aria-label="发动态"></textarea>
         <div class="xj-thumbs" id="xjPostThumbs"></div>
@@ -1157,7 +1170,7 @@
       <div id="xjDmList"></div>
     </div>
     <div id="xjComm-rooms" hidden>
-      <div class="sec-head"><h2>群聊房间</h2><span style="font-size:13px;color:var(--ink2)">按兴趣进房聊天</span></div>
+      <div class="sec-head"><h2>群聊派对房间</h2><span style="font-size:13px;color:var(--ink2)">按兴趣进房聊天</span></div>
       <div id="xjRoomList"></div>
     </div>
     <div id="xjComm-match" hidden>
@@ -7261,7 +7274,10 @@ function postState(){return storeJson("xj-post-state",{});}
 function renderPosts(){
   var state=postState();
   var blocked=storeJson("xj-blocked-authors",[]);
-  var all=myPosts().concat(SAMPLE_POSTS).filter(function(p){return p.mine||blocked.indexOf(p.name)<0;});
+  var withdrawn=storeJson("xj-withdrawn-posts",[]),kickedUsers=storeJson("xj-kicked-users",[]),mutedUsers=storeJson("xj-muted-users",[]);
+  var all=myPosts().concat(SAMPLE_POSTS).filter(function(p){
+    return p.mine||(blocked.indexOf(p.name)<0&&withdrawn.indexOf(p.id)<0&&kickedUsers.indexOf(p.name)<0&&mutedUsers.indexOf(p.name)<0);
+  });
   $("xjPostList").innerHTML=all.map(function(p){
     var st=state[p.id]||{};
     var likes=p.likes+(st.liked?1:0);
@@ -7277,7 +7293,8 @@ function renderPosts(){
       +'<button type="button" data-act="comment">评论 '+comments.length+"</button>"
       +(p.mine?'<button type="button" data-act="del">删除</button>'
               :'<button type="button" data-act="follow">'+(storeJson("xj-follows",[]).indexOf(p.name)>=0?"已关注":"关注")+'</button>'
-              +'<button type="button" data-act="report">举报</button><button type="button" data-act="block">屏蔽作者</button>')
+              +'<button type="button" data-act="report">举报</button><button type="button" data-act="block">屏蔽作者</button>'
+              +(store("xj-admin-mode")==="1"?'<button type="button" data-act="admin-withdraw">撤回</button><button type="button" data-act="admin-kick">踢人</button><button type="button" data-act="admin-mute">禁言</button>':''))
       +"</div>"
       +'<div class="xj-comments" data-comments>'
       +comments.map(function(c){return '<div class="xj-comment"><b>'+esc(c.name)+"：</b>"+esc(c.text)+"</div>";}).join("")
@@ -7310,6 +7327,20 @@ function renderPosts(){
           var follows=storeJson("xj-follows",[]),idx=follows.indexOf(post.name);
           if(idx>=0)follows.splice(idx,1);else follows.push(post.name);
           saveJson("xj-follows",follows);renderPosts();toast(idx>=0?"已取消关注":"已关注");
+        }
+        else if(act.indexOf("admin-")===0){
+          var post3=all.filter(function(x){return x.id===id;})[0];if(!post3)return;
+          if(act==="admin-withdraw"){
+            var gone=storeJson("xj-withdrawn-posts",[]);gone.push(id);saveJson("xj-withdrawn-posts",gone);
+            toast("已撤回这条动态");
+          }else if(act==="admin-kick"){
+            var kicked=storeJson("xj-kicked-users",[]);if(kicked.indexOf(post3.name)<0)kicked.push(post3.name);
+            saveJson("xj-kicked-users",kicked);toast("已踢出 "+post3.name);
+          }else{
+            var muted=storeJson("xj-muted-users",[]);if(muted.indexOf(post3.name)<0)muted.push(post3.name);
+            saveJson("xj-muted-users",muted);toast("已禁言 "+post3.name);
+          }
+          renderPosts();
         }
         else if(act==="block"){
           var post2=all.filter(function(x){return x.id===id;})[0];if(!post2)return;
@@ -7371,7 +7402,7 @@ $("xjDmList").innerHTML=
 $("xjDmTeacher").addEventListener("click",function(){
   openChat("xj-chat-teacher","文華堂老师","留言咨询 · 老师看到后回复","male-1");
 });
-var ROOMS=[["闲聊大厅","随便聊聊，认识新朋友"],["星座夜话","每日星座与星盘话题"],["塔罗交流","抽到什么牌，一起看牌面"],["数字能量","聊号码组合与换号心得"]];
+var ROOMS=[["闲聊大厅","随便聊聊，认识新朋友"],["星座夜话","每日星座与星盘话题"],["塔罗开牌局","抽到什么牌，一起看牌面"],["数字能量局","聊号码组合与换号心得"],["八字五行局","排盘练习，互相切磋"],["新人派对","新朋友先来这里打招呼"],["深夜语音电台","夜里语音聊聊心事"]];
 $("xjRoomList").innerHTML=ROOMS.map(function(r,i){
   return '<button type="button" class="xj-list-item" data-room="'+i+'">'
     +'<span class="xj-li-main"><b>'+esc(r[0])+"</b><span>"+esc(r[1])+'</span></span><span>进入 ›</span></button>';
@@ -7383,9 +7414,10 @@ $("xjRoomList").querySelectorAll("[data-room]").forEach(function(b){
   });
 });
 function switchComm(name){
-  ["square","topics","dm","rooms","match"].forEach(function(n){
+  ["soul","square","topics","dm","rooms","match"].forEach(function(n){
     $("xjComm-"+n).hidden=n!==name;
   });
+  $("xjMoments").hidden=name!=="square";$("xjMomentsHead").hidden=name!=="square";
   document.querySelectorAll("[data-comm]").forEach(function(b){
     b.setAttribute("aria-pressed",String(b.getAttribute("data-comm")===name));
   });
@@ -7435,7 +7467,11 @@ var CARTOON_AVATARS=[
   {id:"female-1",label:"女生头像一",bg:"#fde3ec",skin:"#ffd7bd",hair:"#4a2b1d",shirt:"#d95d7b",style:"long"},
   {id:"female-2",label:"女生头像二",bg:"#e9e2fb",skin:"#f2c49b",hair:"#211713",shirt:"#6a4a8c",style:"bun"},
   {id:"female-3",label:"女生头像三",bg:"#dff3f2",skin:"#e8ae7e",hair:"#7a3f1d",shirt:"#15917b",style:"pony"},
-  {id:"female-4",label:"女生头像四",bg:"#fff0d6",skin:"#ffd7bd",hair:"#8a4b2a",shirt:"#e07a3f",style:"wavy"}
+  {id:"female-4",label:"女生头像四",bg:"#fff0d6",skin:"#ffd7bd",hair:"#8a4b2a",shirt:"#e07a3f",style:"wavy"},
+  {id:"male-5",label:"男生头像五",bg:"#fde3ec",skin:"#e8ae7e",hair:"#111111",shirt:"#263238",style:"short"},
+  {id:"male-6",label:"男生头像六",bg:"#fff0d6",skin:"#ffd7bd",hair:"#6b4423",shirt:"#6a4a8c",style:"glasses"},
+  {id:"female-5",label:"女生头像五",bg:"#dcefe8",skin:"#c98d64",hair:"#171717",shirt:"#f0a832",style:"pony"},
+  {id:"female-6",label:"女生头像六",bg:"#e3e9fb",skin:"#ffd7bd",hair:"#3b2a20",shirt:"#245b8f",style:"bun"}
 ];
 function cartoonAvatarSvg(id){
   if(typeof CARTOON_AVATARS==="undefined")return "";
@@ -7884,7 +7920,9 @@ $("xjCourseUploadBtn").addEventListener("click",function(){
     ["你最感兴趣？",["八字命理","星座塔罗","数字能量","养生家居"]],
     ["聊天时你喜欢？",["深度长聊","轻松玩梗","分享日常","互相请教"]],
     ["遇到烦心事？",["自己想通","找人倾诉","出门散心","看运势参考"]],
-    ["理想关系是？",["细水长流","热闹陪伴","灵魂共鸣","互相成长"]]
+    ["理想关系是？",["细水长流","热闹陪伴","灵魂共鸣","互相成长"]],
+    ["做决定时先靠？",["理性分析","直觉感受","朋友意见","运势参考"]],
+    ["你向往的生活？",["安稳安定","热闹精彩","自由探索","温馨治愈"]]
   ];
   var TYPES=[
     {name:"沉静思考型",desc:"安静、靠谱，喜欢深度交流，适合聊八字与人生课题。",tags:["八字","阅读","深度聊天"]},
@@ -7966,6 +8004,20 @@ $("xjCourseUploadBtn").addEventListener("click",function(){
     },700);
   }
   $("xjSoulMatchBtn").addEventListener("click",startMatch);
+  $("xjSoulVoiceBtn").addEventListener("click",function(){
+    openInfo("语音匹配",'<div class="xj-match-card"><div class="xj-match-score">语音</div>'
+      +'<p>按性格、兴趣、星座匹配一位同频朋友，先语音打个招呼，聊得来再加好友。</p>'
+      +'<p class="note">网页版先检测麦克风，匹配后进入聊天；正式版接真实语音通话。</p>'
+      +'<button class="xj-btn" type="button" id="xjVoiceStart">开始语音匹配</button></div>');
+    $("xjVoiceStart").addEventListener("click",function(){
+      var go=function(){closeInfo();startMatch();};
+      if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
+        navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+          stream.getTracks().forEach(function(t){t.stop();});toast("麦克风可用，开始匹配");go();
+        }).catch(function(){toast("麦克风未授权，先文字匹配");go();});
+      }else go();
+    });
+  });
   /* 广场瞬间 */
   var SAMPLE_MOMENTS=[
     {name:"示例 · 小满",avatarId:"female-3",text:"今日狮子座运势不错，出门捡到好心情。",likes:18},
@@ -8000,6 +8052,42 @@ $("xjCourseUploadBtn").addEventListener("click",function(){
       mine.unshift({name:profile().nick,text:v,likes:0,mine:true,at:Date.now()});
       saveJson("xj-my-moments",mine.slice(0,20));closeInfo();renderMoments();toast("瞬间已发布");
     });
+  });
+})();
+
+
+/* ---------- 管理员撤回/踢人/禁言 + 简介快捷 ---------- */
+document.querySelectorAll("[data-bio-quick]").forEach(function(b){
+  b.addEventListener("click",function(){$("xjBioInput").value=b.getAttribute("data-bio-quick");});
+});
+(function(){
+  var toggle=$("xjAdminMode");
+  toggle.checked=store("xj-admin-mode")==="1";
+  toggle.addEventListener("change",function(){
+    store("xj-admin-mode",toggle.checked?"1":"0");
+    renderPosts();toast(toggle.checked?"管理员模式已打开：可撤回、踢人、禁言":"管理员模式已关闭");
+  });
+  var bar=document.createElement("div");
+  bar.id="xjChatAdminBar";bar.className="xj-crow";bar.style.cssText="padding:8px 14px;background:var(--paper2);margin:0";
+  bar.innerHTML='<b style="font-size:13px">管理员</b>'
+    +'<button class="xj-btn ghost2" type="button" id="xjAdminWithdraw">撤回上一条</button>'
+    +'<button class="xj-btn ghost2" type="button" id="xjAdminKick">踢出对方</button>'
+    +'<button class="xj-btn ghost2" type="button" id="xjAdminMute">禁言对方</button>';
+  var chat=$("xjChat");chat.insertBefore(bar,chat.querySelector(".xj-chat-body"));
+  function syncBar(){bar.style.display=store("xj-admin-mode")==="1"?"flex":"none";}
+  syncBar();toggle.addEventListener("change",syncBar);
+  $("xjAdminWithdraw").addEventListener("click",function(){
+    var msgs=storeJson(chatKey,[]);
+    if(msgs.length){msgs.pop();saveJson(chatKey,msgs);renderChat();toast("已撤回上一条消息");}
+    else toast("没有可撤回的消息");
+  });
+  $("xjAdminKick").addEventListener("click",function(){
+    var kicked=storeJson("xj-kicked-users",[]);if(kicked.indexOf(chatTitle)<0)kicked.push(chatTitle);
+    saveJson("xj-kicked-users",kicked);$("xjChat").classList.remove("on");renderPosts();toast("已踢出 "+chatTitle);
+  });
+  $("xjAdminMute").addEventListener("click",function(){
+    var muted=storeJson("xj-muted-users",[]);if(muted.indexOf(chatTitle)<0)muted.push(chatTitle);
+    saveJson("xj-muted-users",muted);toast("已禁言 "+chatTitle);
   });
 })();
 
