@@ -105,6 +105,9 @@
   .score-side{flex:1;min-width:0}
   .score-side .lvl{font-family:var(--serif);font-size:24px;font-weight:700;color:var(--red);letter-spacing:.1em}
   .score-side .brief{font-size:14px;color:var(--ink2);margin-top:2px;letter-spacing:.14em}
+  .score-ring .lvl-in{font-size:12.5px;font-weight:700;color:var(--red);margin-top:4px;letter-spacing:.04em;text-align:center;line-height:1.3}
+  .xj-style-row{display:flex;gap:8px;margin:10px 0}
+  .xj-style-row button{flex:1;min-width:0}
   .kw{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
   .kw span{font-size:12.5px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;color:var(--red);background:#f7fbf9}
   .verdict{font-size:15px;line-height:1.85;margin:16px 0 0}
@@ -1341,9 +1344,9 @@
       <button class="cta" id="phoneBtn" type="button">开始测算</button>
       <p class="note">四法对照：数字能量八星（文華堂主打）+ 周易81数理（核心后4位 mod 80 / 全体数字和超80减80）+ 易经卦象（长卦后4位 / 短卦尾2位）+ 八字五行（尾数河图五行）。综合分权重公开：八星35% · 核心数理25% · 长卦20% · 短卦10% · 全体数理5% · 五行5%。含0/5的组合称变数、不穿透，查变数表定吉平凶（55/00伏位吉），核心段与尾号加权。海外号码同一套四法、按实际位数适配：八星相邻逐对判读并按组合数折算到与11位号同一尺度，核心数理取后4位、全体数理取全号数字和、长卦取后4位、短卦取后2位，区号不计入；位数不足4位时按实际数字算并在结果中注明。</p>
       <p class="note">测算全在本机浏览器里完成，不联网、不上传。测算记录只保留在你这台手机的当前页面里，关掉页面即清除，不会发给任何人。</p>
-      <div class="history" id="phoneHistory"></div>
     </div>
     <div class="result" id="phoneResult"></div>
+    <div class="history" id="phoneHistory" style="margin-top:14px"></div>
   </section>
 
   <!-- ============ 工具页：批量测号 ============ -->
@@ -2534,6 +2537,142 @@ function matchCardHtml(match){
     +'<p class="note">匹配分口径：尾数五行是否喜用为核心（40分，忌神尾数只得8分）+ 全号喜用占比20分 + 核心段八星25分 + 尾号八星15分；75分以上为匹配、55–74基本匹配、55分以下不匹配。尾数五行按河图：1/6水、2/7火、3/8木、4/9金、5/0土。喜忌按月令藏干加权扶抑法（天干各10分、地支按藏干计分、月令×3、日支×1.5），详批以老师结合格局大运为准。</p>'
     +"</div>";
 }
+
+/* ---- 手机号分享卡：五版式（照空间版面板） ---- */
+var PHONE_CARD_STYLES=[
+  {name:"经典竖版",bg:"#f7f1e3",frame:"#0d6e5c",ink:"#1f2a28",accent:"#0d6e5c",gold:"#b8860b",sub:"#6b7a76",chipBg:"#e0ede6",bar:"#b8860b",barBg:"#e7ddc4"},
+  {name:"星空大图",bg:"#17102e",frame:"#b8860b",ink:"#f3ead2",accent:"#e8c877",gold:"#e8c877",sub:"#b9aed6",chipBg:"#2a2150",bar:"#e8c877",barBg:"#3a2f66"},
+  {name:"黑金海报",bg:"#121212",frame:"#c9a227",ink:"#f5e9c9",accent:"#c9a227",gold:"#c9a227",sub:"#9a8a68",chipBg:"#262626",bar:"#c9a227",barBg:"#333333"},
+  {name:"粉色圆角",bg:"#fdf0f3",frame:"#d6698c",ink:"#4a2432",accent:"#c2517a",gold:"#c2517a",sub:"#a4768a",chipBg:"#fbe0e9",bar:"#d6698c",barBg:"#f6d3de"},
+  {name:"简洁杂志",bg:"#ffffff",frame:"#111111",ink:"#111111",accent:"#111111",gold:"#111111",sub:"#777777",chipBg:"#f0f0f0",bar:"#111111",barBg:"#e8e8e8"}
+];
+function drawPhoneCard(styleIdx,r){
+  var st=PHONE_CARD_STYLES[styleIdx]||PHONE_CARD_STYLES[0];
+  var cv=document.createElement("canvas");cv.width=750;cv.height=1000;
+  var ctx=cv.getContext("2d");if(!ctx)return "";
+  var d=String(r.digits||"");
+  var masked=d.length>7?d.slice(0,3)+"····"+d.slice(-4):d;
+  ctx.fillStyle=st.bg;ctx.fillRect(0,0,750,1000);
+  ctx.strokeStyle=st.frame;ctx.lineWidth=3;ctx.strokeRect(30,30,690,940);
+  ctx.textAlign="center";
+  ctx.fillStyle=st.ink;ctx.font="700 54px 'Songti SC','STSong','Noto Serif CJK SC',serif";
+  ctx.fillText("玄 机 阁",375,128);
+  ctx.fillStyle=st.sub;ctx.font="23px 'Songti SC','STSong',serif";
+  ctx.fillText("Xuanji Pavilion · Number Energy since 2013",375,168);
+  ctx.font="26px -apple-system,'PingFang SC',sans-serif";ctx.fillStyle=st.sub;
+  ctx.fillText((r.regionLabel||"")+" · "+masked,375,228);
+  ctx.fillStyle=st.accent;ctx.font="700 46px -apple-system,'PingFang SC','Microsoft YaHei',sans-serif";
+  ctx.fillText("我的手机号能量",375,292);
+  ctx.fillStyle=st.gold;ctx.font="700 150px 'Songti SC','STSong',serif";
+  ctx.fillText(String(r.total),375,458);
+  ctx.fillStyle=st.accent;ctx.font="700 34px -apple-system,'PingFang SC',sans-serif";
+  ctx.fillText(r.level+" · "+r.brief,375,512);
+  var kw=[].concat(r.dominant.slice(0,2),[r.shuli.core.name,r.hex.long.name]);
+  ctx.font="24px -apple-system,'PingFang SC',sans-serif";
+  var widths=kw.map(function(k){return ctx.measureText(k).width+38;});
+  var totalW=widths.reduce(function(a,b){return a+b;},0)+(kw.length-1)*14;
+  var x=375-totalW/2;
+  kw.forEach(function(k,i){
+    var w=widths[i];
+    ctx.fillStyle=st.chipBg;
+    if(ctx.roundRect){ctx.beginPath();ctx.roundRect(x,540,w,46,23);ctx.fill();}
+    else ctx.fillRect(x,540,w,46);
+    ctx.fillStyle=st.accent;ctx.fillText(k,x+w/2,571);
+    x+=w+14;
+  });
+  var y=652;
+  r.dims5.forEach(function(dm){
+    ctx.fillStyle=st.ink;ctx.font="26px -apple-system,'PingFang SC',sans-serif";ctx.textAlign="left";
+    ctx.fillText(dm.label,105,y);
+    ctx.fillStyle=st.barBg;ctx.fillRect(185,y-21,405,20);
+    ctx.fillStyle=st.bar;ctx.fillRect(185,y-21,Math.max(4,Math.round(405*dm.score/100)),20);
+    ctx.textAlign="right";ctx.fillText(String(dm.score),665,y);
+    ctx.textAlign="center";y+=44;
+  });
+  ctx.fillStyle=st.sub;ctx.font="24px -apple-system,'PingFang SC',sans-serif";
+  ctx.fillText("主星："+(r.dominant.length?r.dominant.join("、"):"变数居多"),375,884);
+  ctx.fillStyle=st.accent;ctx.font="700 28px -apple-system,'PingFang SC',sans-serif";
+  ctx.fillText("免费测手机号能量 · 你也来测",375,928);
+  ctx.fillStyle=st.ink;ctx.font="700 22px -apple-system,'PingFang SC',sans-serif";
+  ctx.fillText("玄机阁APP",375,958);
+  return cv.toDataURL("image/png");
+}
+function phoneShareText(r){
+  var d=String(r.digits||"");
+  var masked=d.length>7?d.slice(0,3)+"****"+d.slice(-4):d.slice(0,2)+"****";
+  return "手机号测算\n号码 "+masked+" · 综合分 "+r.total+" 分（"+r.level+"）\n"
+    +r.brief+" · 八星 "+r.lucky+"吉"+r.plain+"平"+r.unlucky+"凶 · 尾号"+(r.eight.tailStar||"变数")+"\n"
+    +String(r.verdict||"").slice(0,90)+"\n—— 玄机阁 Xuanji Pavilion";
+}
+function bindPhoneSharePanel(r){
+  var panel=$("xjPhoneSharePanel");if(!panel)return;
+  var cache={},cur=0;
+  function url(i){if(!cache[i])cache[i]=drawPhoneCard(i,r);return cache[i];}
+  function setStyle(i){
+    cur=i;
+    $("xjPhoneShareImg").src=url(i);
+    panel.querySelectorAll("[data-style-thumb]").forEach(function(t){
+      t.style.outline=Number(t.getAttribute("data-style-thumb"))===i?"2px solid #0d6e5c":"none";
+      t.style.borderRadius="10px";
+    });
+  }
+  $("xjPhoneShareOpen").addEventListener("click",function(){
+    var body=$("xjPhoneShareBody");body.hidden=false;
+    var row=$("xjPhoneStyleRow");
+    if(!row.children.length){
+      PHONE_CARD_STYLES.forEach(function(st,i){
+        var b=document.createElement("button");
+        b.type="button";b.setAttribute("data-style-thumb",String(i));
+        b.style.cssText="background:none;border:0;cursor:pointer;font:inherit;padding:2px";
+        b.innerHTML='<img alt="" style="width:100%;border-radius:8px;display:block" src="'+url(i)+'">'
+          +'<span style="font-size:12px;display:block;margin-top:4px">'+st.name+"</span>";
+        b.addEventListener("click",function(){setStyle(i);});
+        row.appendChild(b);
+      });
+    }
+    setStyle(cur);
+  });
+  $("xjPhoneShareClose").addEventListener("click",function(){$("xjPhoneShareBody").hidden=true;});
+  function download(){
+    var a=document.createElement("a");
+    a.href=url(cur);a.download="玄机阁测号分享卡-"+PHONE_CARD_STYLES[cur].name+".png";
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+  }
+  $("xjPhoneShareDl").addEventListener("click",download);
+  $("xjPhoneShareCopy").addEventListener("click",function(){
+    var btn=this,text=phoneShareText(r);
+    function ok(){btn.textContent="已复制 ✓";setTimeout(function(){btn.textContent="只复制文案";},1600);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(ok,function(){fallback();});
+    }else fallback();
+    function fallback(){
+      var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+      document.body.appendChild(ta);ta.select();
+      try{if(document.execCommand("copy"))ok();}catch(e){}
+      document.body.removeChild(ta);
+    }
+  });
+  $("xjPhoneShareDo").addEventListener("click",function(){
+    var dataUrl=url(cur);
+    function fallback(){download();}
+    try{
+      if(navigator.share){
+        if(navigator.canShare&&dataUrl){
+          var bin=atob(dataUrl.split(",")[1]),arr=new Uint8Array(bin.length);
+          for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+          var file=new File([new Blob([arr],{type:"image/png"})],"玄机阁测号分享卡.png",{type:"image/png"});
+          if(navigator.canShare({files:[file]})){
+            navigator.share({files:[file]}).catch(function(){});
+            return;
+          }
+        }
+        navigator.share({text:phoneShareText(r)}).catch(function(){});
+        return;
+      }
+      fallback();
+    }catch(e){fallback();}
+  });
+}
 function renderPhone(r){
   var kw=[].concat(r.dominant.slice(0,2),[r.shuli.core.name,r.hex.long.name]);
   var pairsHtml=r.eight.pairs.map(function(p){
@@ -2592,14 +2731,13 @@ function renderPhone(r){
     +anchors.map(function(a){
       return '<button type="button" data-anchor="'+a[1]+'">'+a[0]+"</button>";}).join("")
     +"</div>"
-    +'<button type="button" id="xjPhoneShareTop" style="display:block;width:100%;margin:12px 0 0;padding:15px;border:0;border-radius:14px;background:linear-gradient(120deg,#8c2f2f,#b8860b);color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer">分享测号结果 · 生成分享卡</button>'
     +'<div class="card" id="sec-total" style="scroll-margin-top:16px">'
     +'<div class="score-hero"><div class="score-ring"><span class="num">'+r.total+'</span>'
-    +'<span class="unit">综合分</span></div>'
-    +'<div class="score-side"><div class="lvl">'+r.level+" · "+r.brief+'</div>'
-    +'<div class="brief">号码 '+esc(r.displayNumber||r.digits)
-    +(r.regionLabel?"（"+r.regionLabel+" "+r.digits.length+"位）":"")
-    +" · 八星 "+r.lucky+"吉"+r.plain+"平"+r.unlucky+"凶 · 尾号"+esc(r.eight.tailStar||"变数")+"</div>"
+    +'<span class="lvl-in">'+r.level+" · "+r.brief+'</span></div>'
+    +'<div class="score-side">'
+    +'<div class="brief" style="font-size:16px;color:var(--ink);letter-spacing:.04em">号码：'+esc(r.digits)+'</div>'
+    +'<div class="brief">'+(r.regionLabel?esc(r.regionLabel)+"号码 · ":"")
+    +"八星 "+r.lucky+"吉"+r.plain+"平"+r.unlucky+"凶 · 尾号"+esc(r.eight.tailStar||"变数")+"</div>"
     +'<div class="kw">'+kw.map(function(k){return "<span>"+esc(k)+"</span>";}).join("")+"</div>"
     +'<p class="note" style="margin-top:9px">'
     +(r.hasBirth?"已结合生辰测算":"只测号码（未结合生辰）")+" · 四法对照，先结论后解析"
@@ -2617,6 +2755,20 @@ function renderPhone(r){
     +miniCardsHtml(r)
     +'<div class="sub-h">五维参考</div>'+dimsHtml
     +"</div>"
+    +'<div class="card" id="xjPhoneSharePanel">'
+    +'<h2>分享我的测号结果</h2>'
+    +'<p class="lead">五种版式任选，点开看预览再发；号码自动打码，只露分数与结论，放心发朋友圈。</p>'
+    +'<button type="button" id="xjPhoneShareOpen" style="display:block;width:100%;padding:14px;border:0;border-radius:999px;background:#0d6e5c;color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer">选版式分享我的分数 ›</button>'
+    +'<div id="xjPhoneShareBody" hidden>'
+    +'<p class="note" style="margin:12px 0 0"><b>挑一个喜欢的样式</b> 点一下看预览，挑好再分享</p>'
+    +'<div class="xj-style-row" id="xjPhoneStyleRow"></div>'
+    +'<img id="xjPhoneShareImg" alt="分享卡预览" style="width:100%;border-radius:14px;display:block;box-shadow:0 8px 24px rgba(0,0,0,.12)">'
+    +'<div class="xj-crow" style="margin-top:12px;flex-wrap:wrap;gap:8px">'
+    +'<button class="xj-btn" type="button" id="xjPhoneShareDo">分享这张</button>'
+    +'<button class="xj-btn ghost2" type="button" id="xjPhoneShareDl">下载图片</button>'
+    +'<button class="xj-btn ghost2" type="button" id="xjPhoneShareCopy">只复制文案</button>'
+    +'<button class="xj-btn ghost2" type="button" id="xjPhoneShareClose">收起</button>'
+    +"</div></div></div>"
     +'<div class="card">'
     +'<div class="sub-h" id="sec-eight" style="margin-top:0;scroll-margin-top:16px">逐对判星（金框为核心段后4位）</div>'
     +'<div class="pairs">'+pairsHtml+"</div>"
@@ -2655,16 +2807,7 @@ function renderPhone(r){
   $("phoneResult").querySelectorAll("[data-open-tool]").forEach(function(b){
     b.addEventListener("click",function(){showPanel(b.getAttribute("data-open-tool"));});
   });
-  var shareTop=$("xjPhoneShareTop");
-  if(shareTop)shareTop.addEventListener("click",function(){
-    var d=String(r.digits||"");
-    var masked=d.length>7?d.slice(0,3)+"****"+d.slice(-4):d.slice(0,2)+"****";
-    var lines=["号码 "+masked+" · 综合分 "+r.total+" 分（"+r.level+"）",
-      r.brief+" · 八星 "+r.lucky+"吉"+r.plain+"平"+r.unlucky+"凶 · 尾号"+(r.eight.tailStar||"变数"),
-      String(r.verdict||"").slice(0,90)];
-    if(typeof openShare2==="function")openShare2("手机号测算",lines);
-    else openShare("手机号测算",lines);
-  });
+  bindPhoneSharePanel(r);
   var again=$("phoneResult").querySelector("[data-birth-again]");
   if(again)again.addEventListener("click",function(){
     setPhoneMode("birth");
@@ -7186,8 +7329,9 @@ function openShare(title,lines){
   try{$("xjShareImg").src=cv.toDataURL("image/png");}catch(e){}
   $("xjShareOverlay").classList.add("on");
 }
+window.openShare=openShare;
 function copyText(text,onFail){
-  function fallback(){if(onFail)onFail();else toast("复制没成功，请长按手动复制");}
+  function fallback(){if(onFail)onFail();else toast("复制没成功，请再点一次『复制文案』试试");}
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(text).then(function(){toast("已复制");},fallback);
   }else{
@@ -8167,6 +8311,7 @@ function openInfo(title,html){
   $("xjInfoOverlay").classList.add("on");
 }
 function closeInfo(){$("xjInfoOverlay").classList.remove("on");}
+window.openInfo=openInfo;window.closeInfo=closeInfo;
 $("xjChatEmoji").addEventListener("click",function(){
   var emojis=["☺","♥","✦","☀","☾","♡"],cur=store("xj-emoji-idx");
   var i=((Number(cur)||0)+1)%emojis.length;store("xj-emoji-idx",String(i));
@@ -8785,7 +8930,7 @@ if(typeof window.renderZodiacCard==="function"){
 }
 var phoneObs=new MutationObserver(function(){
   var box=$("phoneResult");
-  if(!box||!box.innerHTML.trim()||box.querySelector("#xjPhoneShare")||box.querySelector("#xjPhoneShareTop"))return;
+  if(!box||!box.innerHTML.trim()||box.querySelector("#xjPhoneShare")||box.querySelector("#xjPhoneShareTop")||box.querySelector("#xjPhoneSharePanel"))return;
   var row=document.createElement("div");row.className="xj-share-row";
   row.innerHTML='<button class="xj-share-btn" type="button" id="xjPhoneShare">分享测号结果</button>';
   box.appendChild(row);
@@ -9586,6 +9731,7 @@ function openShare2(title,lines){
   try{$("xjShareImg").src=drawShareCard(title,lines);}catch(e){}
   $("xjShareOverlay").classList.add("on");
 }
+window.openShare2=openShare2;
 /* 已有分享入口也换五套版式：打开后按标题重绘 */
 (function(){
   var img=$("xjShareImg"),overlay=$("xjShareOverlay");
