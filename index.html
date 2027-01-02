@@ -1295,8 +1295,6 @@
       <div class="err" id="phoneErr"></div>
       <button class="cta" id="phoneBtn" type="button">开始测算</button>
       <div class="quick-row">
-        <button type="button" data-open-tool="batch">批量测20个对比</button>
-        <button type="button" data-open-tool="tail">选全吉尾号</button>
         <button type="button" data-open-tool="plate">车牌·门牌</button>
       </div>
       <p class="note">四法对照：数字能量八星（文華堂主打）+ 周易81数理（核心后4位 mod 80 / 全体数字和超80减80）+ 易经卦象（长卦后4位 / 短卦尾2位）+ 八字五行（尾数河图五行）。综合分权重公开：八星35% · 核心数理25% · 长卦20% · 短卦10% · 全体数理5% · 五行5%。含0/5的组合称变数、不穿透，查变数表定吉平凶（55/00伏位吉），核心段与尾号加权。海外号码同一套四法、按实际位数适配：八星相邻逐对判读并按组合数折算到与11位号同一尺度，核心数理取后4位、全体数理取全号数字和、长卦取后4位、短卦取后2位，区号不计入；位数不足4位时按实际数字算并在结果中注明。</p>
@@ -2249,11 +2247,9 @@ document.querySelectorAll("[data-back]").forEach(function(el){
 $("todayStrip").addEventListener("click",function(){showPanel("huangli");});
 $("phoneBanner").addEventListener("click",function(){showPanel("phone");});
 
-/* 首页工具格子：23个入口全部真算或有真实内容 */
+/* 首页工具格子：21个入口全部真算或有真实内容 */
 var TOOLS=[
   {id:"phone",name:"手机号分析",glyph:"数",desc:"含海外号码",real:"phone"},
-  {id:"batch",name:"批量测号",glyph:"比",desc:"含海外·20个对比",real:"batch"},
-  {id:"tail",name:"选全吉尾号",glyph:"尾",desc:"三对全吉筛选",real:"tail"},
   {id:"plate",name:"车牌门牌",glyph:"牌",desc:"数字能量测算",real:"plate"},
   {id:"fortune",name:"运势查询",glyph:"运",desc:"今日·本月·今年"},
   {id:"company",name:"公司测名",glyph:"企",desc:"多候选打分排名"},
@@ -2597,8 +2593,6 @@ function renderPhone(r){
     +'<h2>号码不好，怎么解决</h2><ul class="fixes">'
     +r.fixes.map(function(f){return "<li>"+esc(f)+"</li>";}).join("")+"</ul>"
     +'<div class="quick-row">'
-    +'<button type="button" data-open-tool="batch">批量测号对比</button>'
-    +'<button type="button" data-open-tool="tail">选全吉尾号</button>'
     +'<button type="button" data-open-tool="plate">车牌·门牌</button>'
     +'<button type="button" data-open-tool="bazi">八字排盘</button>'
     +"</div>"
@@ -2982,7 +2976,6 @@ function runBatch(){
         +"</div></div>";
     }).join("")
     +'<div class="card"><div class="quick-row" style="margin-top:0">'
-    +'<button type="button" data-open-tool="tail">没有满意的？选全吉尾号</button>'
     +'<button type="button" data-open-tool="phone">单号四法详解</button>'
     +"</div></div>";
   $("batchResult").classList.add("on");
@@ -3135,7 +3128,6 @@ function renderTail(){
     +'<div class="quick-row">'
     +(result.candidates.length>12
       ?'<button type="button" id="tailMore">换一批尾号</button>':"")
-    +'<button type="button" data-open-tool="batch">拿去批量对比</button>'
     +"</div>"
     +'<p class="note">运营商是否有号、价格多少以实际选号为准，不必为尾号加价太多，普通号段里挑到全吉尾号一样用。</p>';
   box.classList.add("on");
@@ -3278,7 +3270,6 @@ function runPlate(){
         return "<li>"+esc(t)+"</li>";}).join("")+"</ul>"
     +'<div class="quick-row">'
     +'<button type="button" data-open-tool="phone">再测手机号</button>'
-    +'<button type="button" data-open-tool="tail">选全吉尾号</button>'
     +"</div></div>";
   $("plateResult").classList.add("on");
   $("plateResult").querySelectorAll("[data-open-tool]").forEach(function(b){
@@ -8891,7 +8882,7 @@ function goPanel(name){if(typeof window.showPanel==="function")window.showPanel(
     {g:"盘",name:"西方星盘",desc:"太阳 · 月亮 · 上升，只必填生日",target:"xjHomeStar"},
     {g:"数",name:"生命灵数",desc:"填出生日期，看你是几号人",target:"xjHomeLife"}
   ];
-  var EAST_IDS=["phone","bazi","fortune","calendar","zeji","opening","company","name","qiming","ziwei","qimen","liuyao","meihua","xiaoliuren","home","bazhai","xuankong","compass","hepan","plate","batch","tail"];
+  var EAST_IDS=["phone","bazi","fortune","calendar","zeji","opening","company","name","qiming","ziwei","qimen","liuyao","meihua","xiaoliuren","home","bazhai","xuankong","compass","hepan","plate"];
   function render(query){
     var q=(query||"").trim();
     var west=WEST.filter(function(w){return !q||w.name.indexOf(q)>=0||w.desc.indexOf(q)>=0;});
